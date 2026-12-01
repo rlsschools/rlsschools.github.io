@@ -1,13 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">RLS cloud upload icon</title>
+  <desc id="desc">A white cloud, RLS lettering, and upload arrow on a glossy blue rounded square.</desc>
+
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6d97ff"/>
-      <stop offset="1" stop-color="#2e5cf0"/>
+    <clipPath id="iconClip">
+      <rect width="512" height="512" rx="96"/>
+    </clipPath>
+
+    <linearGradient id="blueBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2865ff"/>
+      <stop offset=".22" stop-color="#1248ef"/>
+      <stop offset=".52" stop-color="#0528c5"/>
+      <stop offset=".78" stop-color="#0017a9"/>
+      <stop offset="1" stop-color="#1748ed"/>
     </linearGradient>
+
+    <radialGradient id="topGlow" cx="12%" cy="2%" r="96%">
+      <stop offset="0" stop-color="#8db8ff" stop-opacity=".34"/>
+      <stop offset=".5" stop-color="#4880ff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#174cff" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="upperSheen" x1="0" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#8bb5ff" stop-opacity=".54"/>
+      <stop offset=".52" stop-color="#3270ff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#0b39d8" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="lowerSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d5dff" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#0619a7" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#1550ed" stop-opacity=".38"/>
+    </linearGradient>
+
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b2ceff" stop-opacity=".9"/>
+      <stop offset=".45" stop-color="#3d70f2" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#93b4ff" stop-opacity=".72"/>
+    </linearGradient>
+
+    <linearGradient id="whiteFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".58" stop-color="#fbfcff"/>
+      <stop offset="1" stop-color="#e4ebff"/>
+    </linearGradient>
+
+    <filter id="cloudShadow" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3.2" flood-color="#000c50" flood-opacity=".62"/>
+    </filter>
+
+    <filter id="letterShadow" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#00104c" flood-opacity=".58"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <path d="M256 96v148" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
-  <path d="M178 174l78-78 78 78" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M148 268v36c0 20 16 36 36 36h144c20 0 36-16 36-36v-36" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" opacity=".9"/>
-  <text x="256" y="448" font-family="DejaVu Sans" font-weight="bold" font-size="96" fill="#ffffff" text-anchor="middle" letter-spacing="6">RLS</text>
+
+  <!-- Glossy rounded-square background -->
+  <g clip-path="url(#iconClip)">
+    <rect width="512" height="512" fill="url(#blueBase)"/>
+    <rect width="512" height="512" fill="url(#topGlow)"/>
+
+    <path
+      d="M0 150
+         C42 86 93 40 157 15
+         C204 -3 249 -5 300 0
+         H454
+         C364 21 291 58 229 116
+         C162 179 97 228 0 260 Z"
+      fill="url(#upperSheen)"/>
+
+    <path
+      d="M-12 460
+         C64 450 122 428 172 393
+         C225 355 261 306 307 257
+         C359 203 417 166 524 128
+         L524 249
+         C463 283 421 326 382 377
+         C330 444 264 494 184 524
+         H-12 Z"
+      fill="url(#lowerSheen)"/>
+
+    <path
+      d="M-4 188 C48 122 96 66 163 34 C207 13 247 3 286 0"
+      fill="none" stroke="#9abaff" stroke-opacity=".14" stroke-width="2"/>
+
+    <path
+      d="M-8 464 C67 451 125 429 174 394 C226 356 261 308 306 259
+         C359 204 418 167 522 130"
+      fill="none" stroke="#6594ff" stroke-opacity=".2" stroke-width="2"/>
+
+    <rect x="1.5" y="1.5" width="509" height="509" rx="94.5"
+          fill="none" stroke="url(#rim)" stroke-width="2"/>
+  </g>
+
+  <!-- Cloud outline -->
+  <path
+    d="M174 347
+       H137
+       C91 347 54 311 54 265
+       C54 223 82 189 123 178
+       C136 174 151 173 165 176
+       C173 126 216 89 270 89
+       C323 89 363 126 373 176
+       C425 176 466 213 466 263
+       C466 311 428 347 378 347
+       H339"
+    fill="none"
+    stroke="url(#whiteFace)"
+    stroke-width="23"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#cloudShadow)"/>
+
+  <!-- RLS lettering -->
+  <g
+    fill="url(#whiteFace)"
+    stroke="#ffffff"
+    stroke-width=".55"
+    paint-order="stroke fill"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-weight="700"
+    filter="url(#letterShadow)">
+    <text x="138" y="300" font-size="137" textLength="96" lengthAdjust="spacingAndGlyphs">R</text>
+    <text x="242" y="300" font-size="148" textLength="80" lengthAdjust="spacingAndGlyphs">L</text>
+    <text x="323" y="300" font-size="126" textLength="67" lengthAdjust="spacingAndGlyphs">S</text>
+  </g>
+
+  <!-- Upload arrow -->
+  <path
+    d="M256.2 317.5
+       Q260 313.8 263.8 317.5
+       L330 383.5
+       Q336 389.5 328.4 392.5
+       H288 V455
+       Q288 461 282 461
+       H238
+       Q232 461 232 455
+       V392.5
+       H191.6
+       Q184 392.5 190 386.5 Z"
+    fill="url(#whiteFace)"
+    stroke="#edf2ff"
+    stroke-width="1"
+    stroke-linejoin="round"
+    filter="url(#cloudShadow)"/>
 </svg>
