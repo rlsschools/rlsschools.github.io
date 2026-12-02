@@ -859,7 +859,7 @@ $('langBtn').addEventListener('click', () => {
 });
 
 function applyStaticTranslations() {
-  $('hTitle').innerHTML = '<span class="logo-mark"><svg class="ic"><use href="#i-upload"/></svg></span>' + t('appTitle');
+  $('hTitle').innerHTML = '<img src="icon.svg" alt="" class="logo-img" width="32" height="32">' + t('appTitle');
   $('otaHint').textContent = t('otaHint');
   $('codeEntry').placeholder = t('codePlaceholder');
   { const nh = document.getElementById('nameHint'); if (nh) nh.textContent = t('nameHint'); }
