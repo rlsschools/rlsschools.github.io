@@ -68,11 +68,12 @@
   .hd-titles{flex:1;min-width:0}
   .hd h1{font-size:19px;font-weight:700;letter-spacing:-.01em;
     display:flex;align-items:center;gap:10px;line-height:1.25}
-.logo-mark{
-  width:32px;height:32px;border-radius:9px;flex-shrink:0;
-  display:block;object-fit:contain;
-  box-shadow:0 2px 8px rgba(94,139,255,.35);
-}
+  .logo-mark{
+    width:32px;height:32px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bl),#7aa0ff);
+    display:inline-flex;align-items:center;justify-content:center;color:#fff;
+    box-shadow:0 2px 8px rgba(94,139,255,.35);
+  }
   .logo-mark .ic{width:17px;height:17px}
   .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450}
   .hd .folder{
@@ -902,10 +903,8 @@
   <header class="hd">
     <div class="hd-top">
       <div class="hd-titles">
-<h1 id="hTitle">
-  <img src="icon.svg" alt="" class="logo-mark" id="logoImg" />
-  RLS Uploader
-</h1>        <div class="sub" id="hSub">Send files to the school Drive folders</div>
+        <h1 id="hTitle"><span class="logo-mark"><svg class="ic"><use href="#i-upload"/></svg></span>RLS Uploader</h1>
+        <div class="sub" id="hSub">Send files to the school Drive folders</div>
         <span class="folder" id="folderName">Loading…</span>
       </div>
       <div class="hd-actions">
