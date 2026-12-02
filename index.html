@@ -75,6 +75,11 @@
     box-shadow:0 2px 8px rgba(94,139,255,.35);
   }
   .logo-mark .ic{width:17px;height:17px}
+    /* header logo — uses /icon.svg directly */
+  .hd h1 .logo-img{
+    width:32px;height:32px;border-radius:9px;flex-shrink:0;display:block;
+    box-shadow:0 2px 8px rgba(94,139,255,.35);
+  }
   .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450}
   .hd .folder{
     display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--bl);
@@ -714,6 +719,7 @@
     .hd .sub{font-size:14px}
     .hd .logo-mark{width:38px;height:38px;border-radius:11px}
     .hd .logo-mark .ic{width:20px;height:20px}
+    .hd h1 .logo-img{width:38px;height:38px;border-radius:11px}
     .icon-btn{width:44px;height:44px}
     .icon-btn .ic{width:20px;height:20px}
     .icon-btn.pair-btn{width:auto;height:44px;padding:0 16px;font-size:14.5px}
@@ -903,15 +909,15 @@
   <header class="hd">
     <div class="hd-top">
       <div class="hd-titles">
-        <h1 id="hTitle"><span class="logo-mark"><svg class="ic"><use href="#i-upload"/></svg></span>RLS Uploader</h1>
+        <h1 id="hTitle"><img src="icon.svg" alt="" class="logo-img" width="32" height="32">RLS Uploader</h1>
         <div class="sub" id="hSub">Send files to the school Drive folders</div>
         <span class="folder" id="folderName">Loading…</span>
       </div>
       <div class="hd-actions">
-        <button class="icon-btn focus-btn" id="focusBtn" title="Focus mode"><svg class="ic"><use href="#i-focus"/></svg></button>
-        <button class="icon-btn pair-btn" id="pairBtn" title="Open the QR pairing screen on this PC"><svg class="ic"><use href="#i-qr"/></svg><span id="pairBtnLbl">Pair a phone</span></button>
-        <button class="icon-btn" id="settingsBtn" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
-        <button class="icon-btn" id="themeBtn" title="Theme"><svg class="ic"><use href="#i-sun"/></svg></button>
+        <button class="icon-btn focus-btn" id="focusBtn" title="Focus mode"><svg class="ic"><use href="#i-focus" xlink:href="#i-focus"/></svg></button>
+        <button class="icon-btn pair-btn" id="pairBtn" title="Open the QR pairing screen on this PC"><svg class="ic"><use href="#i-qr" xlink:href="#i-qr"/></svg><span id="pairBtnLbl">Pair a phone</span></button>
+        <button class="icon-btn" id="settingsBtn" title="Settings"><svg class="ic"><use href="#i-gear" xlink:href="#i-gear"/></svg></button>
+        <button class="icon-btn" id="themeBtn" title="Theme"><svg class="ic"><use href="#i-sun" xlink:href="#i-sun"/></svg></button>
         <button class="icon-btn lang" id="langBtn" title="Language">ع</button>
       </div>
     </div>
