@@ -6481,14 +6481,14 @@ function calTermPrefs() {
     const v = JSON.parse(localStorage.getItem(LS_CALTERM) || 'null');
     if (v && (v.mode === 'weeks' || v.mode === 'date')) return v;
   } catch (e) {}
-  return { mode: 'date', weeks: 7, date: '2027-01-25' };
+  return { mode: 'date', weeks: 7, date: '2027-01-01' };
 }
 function calTermUiLoad() {
   const v = calTermPrefs();
   const mode = $('calTermMode'), weeks = $('calTermWeeks'), date = $('calTermDate');
   if (mode) mode.value = v.mode;
   if (weeks) weeks.value = String(v.weeks || 7);
-  if (date) date.value = v.date || '2027-01-25';
+  if (date) date.value = v.date || '2027-01-01';
   calTermModeRender();
 }
 function calTermModeRender() {
@@ -6523,10 +6523,10 @@ function calTermEnd() {
     const weeks = Math.max(1, Math.min(52, Math.round(Number(prefs.weeks) || 7)));
     end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + weeks * 7);
   } else {
-    const raw = String(prefs.date || '2027-01-25');
+    const raw = String(prefs.date || '2027-01-01');
     const mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-    end = mm ? new Date(+mm[1], +mm[2] - 1, +mm[3]) : new Date(2027, 0, 25);
-    if (isNaN(end.getTime())) end = new Date(2027, 0, 25);
+    end = mm ? new Date(+mm[1], +mm[2] - 1, +mm[3]) : new Date(2027, 0, 01);
+    if (isNaN(end.getTime())) end = new Date(2027, 0, 01);
     end.setHours(0, 0, 0, 0);
     if (end.getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) {
       /* Keep the chosen month/day as the next upcoming date when a new
