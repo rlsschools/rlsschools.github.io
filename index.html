@@ -554,11 +554,39 @@
     flex-direction:column;gap:14px;box-shadow:var(--sh2)}
   #settingsView::before{content:"";width:38px;height:4px;border-radius:99px;background:var(--bd2);
     display:block;margin:0 auto 4px}
-  .set-jump{position:sticky;top:48px;z-index:3;display:flex;gap:7px;overflow-x:auto;padding:7px 0 9px;background:var(--b1);scrollbar-width:none}
-  .set-jump::-webkit-scrollbar{display:none}
-  .set-jump button{flex:0 0 auto;min-height:40px;padding:8px 13px;border:1px solid var(--bd);border-radius:999px;background:var(--b2);color:var(--t0);font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-  .set-jump button:active{background:var(--acc-soft);border-color:var(--bl)}
-  #settingsView .set-card[id]{scroll-margin-top:112px}
+  /* ── v2.2.0 — SETTINGS HUB: tiles only, every group in its own modal ── */
+  #setHub{display:flex;flex-direction:column;gap:9px}
+  .set-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+    background:var(--b2);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;
+    cursor:pointer;font-family:inherit;transition:.15s;color:var(--t0)}
+  .set-tile:hover{border-color:var(--bd2)}
+  .set-tile:active{transform:scale(.985);background:var(--b3)}
+  .st-ic{width:40px;height:40px;border-radius:12px;background:var(--acc-soft);display:flex;
+    align-items:center;justify-content:center;flex:none;color:var(--bl)}
+  .st-ic .ic{width:20px;height:20px}
+  .st-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .st-t{font-weight:700;font-size:14.5px;color:var(--t0);letter-spacing:-.01em}
+  .st-d{font-size:11.5px;color:var(--t1);line-height:1.35}
+  .st-ar{color:var(--t2);flex:none;font-size:18px;line-height:1}
+  [dir="rtl"] .st-ar{transform:scaleX(-1)}
+  /* the settings category modals */
+  .set-mod{display:none;position:fixed;inset:0;background:rgba(4,5,8,.62);backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);z-index:60;padding:14px}
+  .set-mod.open{display:flex;align-items:flex-end;justify-content:center}
+  @media (min-width:640px){.set-mod.open{align-items:center}}
+  .set-mod-card{background:var(--b1);border:1px solid var(--bd2);border-radius:18px;box-shadow:var(--sh2);
+    width:min(560px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;color:var(--t0)}
+  .set-mod-hd{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--t0);
+    flex:none;padding:13px 14px;border-bottom:1px solid var(--bd);background:var(--b2)}
+  .set-mod-hd .ic{width:17px;height:17px;color:var(--bl)}
+  .set-mod-hd .bclose{margin-inline-start:auto}
+  .set-mod-bd{overflow-y:auto;padding:12px 14px calc(16px + var(--safe-b));-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:12px}
+  /* light theme: same overlays, softer dim */
+  body.theme-light .set-mod{background:rgba(20,22,30,.45)}
+  /* diagnostics log filter chips */
+  .diag-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .diag-chips .pchip{min-height:36px;padding:4px 12px;font-size:12.5px}
   .cal-term-box{margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:13px;background:var(--b1)}
   .cal-term-box input,.cal-term-box select{width:100%;min-height:46px;margin-top:4px;font:inherit;font-size:16px}
   /* ── v1.5.1: sticky settings header — title + X pinned at the top ── */
@@ -1486,235 +1514,322 @@
     </div>
 
     <!-- ─────────── SETTINGS VIEW ─────────── -->
+    <!-- ═══════════ v2.2.0 — SETTINGS, REBUILT ═══════════
+         A short HUB of tiles only — every group opens in its OWN modal,
+         related things live together, nothing unnecessary. No more
+         scrolling forever. ═══════════ -->
     <div id="settingsView">
 
-      <!-- v1.5.1: sticky header with an X button ALWAYS at the top -->
       <div class="set-top">
         <div class="set-top-t"><svg class="ic"><use href="#i-gear"/></svg><span id="setTopTitle">Settings</span></div>
         <button class="bclose" id="setCloseTop" type="button" title="Close">✕</button>
       </div>
-      <nav class="set-jump" aria-label="Settings shortcuts">
-        <button type="button" id="setJumpGeneral" data-setjump="setGeneralCard">General</button>
-        <button type="button" id="setJumpNotif" data-setjump="setNotifCard">Notifications</button>
-        <button type="button" id="setJumpClasses" data-setjump="setClassesCard">My classes &amp; alarms</button>
-        <button type="button" id="setJumpAdvanced" data-setjump="setAdvancedCard">Advanced</button>
-      </nav>
 
-      <div class="set-card" id="setGeneralCard">
-        <div class="set-hd"><svg class="ic"><use href="#i-monitor"/></svg><span id="setSrvHd">PCs / servers on the school Wi-Fi</span></div>
-        <div class="srv-cols"><span id="srvColNm">Name</span><span id="srvColUrl">Address</span><span id="srvColFld">Folders</span></div>
-        <div id="srvRows"></div>
-          <div class="subtext" id="rlsLocalHint"></div>
-        <button class="btn2" id="srvAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg> <span id="srvAddLbl">Add PC / server</span></button>
-        <button class="btn2" id="srvTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="srvTestLbl">Test the PCs</span></button>
-        <div class="test-out" id="srvTestOut" style="display:none"></div>
-        <div class="set-note" id="srvNote">Phones reach these over the school Wi-Fi — put the address the PC shows when the bridge starts, e.g. <b>http://192.168.1.50:8080</b>. The PC must be running <b>Start-RLS-Bridge.bat</b>. When you open the app from a PC (http://…:8080), that PC is added automatically.</div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-hd"><svg class="ic"><use href="#i-user"/></svg><span id="setNameHd">Your name (Teacher Files & Print)</span></div>
-        <input type="text" id="setName" maxlength="60" placeholder="Your name" autocomplete="off" spellcheck="false">
-        <div class="set-note" id="setNameNote">Teacher Files uploads go into your own folder with this name. Saved on this phone only.</div>
-      </div>
-
-      <div class="set-card" id="setNotifCard">
-        <div class="set-hd"><svg class="ic"><use href="#i-bell"/></svg><span id="notifHd">Notifications</span></div>
-        <div class="test-out" id="notifStatus" style="display:none"></div>
-        <label class="nf-lbl" id="notifIdLbl" style="margin-top:8px">Teacher code</label>
-        <input type="text" id="notifTeacherId" placeholder="e.g. T-1023" autocomplete="off" spellcheck="false" dir="ltr">
-        <div class="set-note" id="notifIdNote">Your code from the school — the same one you log into the teacher portal with. Asked once on this phone; after that notifications, your classes and the portal link automatically. The real name comes from the school sheet.</div>
-        <div class="set-note" id="notifIdStat" style="display:none;margin-top:5px;font-weight:600"></div>
-        <!-- v1.8.0: the teacher's phone number — asked with the code, kept on
-             the server (TeacherPhones) so the school can call, and shown on
-             every class reminder with Call / Copy buttons -->
-        <label class="nf-lbl" id="phLbl" style="margin-top:10px">My phone number</label>
-        <input type="tel" id="notifPhone" inputmode="tel" autocomplete="tel" spellcheck="false" dir="ltr" placeholder="e.g. 01001234567">
-        <div class="set-actions" style="margin-top:6px">
-          <button class="btn2" id="notifPhoneSave" type="button"><svg class="ic"><use href="#i-call"/></svg> <span id="phBtnLbl">Save number</span></button>
-        </div>
-        <div class="set-note" id="notifPhoneStat" style="display:none;margin-top:5px;font-weight:600"></div>
-        <div class="set-note" id="phNote">Asked once together with your teacher code — the school keeps it to call you.</div>
-
-        <!-- v1.9.0: SPECIAL TEACHERS — shown only when the school marked this
-             teacher code as responsible for classes. Each class with the
-             class teacher's name + phone: tap to call, one tap to copy. -->
-        <div class="set-card" id="spCard" style="display:none;margin-top:12px;background:var(--acc-soft)">
-          <div class="set-hd"><svg class="ic"><use href="#i-user"/></svg><span id="spHd">Special teacher — my classes</span></div>
-          <div id="spRows"></div>
-        </div>
-        <div class="set-actions" style="margin-top:8px">
-          <button class="btn2 primary" id="notifEnable" type="button"><svg class="ic"><use href="#i-bell"/></svg> <span id="notifEnableLbl">Enable notifications</span></button>
-          <button class="btn2" id="notifDisable" type="button" style="display:none"><svg class="ic"><use href="#i-x"/></svg> <span id="notifDisableLbl">Turn off</span></button>
-          <button class="btn2" id="notifTest" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="notifTestLbl">Send me a test</span></button>
-          <button class="btn2" id="notifDiagBtn" type="button"><svg class="ic"><use href="#i-monitor"/></svg> <span id="notifDiagLbl">Diagnose</span></button>
-        </div>
-        <div class="test-out" id="notifDiagOut" style="display:none"></div>
-        <div class="set-note" id="notifNote">Get session reminders and school announcements here — even when the app is closed. iPhone: install the app to the Home screen first, then enable.</div>
-
-        <!-- v1.5.2: offline-reminder self-test — pick a delay, arm a REAL
-             notification through the same two channels the class reminders
-             use (SW trigger + in-app timer), watch the countdown, confirm it
-             fired. Proves the offline half of the dual-channel system. -->
-        <div id="remTestBox" style="margin-top:12px">
-          <label class="nf-lbl" id="remTestHd">Test the offline reminder</label>
-          <label class="nf-lbl" id="remTestInLbl" style="margin-top:8px">Fire after</label>
-          <div class="chips" id="remTestChips"></div>
-          <div class="set-note" id="remTestCaps" style="display:none;margin-top:8px"></div>
-          <div class="set-actions" style="margin-top:8px">
-            <button class="btn2 primary" id="remTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="remTestLbl">Arm test reminder</span></button>
-            <button class="btn2" id="remTestCancel" type="button" style="display:none"><svg class="ic"><use href="#i-x"/></svg> <span id="remTestCancelLbl">Cancel test</span></button>
-          </div>
-          <div class="test-out" id="remTestOut" style="display:none"></div>
-          <div class="set-note" id="remDualNote">Two channels team up: the school server pushes reminders over the internet (OneSignal), and this phone fires its own offline reminders from the saved timetable — so reminders arrive with or without internet.</div>
-        </div>
-
-        <button class="btn2" id="notifAdminBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-lock"/></svg> <span id="notifAdminLbl">Admin — send & schedule</span></button>
-        <!-- v1.8.0: every teacher is asked for a phone number with their code
-             — the school can then call them straight from here -->
-        <button class="btn2" id="notifPhonesBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-call"/></svg> <span id="phonesLbl">Teachers’ phone numbers</span></button>
-        <!-- v1.9.0: designate SPECIAL teachers by their code — each one is
-             responsible for up to 3 classes and sees their teachers' phones -->
-        <button class="btn2" id="notifSpecialBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-user"/></svg> <span id="admSpecialLbl">Special teachers — assign classes</span></button>
-        <!-- v1.4.3: the full message manager — a page served by the Apps
-             Script backend itself (<gas-url>?view=manager): add / edit /
-             remove / bulk / filter + JSON import-export for EVERY message -->
-        <button class="btn2" id="notifMgrBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-external"/></svg> <span id="notifMgrLbl">Open the message manager</span></button>
-        <div id="notifAdmin" style="display:none">
-          <label class="nf-lbl" id="notifUrlLbl">Notifications server (Apps Script URL)</label>
-          <input type="text" id="notifUrl" spellcheck="false" style="font-size:12px" dir="ltr">
-          <label class="nf-lbl" id="notifTokenLbl">Admin token</label>
-          <input type="text" id="notifToken" placeholder="Admin token" autocomplete="off" spellcheck="false" dir="ltr">
-          <label class="nf-lbl" id="notifAudLbl">Send to</label>
-          <div class="chips" id="notifModeChips"></div>
-          <div class="subtext" id="notifRegInfo" style="display:none;margin-top:5px"></div>
-          <div class="chips" id="notifAudChips" style="margin-top:6px"></div>
-          <input type="text" id="notifTitle" placeholder="Title — e.g. Science session tomorrow 10 AM" autocomplete="off" maxlength="120">
-          <textarea id="notifMsg" rows="2" placeholder="Message — e.g. Bring your lab notebook. Room 4." maxlength="500"></textarea>
-          <label class="nf-lbl" id="notifWhenLbl">Schedule for (empty = send now)</label>
-          <input type="datetime-local" id="notifAt">
-          <div class="set-actions" style="margin-top:8px">
-            <button class="btn2 primary" id="notifSend" type="button"><svg class="ic"><use href="#i-bell"/></svg> <span id="notifSendLbl">Send now</span></button>
-            <button class="btn2" id="notifSched" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="notifSchedLbl">Schedule</span></button>
-            <button class="btn2" id="notifQueueBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="notifQueueLbl">Refresh queue</span></button>
-          </div>
-          <div class="set-actions" style="margin-top:8px">
-            <button class="btn2" id="notifRemindBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="notifRemindLbl">Schedule class reminders (tomorrow)</span></button>
-          </div>
-          <label class="nf-lbl" id="notifPreviewDateLbl" style="margin-top:8px">Preview date — pick any day to see its exact messages (empty = tomorrow)</label>
-          <input type="date" id="notifPreviewDate">
-          <div class="set-actions" style="margin-top:8px">
-            <button class="btn2" id="notifPreviewBtn" type="button"><svg class="ic"><use href="#i-search"/></svg> <span id="notifPreviewLbl">Preview tomorrow’s messages</span></button>
-            <button class="btn2" id="notifForceBtn" type="button"><svg class="ic"><use href="#i-alert"/></svg> <span id="notifForceLbl">Force schedule now (today)</span></button>
-          </div>
-          <label class="nf-lbl" id="wsLbl" style="margin-top:10px">Week engine — whole week auto-scheduled</label>
-          <div class="set-actions" style="margin-top:6px">
-            <button class="btn2" id="wsStatusBtn" type="button"><svg class="ic"><use href="#i-search"/></svg> <span id="wsStatusLblBtn">Week status</span></button>
-            <button class="btn2" id="wsBuildBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="wsBuildLbl">Build week now</span></button>
-            <button class="btn2" id="wsBuildNextBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="wsBuildNextLbl">Build NEXT week</span></button>
-          </div>
-          <div class="test-out" id="notifOut" style="display:none"></div>
-          <div id="notifQueue" style="margin-top:8px"></div>
-        </div>
-      </div>
-
-
-      <div class="set-card" id="setClassesCard">
-        <div class="set-hd"><svg class="ic"><use href="#i-clock"/></svg><span id="myClHd">My classes — this week</span></div>
-        <div id="myClList" class="subtext"></div>
-        <div class="set-note" id="ttRemindLineS" style="display:none;margin-top:6px"></div>
-        <div class="set-actions" style="margin-top:8px">
-          <button class="btn2" id="myClRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="myClRefreshLbl">Refresh</span></button>
-          <button class="btn2" id="myClTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="myClTestLbl">Test my class reminder</span></button>
-        </div>
-        <!-- v1.8.0: THE EASY WAY — one small .ics file with the school rules
-             inside, no accounts and no approvals. Quick-add links stay as
-             option 2; remove + update alarms are one tap each. -->
-        <div class="alarm-box" id="icsBox">
-          <div class="alarm-hd"><svg class="ic"><use href="#i-cal"/></svg><span id="icsHd">Guaranteed phone alarm</span></div>
-          <div class="set-note" id="icsNote" style="margin-top:4px"></div>
-          <div class="cal-term-box">
-            <div class="nf-lbl" id="calTermHd">Calendar repeat range</div>
-            <label class="nf-lbl" id="calTermModeLbl" for="calTermMode">Choose how to set the end</label>
-            <select id="calTermMode" style="margin-top:4px;width:100%;min-height:46px">
-              <option value="date" id="calTermModeDateLbl">Until a date</option>
-              <option value="weeks" id="calTermModeWeeksLbl">Number of weeks</option>
-            </select>
-            <div id="calTermWeeksWrap" style="margin-top:8px;display:none">
-              <label class="nf-lbl" id="calTermWeeksLbl" for="calTermWeeks">Repeat for (weeks)</label>
-              <input type="number" id="calTermWeeks" min="1" max="52" step="1" value="7" inputmode="numeric" dir="ltr">
-            </div>
-            <div id="calTermDateWrap" style="margin-top:8px">
-              <label class="nf-lbl" id="calTermDateLbl" for="calTermDate">Last day</label>
-              <input type="date" id="calTermDate" value="2027-01-25" dir="ltr">
-            </div>
-            <button class="btn2" id="calTermSave" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-check"/></svg> <span id="calTermSaveLbl">Save calendar range</span></button>
-            <div class="set-note" id="calTermStat" style="display:none;margin-top:6px"></div>
-          </div>
-          <!-- Reminder defaults: 3 minutes for a normal class, 10 minutes after a break. -->
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
-            <label class="nf-lbl" id="remLeadHdEl">Reminder before class</label>
-            <div style="display:flex;gap:8px;margin-top:6px">
-              <div style="flex:1">
-                <label class="nf-lbl" id="remLeadNLbl" style="text-transform:none;letter-spacing:0">Normal class (min before)</label>
-                <input type="number" id="remLeadNormal" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
-              </div>
-              <div style="flex:1">
-                <label class="nf-lbl" id="remLeadBLbl" style="text-transform:none;letter-spacing:0">After a break (min before)</label>
-                <input type="number" id="remLeadBrk" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
-              </div>
-            </div>
-            <div class="set-actions" style="margin-top:6px">
-              <button class="btn2" id="remLeadSave" type="button"><svg class="ic"><use href="#i-check"/></svg> <span id="remLeadSaveLbl">Save reminder times</span></button>
-            </div>
-            <div class="set-note" id="remLeadNote" style="margin-top:4px"></div>
-            <div class="set-note" id="remLeadStat" style="display:none;margin-top:4px;font-weight:600"></div>
-          </div>
-          <div id="calUpdBanner" class="rb-warn" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px">
-            <div id="calUpdTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
-            <button class="btn2" id="calUpdBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="calUpdLbl">Update calendar alarms</span></button>
-          </div>
-          <button class="btn2 primary" id="icsBtn" type="button" style="margin-top:10px;width:100%"><svg class="ic"><use href="#i-download"/></svg> <span id="icsLbl">Add my classes — one small file</span></button>
-          <div class="set-note" id="calEasyNote" style="margin-top:6px">No account, no approval — open the file and all classes are in your calendar.</div>
-          <div class="set-note" id="calRulesNote" style="margin-top:4px;font-weight:700"></div>
-          <button class="btn2" id="gcalBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-cal"/></svg> <span id="gcalLbl">Add classes to Google Calendar</span></button>
-          <button class="btn2" id="calRemoveBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-trash"/></svg> <span id="calRemoveLbl">Remove all my class alarms</span></button>
-          <div class="set-note" id="calRemoveNote" style="margin-top:6px"></div>
-        </div>
-        <div class="set-note" id="myClNote">Your weekly sessions from the school timetable. With notifications on, a reminder arrives before each class.</div>
-      </div>
-
-      <div class="set-card" id="setAdvancedCard">
-        <div class="set-hd"><svg class="ic"><use href="#i-key"/></svg><span id="setTokHd">PC bridge token</span></div>
-        <input type="text" id="setToken" placeholder="RLS-MUIB-2026" autocomplete="off" spellcheck="false">
-        <div class="set-note" id="setTokNote">Must match the token written at the top of bridge.ps1 on the PC.</div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-hd"><svg class="ic"><use href="#i-cloud"/></svg><span id="setGasHd">School Data — Apps Script URL (advanced)</span></div>
-        <input type="text" id="setGas" spellcheck="false" style="font-size:12px">
-        <button class="btn2" id="gasTestBtn" type="button"><svg class="ic"><use href="#i-cloud"/></svg> <span id="gasTestLbl">Test Drive</span></button>
-        <div class="test-out" id="gasTestOut" style="display:none"></div>
-        <div class="subtext" id="verLine" style="margin-top:8px"></div>
-        <div class="set-note" id="setGasNote">Used for School Data and Print (Drive). Only change it if you deploy a new Apps Script.</div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-hd"><svg class="ic"><use href="#i-flask"/></svg><span id="diagTitle">Diagnostics log</span></div>
-        <pre id="diagLog" dir="ltr"></pre>
-        <div class="set-actions" style="margin-top:8px">
-          <button class="btn2" id="diagClear" type="button"><svg class="ic"><use href="#i-trash"/></svg> <span id="diagClearLbl">Clear</span></button>
-          <button class="btn2" id="diagRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="diagRefreshLbl">Refresh</span></button>
-          <button class="btn2" id="diagCopy" type="button"><svg class="ic"><use href="#i-save"/></svg> <span id="diagCopyLbl">Copy</span></button>
-        </div>
-        <div class="set-note" id="diagNote">Every step is recorded here: server checks, uploads, moves, errors. If something "doesn't work", copy this log and read the last lines.</div>
-      </div>
-
-      <div class="set-actions">
-        <button class="btn2" id="setCancel" type="button"><svg class="ic"><use href="#i-x"/></svg> <span id="setCancelLbl">Close</span></button>
-        <button class="btn2 primary" id="setSave" type="button"><svg class="ic"><use href="#i-save"/></svg> <span id="setSaveLbl">Save settings</span></button>
+      <div id="setHub">
+        <button class="set-tile" id="setTileAccount" data-setmod="setModalAccount" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-user"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileAccountT">Account</span><span class="st-d" id="setTileAccountD">Teacher code · your name · phone number</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <button class="set-tile" id="setTileNotif" data-setmod="setModalNotif" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-bell"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileNotifT">Notifications</span><span class="st-d" id="setTileNotifD">Turn on · test · offline reminder test</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <button class="set-tile" id="setTileClasses" data-setmod="setModalClasses" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-cal"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileClassesT">My classes &amp; calendar</span><span class="st-d" id="setTileClassesD">Weekly schedule · class alarms · reminder times</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <button class="set-tile" id="setTileDevices" data-setmod="setModalDevices" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-monitor"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileDevicesT">Devices &amp; servers</span><span class="st-d" id="setTileDevicesD">PCs on the school Wi-Fi · tokens</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <button class="set-tile" id="setTileAdmin" data-setmod="setModalAdmin" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-lock"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileAdminT">Admin</span><span class="st-d" id="setTileAdminD">Messages · reminders · off days</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <button class="set-tile" id="setTileDiag" data-setmod="setModalDiag" type="button">
+          <span class="st-ic"><svg class="ic"><use href="#i-flask"/></svg></span>
+          <span class="st-tx"><span class="st-t" id="setTileDiagT">Diagnostics log</span><span class="st-d" id="setTileDiagD">Everything the app did — last 7 days</span></span>
+          <span class="st-ar">›</span>
+        </button>
+        <div class="subtext" id="verLine" style="text-align:center;margin-top:6px"></div>
       </div>
 
     </div>
+
+    <!-- ─────────── v2.2.0 — the settings CATEGORY MODALS ───────────
+         Same element IDs as before (all wiring keeps working), each
+         group now has its own small modal instead of one endless page. -->
+
+    <!-- ACCOUNT: teacher code + phone + special classes + name -->
+    <div class="set-mod" id="setModalAccount" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-user"/></svg><b id="setModAccountT">Account</b>
+          <button class="bclose" data-setmodclose="setModalAccount" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <div class="set-card" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-key"/></svg><span id="setAccIdHd">Teacher code &amp; phone</span></div>
+            <label class="nf-lbl" id="notifIdLbl" style="margin-top:8px">Teacher code</label>
+            <input type="text" id="notifTeacherId" placeholder="e.g. T-1023" autocomplete="off" spellcheck="false" dir="ltr">
+            <div class="set-note" id="notifIdNote">Your school code — the same one you log into the teacher portal with. Asked once.</div>
+            <div class="set-note" id="notifIdStat" style="display:none;margin-top:5px;font-weight:600"></div>
+            <label class="nf-lbl" id="phLbl" style="margin-top:10px">My phone number</label>
+            <input type="tel" id="notifPhone" inputmode="tel" autocomplete="tel" spellcheck="false" dir="ltr" placeholder="e.g. 01001234567">
+            <div class="set-actions" style="margin-top:6px">
+              <button class="btn2" id="notifPhoneSave" type="button"><svg class="ic"><use href="#i-call"/></svg> <span id="phBtnLbl">Save number</span></button>
+            </div>
+            <div class="set-note" id="notifPhoneStat" style="display:none;margin-top:5px;font-weight:600"></div>
+            <div class="set-note" id="phNote">The school keeps it to call you about your classes.</div>
+          </div>
+          <div class="set-card" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-user"/></svg><span id="setNameHd">Your name (Teacher Files &amp; Print)</span></div>
+            <input type="text" id="setName" maxlength="60" placeholder="Your name" autocomplete="off" spellcheck="false">
+            <div class="set-note" id="setNameNote">Teacher Files uploads go into your own folder with this name. Saved on this phone only.</div>
+          </div>
+          <!-- SPECIAL TEACHERS — every session with ITS OWN teacher -->
+          <div class="set-card" id="spCard" style="display:none;background:var(--acc-soft)">
+            <div class="set-hd"><svg class="ic"><use href="#i-user"/></svg><span id="spHd">Special teacher — my classes</span></div>
+            <div id="spRows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS: on/off, test, diagnose, offline reminder test -->
+    <div class="set-mod" id="setModalNotif" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-bell"/></svg><b id="setModNotifT">Notifications</b>
+          <button class="bclose" data-setmodclose="setModalNotif" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <div class="set-card" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-bell"/></svg><span id="notifHd">Notifications</span></div>
+            <div class="test-out" id="notifStatus" style="display:none"></div>
+            <div class="set-actions" style="margin-top:10px">
+              <button class="btn2 primary" id="notifEnable" type="button"><svg class="ic"><use href="#i-bell"/></svg> <span id="notifEnableLbl">Enable notifications</span></button>
+              <button class="btn2" id="notifDisable" type="button" style="display:none"><svg class="ic"><use href="#i-x"/></svg> <span id="notifDisableLbl">Turn off</span></button>
+            </div>
+            <div class="set-actions" style="margin-top:8px">
+              <button class="btn2" id="notifTest" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="notifTestLbl">Send me a test</span></button>
+              <button class="btn2" id="notifDiagBtn" type="button"><svg class="ic"><use href="#i-monitor"/></svg> <span id="notifDiagLbl">Diagnose</span></button>
+            </div>
+            <div class="test-out" id="notifDiagOut" style="display:none"></div>
+            <div class="set-note" id="notifNote">Session reminders and school announcements — even when the app is closed.</div>
+          </div>
+          <!-- offline-reminder self-test — proves the phone's OWN alarms work -->
+          <div class="set-card" id="remTestBox" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-flask"/></svg><span id="remTestHd">Test the offline reminder</span></div>
+            <label class="nf-lbl" id="remTestInLbl" style="margin-top:8px">Fire after</label>
+            <div class="chips" id="remTestChips"></div>
+            <div class="set-note" id="remTestCaps" style="display:none;margin-top:8px"></div>
+            <div class="set-actions" style="margin-top:8px">
+              <button class="btn2 primary" id="remTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="remTestLbl">Arm test reminder</span></button>
+              <button class="btn2" id="remTestCancel" type="button" style="display:none"><svg class="ic"><use href="#i-x"/></svg> <span id="remTestCancelLbl">Cancel test</span></button>
+            </div>
+            <div class="test-out" id="remTestOut" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY CLASSES & CALENDAR: schedule, alarms, reminder times -->
+    <div class="set-mod" id="setModalClasses" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-cal"/></svg><b id="setModClassesT">My classes &amp; calendar</b>
+          <button class="bclose" data-setmodclose="setModalClasses" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <div class="set-card" id="setClassesCard" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-clock"/></svg><span id="myClHd">My classes — this week</span></div>
+            <div id="myClList" class="subtext"></div>
+            <div class="set-note" id="ttRemindLineS" style="display:none;margin-top:6px"></div>
+            <div class="set-actions" style="margin-top:8px">
+              <button class="btn2" id="myClRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="myClRefreshLbl">Refresh</span></button>
+              <button class="btn2" id="myClTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="myClTestLbl">Test my class reminder</span></button>
+            </div>
+            <div class="set-note" id="myClNote">Your weekly sessions from the school timetable.</div>
+          </div>
+          <div class="set-card" id="icsBox" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-cal"/></svg><span id="icsHd">Class alarms on your phone</span></div>
+            <div class="set-note" id="icsNote" style="margin-top:4px"></div>
+            <div class="cal-term-box">
+              <div class="nf-lbl" id="calTermHd">Calendar repeat range</div>
+              <label class="nf-lbl" id="calTermModeLbl" for="calTermMode">Choose how to set the end</label>
+              <select id="calTermMode" style="margin-top:4px;width:100%;min-height:46px">
+                <option value="date" id="calTermModeDateLbl">Until a date</option>
+                <option value="weeks" id="calTermModeWeeksLbl">Number of weeks</option>
+              </select>
+              <div id="calTermWeeksWrap" style="margin-top:8px;display:none">
+                <label class="nf-lbl" id="calTermWeeksLbl" for="calTermWeeks">Repeat for (weeks)</label>
+                <input type="number" id="calTermWeeks" min="1" max="52" step="1" value="7" inputmode="numeric" dir="ltr">
+              </div>
+              <div id="calTermDateWrap" style="margin-top:8px">
+                <label class="nf-lbl" id="calTermDateLbl" for="calTermDate">Last day</label>
+                <input type="date" id="calTermDate" value="2027-01-25" dir="ltr">
+              </div>
+              <button class="btn2" id="calTermSave" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-check"/></svg> <span id="calTermSaveLbl">Save calendar range</span></button>
+              <div class="set-note" id="calTermStat" style="display:none;margin-top:6px"></div>
+            </div>
+            <!-- Reminder times: 3 min normal · 10 min after the prayer break · 3 min after a break (with note) -->
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
+              <label class="nf-lbl" id="remLeadHdEl">Reminder before class</label>
+              <div style="margin-top:6px">
+                <label class="nf-lbl" id="remLeadNLbl" style="text-transform:none;letter-spacing:0">Normal class (min before)</label>
+                <input type="number" id="remLeadNormal" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
+              </div>
+              <div style="margin-top:6px">
+                <label class="nf-lbl" id="remLeadPLbl" style="text-transform:none;letter-spacing:0">After the prayer break (min before)</label>
+                <input type="number" id="remLeadPrayer" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
+              </div>
+              <div style="margin-top:6px">
+                <label class="nf-lbl" id="remLeadBLbl" style="text-transform:none;letter-spacing:0">After a normal break (min before)</label>
+                <input type="number" id="remLeadBrk" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
+              </div>
+              <div class="set-actions" style="margin-top:6px">
+                <button class="btn2" id="remLeadSave" type="button"><svg class="ic"><use href="#i-check"/></svg> <span id="remLeadSaveLbl">Save reminder times</span></button>
+              </div>
+              <div class="set-note" id="remLeadNote" style="margin-top:4px"></div>
+              <div class="set-note" id="remLeadStat" style="display:none;margin-top:4px;font-weight:600"></div>
+            </div>
+            <div id="calUpdBanner" class="rb-warn" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px">
+              <div id="calUpdTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
+              <button class="btn2" id="calUpdBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="calUpdLbl">Update calendar alarms</span></button>
+            </div>
+            <button class="btn2 primary" id="icsBtn" type="button" style="margin-top:10px;width:100%"><svg class="ic"><use href="#i-download"/></svg> <span id="icsLbl">Add my classes — one small file</span></button>
+            <div class="set-note" id="calRulesNote" style="margin-top:4px;font-weight:700"></div>
+            <button class="btn2" id="gcalBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-cal"/></svg> <span id="gcalLbl">Calendar settings &amp; alarms</span></button>
+            <button class="btn2" id="calRemoveBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-trash"/></svg> <span id="calRemoveLbl">Remove all my class alarms</span></button>
+            <div class="set-note" id="calRemoveNote" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVICES & SERVERS: PCs on school Wi-Fi + tokens + GAS URL -->
+    <div class="set-mod" id="setModalDevices" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-monitor"/></svg><b id="setModDevicesT">Devices &amp; servers</b>
+          <button class="bclose" data-setmodclose="setModalDevices" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <div class="set-card" id="setGeneralCard" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-monitor"/></svg><span id="setSrvHd">PCs / servers on the school Wi-Fi</span></div>
+            <div class="srv-cols"><span id="srvColNm">Name</span><span id="srvColUrl">Address</span><span id="srvColFld">Folders</span></div>
+            <div id="srvRows"></div>
+            <div class="subtext" id="rlsLocalHint"></div>
+            <button class="btn2" id="srvAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg> <span id="srvAddLbl">Add PC / server</span></button>
+            <button class="btn2" id="srvTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="srvTestLbl">Test the PCs</span></button>
+            <div class="test-out" id="srvTestOut" style="display:none"></div>
+            <div class="set-note" id="srvNote"></div>
+          </div>
+          <div class="set-card" id="setAdvancedCard" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-key"/></svg><span id="setTokHd">PC bridge token</span></div>
+            <input type="text" id="setToken" placeholder="RLS-MUIB-2026" autocomplete="off" spellcheck="false">
+            <div class="set-note" id="setTokNote">Must match the token written at the top of bridge.ps1 on the PC.</div>
+          </div>
+          <div class="set-card" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-cloud"/></svg><span id="setGasHd">School Data — Apps Script URL</span></div>
+            <input type="text" id="setGas" spellcheck="false" style="font-size:12px">
+            <button class="btn2" id="gasTestBtn" type="button"><svg class="ic"><use href="#i-cloud"/></svg> <span id="gasTestLbl">Test Drive</span></button>
+            <div class="test-out" id="gasTestOut" style="display:none"></div>
+            <div class="set-note" id="setGasNote">Used for School Data and Print (Drive). Only change it if you deploy a new Apps Script.</div>
+          </div>
+          <div class="set-actions">
+            <button class="btn2" id="setCancel" type="button"><svg class="ic"><use href="#i-x"/></svg> <span id="setCancelLbl">Close</span></button>
+            <button class="btn2 primary" id="setSave" type="button"><svg class="ic"><use href="#i-save"/></svg> <span id="setSaveLbl">Save settings</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN: messages, reminders, week engine, OFF DAYS -->
+    <div class="set-mod" id="setModalAdmin" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-lock"/></svg><b id="setModAdminT">Admin</b>
+          <button class="bclose" data-setmodclose="setModalAdmin" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <!-- v2.2.0 — OFF DAYS: one date = no session notifications for ANYONE -->
+          <div class="set-card" id="admOffBox" style="background:var(--acc-soft)">
+            <div class="set-hd"><svg class="ic"><use href="#i-cal"/></svg><span id="admOffHd">Off days</span></div>
+            <div class="set-note" id="admOffIntro">Mark a day off and every class reminder for everyone stops: the phones' own alarms, the calendar file and the school pushes.</div>
+            <label class="nf-lbl" id="admOffDateLbl" style="margin-top:8px">Off day</label>
+            <input type="date" id="admOffDate" dir="ltr">
+            <input type="text" id="admOffNoteIn" maxlength="60" placeholder="Note (optional) — e.g. Eid holiday" style="margin-top:6px">
+            <div class="set-actions" style="margin-top:8px">
+              <button class="btn2 primary" id="admOffAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg> <span id="admOffAddLbl">Mark off day</span></button>
+              <button class="btn2" id="admOffRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="admOffRefreshLbl">Refresh</span></button>
+            </div>
+            <div class="set-note" id="admOffStat" style="display:none;margin-top:6px;font-weight:600"></div>
+            <div id="admOffList" style="margin-top:8px"></div>
+          </div>
+          <div class="set-card" style="background:var(--b2)">
+            <div class="set-hd"><svg class="ic"><use href="#i-bell"/></svg><span id="notifAdminLbl2">Send &amp; schedule</span></div>
+            <button class="btn2" id="notifAdminBtn" type="button"><svg class="ic"><use href="#i-lock"/></svg> <span id="notifAdminLbl">Admin — send &amp; schedule</span></button>
+            <button class="btn2" id="notifPhonesBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-call"/></svg> <span id="phonesLbl">Teachers’ phone numbers</span></button>
+            <button class="btn2" id="notifSpecialBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-user"/></svg> <span id="admSpecialLbl">Special teachers — assign classes</span></button>
+            <button class="btn2" id="notifMgrBtn" type="button" style="margin-top:8px"><svg class="ic"><use href="#i-external"/></svg> <span id="notifMgrLbl">Open the message manager</span></button>
+            <div id="notifAdmin" style="display:none;margin-top:10px">
+              <label class="nf-lbl" id="notifUrlLbl">Notifications server (Apps Script URL)</label>
+              <input type="text" id="notifUrl" spellcheck="false" style="font-size:12px" dir="ltr">
+              <label class="nf-lbl" id="notifTokenLbl">Admin token</label>
+              <input type="text" id="notifToken" placeholder="Admin token" autocomplete="off" spellcheck="false" dir="ltr">
+              <label class="nf-lbl" id="notifAudLbl">Send to</label>
+              <div class="chips" id="notifModeChips"></div>
+              <div class="subtext" id="notifRegInfo" style="display:none;margin-top:5px"></div>
+              <div class="chips" id="notifAudChips" style="margin-top:6px"></div>
+              <input type="text" id="notifTitle" placeholder="Title — e.g. Science session tomorrow 10 AM" autocomplete="off" maxlength="120">
+              <textarea id="notifMsg" rows="2" placeholder="Message — e.g. Bring your lab notebook. Room 4." maxlength="500"></textarea>
+              <label class="nf-lbl" id="notifWhenLbl">Schedule for (empty = send now)</label>
+              <input type="datetime-local" id="notifAt">
+              <div class="set-actions" style="margin-top:8px">
+                <button class="btn2 primary" id="notifSend" type="button"><svg class="ic"><use href="#i-bell"/></svg> <span id="notifSendLbl">Send now</span></button>
+                <button class="btn2" id="notifSched" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="notifSchedLbl">Schedule</span></button>
+                <button class="btn2" id="notifQueueBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="notifQueueLbl">Refresh queue</span></button>
+              </div>
+              <div class="set-actions" style="margin-top:8px">
+                <button class="btn2" id="notifRemindBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="notifRemindLbl">Schedule class reminders (tomorrow)</span></button>
+              </div>
+              <label class="nf-lbl" id="notifPreviewDateLbl" style="margin-top:8px">Preview date — pick any day to see its exact messages (empty = tomorrow)</label>
+              <input type="date" id="notifPreviewDate">
+              <div class="set-actions" style="margin-top:8px">
+                <button class="btn2" id="notifPreviewBtn" type="button"><svg class="ic"><use href="#i-search"/></svg> <span id="notifPreviewLbl">Preview tomorrow’s messages</span></button>
+                <button class="btn2" id="notifForceBtn" type="button"><svg class="ic"><use href="#i-alert"/></svg> <span id="notifForceLbl">Force schedule now (today)</span></button>
+              </div>
+              <label class="nf-lbl" id="wsLbl" style="margin-top:10px">Week engine — whole week auto-scheduled</label>
+              <div class="set-actions" style="margin-top:6px">
+                <button class="btn2" id="wsStatusBtn" type="button"><svg class="ic"><use href="#i-search"/></svg> <span id="wsStatusLblBtn">Week status</span></button>
+                <button class="btn2" id="wsBuildBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="wsBuildLbl">Build week now</span></button>
+                <button class="btn2" id="wsBuildNextBtn" type="button"><svg class="ic"><use href="#i-clock"/></svg> <span id="wsBuildNextLbl">Build NEXT week</span></button>
+              </div>
+              <div class="test-out" id="notifOut" style="display:none"></div>
+              <div id="notifQueue" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAGNOSTICS LOG: everything, filterable, 7 days -->
+    <div class="set-mod" id="setModalDiag" role="dialog" aria-modal="true">
+      <div class="set-mod-card">
+        <div class="set-mod-hd"><svg class="ic"><use href="#i-flask"/></svg><b id="diagTitle">Diagnostics log</b>
+          <button class="bclose" data-setmodclose="setModalDiag" type="button">✕</button></div>
+        <div class="set-mod-bd">
+          <div class="set-card" style="background:var(--b2)">
+            <div class="chips diag-chips" id="diagChips"></div>
+            <pre id="diagLog" dir="ltr"></pre>
+            <div class="set-actions" style="margin-top:8px">
+              <button class="btn2" id="diagClear" type="button"><svg class="ic"><use href="#i-trash"/></svg> <span id="diagClearLbl">Clear</span></button>
+              <button class="btn2" id="diagRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="diagRefreshLbl">Refresh</span></button>
+              <button class="btn2" id="diagCopy" type="button"><svg class="ic"><use href="#i-save"/></svg> <span id="diagCopyLbl">Copy all</span></button>
+            </div>
+            <div class="set-note" id="diagNote">Every step is recorded: server calls, reminders, settings changes, errors — kept 7 days, then removed by itself.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- ─────────── PAIR MODAL (QR pairing — replaces the old pair.html page) ─────────── -->
     <div id="pairModal" class="pair-overlay">
@@ -1759,6 +1874,6 @@
 <div id="toasts"></div>
 
 <script src="/qr.js?v=1"></script>
-<script src="/app.js?v=53"></script>
+<script src="/app.js?v=54"></script>
 </body>
 </html>
