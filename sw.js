@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v56';
+const CACHE_NAME    = 'rls-pwa-shell-v57';
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
@@ -213,6 +213,27 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/* v2.2.1 — "refresh the pair": the page asks the worker to re-download
+ * index.html + app.js from the network, store them, and confirm. Used by
+ * the version-pair guard in app.js, so a mismatched page ALWAYS reloads
+ * onto a matching pair — never into a loop. */
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'rls-refresh') return;
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(['/index.html', '/app.js'].map(async (p) => {
+        try {
+          const res = await fetch(p + '?rlsts=' + Date.now(), { cache: 'reload' });
+          if (res && res.ok) await cache.put(p, res.clone());
+        } catch (eOne) {}
+      }));
+    } catch (eAll) {}
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    all.forEach((c) => { try { c.postMessage({ type: 'rls-refreshed' }); } catch (ePost) {} });
+  })());
+});
+
 /* v1.5.2: OUR notifications — offline class reminders (tag "rls-class-*")
  * and the Settings self-test (tag "rls-test").
  * v1.8.0: reminders that carry a phone number get CALL and COPY buttons —
@@ -312,9 +333,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // ── app.js: NETWORK-FIRST (2.5 s cache fallback) ──
+  // v2.2.1 — THE UPDATE KILLER, FIXED. app.js used to be stale-while-
+  // revalidate, so the first load after every update served the OLD js
+  // with the NEW page: buttons did nothing until a manual reload. Now
+  // app.js is fetched from the network first (fresh pair on the very
+  // first load after an update); when the network is slow or offline the
+  // cached copy answers after 2.5 s, so the app still opens offline.
+  if (req.method === 'GET' && url.pathname === '/app.js') {
+    event.respondWith(
+      Promise.race([
+        fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put('/app.js', copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => Promise.resolve(null)),
+        new Promise((r) => setTimeout(() => r(caches.match(req, { ignoreSearch: true })), 2500))
+      ]).then((res) => res || caches.match('/app.js', { ignoreSearch: true }))
+    );
+    return;
+  }
+
   // ── Static assets: stale-while-revalidate ──
-  // ignoreSearch: the page requests "/app.js?v=32" but the cache stores
-  // "/app.js" — without it the app shell could never load app.js offline.
+  // ignoreSearch: the page requests "/qr.js?v=1" but the cache stores
+  // "/qr.js" — without it the app shell could never load assets offline.
   // The fresh response is stored under the BARE path: if it went under the
   // full "?v=" URL the original shell entry would win every ignoreSearch
   // match forever and the app would never actually update.

@@ -1874,6 +1874,15 @@
 <div id="toasts"></div>
 
 <script src="/qr.js?v=1"></script>
-<script src="/app.js?v=54"></script>
+<script>
+  /* v2.2.1 — VERSION PAIRING: this page and app.js must always match.
+   * The service worker serves index.html network-first but app.js
+   * stale-while-revalidate, so the FIRST load after every update ran the
+   * OLD app.js against THIS new page — buttons did nothing. app.js reads
+   * this marker, and when the pair mismatches it reloads itself once to
+   * land on the fresh matching pair. */
+  window.__HTML_VER = '2.2.1';
+</script>
+<script src="/app.js?v=55"></script>
 </body>
 </html>

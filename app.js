@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.1.0';
+const APP_VERSION   = '2.2.1';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -470,7 +470,7 @@ const T = {
     notifStatusOff: 'Off — turn on to get session reminders and announcements',
     notifStatusHttp: 'Push works in the installed app over HTTPS — not on this Wi-Fi preview',
     notifStatusStale: 'Enabled — but this browser lost its push subscription. Press "Enable notifications" once to repair it (silent, one second).',
-    notifNote: 'Get session reminders and school announcements here — even when the app is closed. iPhone: install the app to the Home screen first, then enable.',
+    notifNote: 'Session reminders and school announcements — even when the app is closed. iPhone: install the app to the Home screen first, then enable.',
     notifOnToast: 'Notifications are ON ✓',
     notifOffToast: 'Notifications turned off',
     notifWaitToast: 'Saved — you will get notifications once the browser confirms',
@@ -524,7 +524,7 @@ const T = {
     myClToday: 'Today',
     myClNeedName: 'Type your name in Settings first.',
     myClNeedId: 'Add your teacher code first — open the portal from the app or press Enable notifications; it is asked once and saved.',
-    myClNone: 'No classes found for this ID — make sure it matches the Teacher sheet at school.',
+    myClNone: 'The school returned no sessions for this code. Check the code, then tap Refresh — if the school server was slow, the retry usually brings the schedule.',
     myClTestLbl: 'Test my class reminder (school server)',
     myClTestSent: 'TEST reminder sent — check your phone',
     mySchedLbl: 'My schedule',
@@ -568,7 +568,7 @@ const T = {
      * GONE on purpose: Google puts its DEFAULT alert there (often 10
      * or 30 minutes), never the school's rule — the “30 before” the
      * school kept seeing came from exactly that path. */
-    gcalBtn: 'Calendar options — add all / remove all',
+    gcalBtn: 'Calendar settings — times, range, add / remove',
     gcalHd: 'My classes → phone calendar',
     gcalCount: '{n} weekly classes in your saved timetable:',
     gcalNone: 'No saved classes yet — open “My schedule” once while the internet is on, then come back here.',
@@ -579,8 +579,8 @@ const T = {
     gcalIosNoShare: 'Saved: rls-class-alarms.ics — open the Files app, tap the file → “Add All”',
     gcalAfterChange: 'Timetable changed? Add the classes again — same classes are UPDATED, not duplicated.',
     /* v1.6.0 */
-    icsHd: 'Guaranteed phone alarm',
-    icsNote: 'A website cannot wake a phone at an exact minute — your phone’s CALENDAR can, with no internet and no app open. Add your classes once: each one repeats every week until the term end, with YOUR reminder times (Settings → Reminder before class), and rings even when this app is closed. Do it again after a timetable change.',
+    icsHd: 'Class alarms on your phone',
+    icsNote: 'One small file — every class with YOUR alarm times, repeating every week until the term end. Rings even when the app is closed. Do it again after a timetable change.',
     icsLbl: 'One file — all classes (.ics)',
     icsNone: 'Open “My schedule” once while online first — then the alarms can be built from the saved timetable.',
     icsDone: 'Saved {n} weekly classes — open the file to add them to your calendar',
@@ -617,20 +617,48 @@ const T = {
     phonesTitle: 'Teachers’ phone numbers — tap a number to call, long-press to copy',
     phonesNone: 'No numbers saved yet — teachers are asked for theirs when they enter their code',
     phonesErr: 'Could not load the numbers — check the server URL and token',
-    /* v1.9.0 — reminder times the teacher controls (3 min normal / 10 min after a break) */
+    /* v1.9.0 — reminder times the teacher controls: 3 min normal,
+     * 10 min after the PRAYER break, 3 min after a normal break (the
+     * reminder text then says “after break”). */
     remLeadHd: 'Reminder before class',
     remLeadNLbl: 'Normal class (min before)',
-    remLeadBLbl: 'After a break (min before)',
+    remLeadPLbl: 'After the prayer break (min before)',
+    remLeadBLbl: 'After a normal break (min before)',
     remLeadSave: 'Save reminder times',
     remLeadSaved: 'Saved ✓ — the calendar file and this phone’s offline reminders now use these times. Already added your classes to the calendar? Tap “Add all” once more to refresh the alarms.',
-    remLeadNote: 'You choose how early the alarm comes: normal classes {n} min before; right after a break (like the prayer break) {b} min before — or the school’s “come early” minutes when the school sets more.',
+    remLeadNote: 'You choose how early the alarm comes: normal classes {n} min before · after the prayer break {p} min before · after a normal break {b} min before (the reminder says “after break”).',
     remLeadBad: 'Enter whole minutes from 0 to 120',
-    setJumpGeneral: 'General', setJumpNotif: 'Notifications', setJumpClasses: 'My classes & alarms', setJumpAdvanced: 'Advanced',
+    /* v2.2.0 — the settings HUB: six tiles, each opens its own modal */
+    setTileAccountT: 'Account', setTileAccountD: 'Teacher code · your name · phone number',
+    setTileNotifT: 'Notifications', setTileNotifD: 'Turn on · test · offline reminder test',
+    setTileClassesT: 'My classes & calendar', setTileClassesD: 'Weekly schedule · class alarms · reminder times',
+    setTileDevicesT: 'Devices & servers', setTileDevicesD: 'PCs on the school Wi-Fi · tokens',
+    setTileAdminT: 'Admin', setTileAdminD: 'Messages · reminders · off days',
+    setTileDiagT: 'Diagnostics log', setTileDiagD: 'Everything the app did — last 7 days',
+    setAccIdHd: 'Teacher code & phone',
+    admSendHd: 'Send & schedule',
+    logFAll: 'All', logFInfo: 'Info', logFWarn: 'Warnings', logFErr: 'Errors',
+    logLine: '{n} lines · kept 7 days, then removed by itself',
+    /* v2.2.0 — OFF DAYS: one date stops every session notification for everyone */
+    admOffHd: 'Off days',
+    admOffIntro: 'Mark a day off and every class reminder for everyone stops: the phones’ own alarms, the calendar file and the school pushes.',
+    admOffDateLbl: 'Off day',
+    admOffNotePh: 'Note (optional) — e.g. Eid holiday',
+    admOffAdd: 'Mark off day',
+    admOffRefresh: 'Refresh',
+    admOffEmpty: 'No off days marked — school runs as usual',
+    admOffNeedToken: 'Enter the admin token first',
+    admOffAdded: 'Off day set: {d} — no session notifications for anyone',
+    admOffRemoved: 'Off day removed: {d} — reminders run again',
+    admOffErr: 'Could not save — check the admin token and the server URL',
+    admOffLoadErr: 'Could not load the off days — check the token',
+    msCalSet: 'Class alarms & settings',
     calTermHd: 'Calendar repeat range', calTermModeLbl: 'Choose how to set the end', calTermModeWeeks: 'Number of weeks', calTermModeDate: 'Until a date', calTermWeeksLbl: 'Repeat for (weeks)', calTermDateLbl: 'Last day', calTermSave: 'Save calendar range', calTermSaved: 'Calendar range saved ✓', calTermBadWeeks: 'Choose between 1 and 52 weeks', calTermBadDate: 'Choose a valid end date',
     /* v1.9.0 — special teachers (responsible for several classes) */
     spHd: 'Special teacher — my classes',
-    spNote: 'You are responsible for these classes. Every session shows the TEACHER OF THAT SESSION — tap a number to CALL, or copy it. Sessions marked “your session” are the ones you teach yourself.',
+    spNote: 'You are responsible for these classes. EVERY session shows ITS OWN teacher — the real teacher of that session, always, with a tap-to-call number when one is saved. Sessions marked “your session” are the ones you teach yourself.',
     spContact: 'Class teacher',
+    spTeacher: 'Teacher',
     spSessions: '{n} sessions/week',
     spNoPhone: 'no number yet',
     spOwn: 'your session',
@@ -646,13 +674,14 @@ const T = {
     admSpecialNone: 'No special teachers yet — enter a code and its classes above, then Save',
     admSpecialErr: 'Could not save — check the admin token and the notifications server URL',
     admSpecialRow: '{id} → {c}',
-    calRules: 'Reminder rule: normal {r} min before{brk} · weekly until {d}',
+    calRules: 'Reminder rule: normal {r} min before · prayer break {p} min before · other breaks {b} min before (with an “after break” note) · weekly until {d}',
     calWeeks: 'Covers {n} weeks — every school week until {d} (term end). After that: add once more for the new term.',
     calPushWeeks: 'Push reminders: the school server re-schedules EVERY school week by itself — nothing for you to manage; the calendar file covers the whole term at once.',
     /* v2.1.0 — the calendar modal is a SETTINGS screen with simple details */
     calSetRemHd: 'Remind me before class',
     calSetRemNormal: 'Normal class — minutes before',
-    calSetRemBrk: 'Right after a break — minutes before',
+    calSetRemPrayer: 'After the prayer break — minutes before',
+    calSetRemBrk: 'After a normal break — minutes before',
     calSetSave: 'Save',
     calSetRemSaved: 'Saved ✓ — the next file you add uses these times',
     calSetTermHd: 'How long the classes repeat',
@@ -699,7 +728,7 @@ const T = {
     ftTerms: 'Terms of Service',
     notifIdLbl: 'Teacher code',
     notifIdPh: 'e.g. T-1023',
-    notifIdNote: 'Your code from the school — the same one you log into the teacher portal with. Asked once on this phone; after that notifications, your classes and the portal link automatically. The real name comes from the school sheet.',
+    notifIdNote: 'Your school code — the same one you log into the teacher portal with. Asked once on this phone.',
     tcTitle: 'Teacher code',
     tcNote: 'Enter your teacher code from the school — the same code you log into the teacher portal with. You do this once on this phone.',
     tcPh: 'Teacher code…',
@@ -731,7 +760,7 @@ const T = {
     myClLoading: 'Loading your timetable…',
     myClErr: 'Could not load the timetable',
     myClRefresh: 'Refresh',
-    myClNote: 'Your weekly sessions from the school timetable. A reminder arrives before each class — at the school’s own alert rule.',
+    myClNote: 'Your weekly sessions from the school timetable.',
     myClSched: 'Scheduled {n} class reminders for {t} teacher(s) — {d}',
     myClAlready: 'Reminders for {d} were already scheduled — nothing duplicated.',
     notifOldBackend: ' → fix: Apps Script editor, doPost must call notifyDoPost for view=notify, then Deploy → Manage deployments → New version → Deploy',
@@ -1071,7 +1100,7 @@ const T = {
     notifStatusOff: 'مُغلقة — شغّلها لتصلك تذكيرات الحصص والتعاميم',
     notifStatusHttp: 'الإشعارات تعمل في التطبيق المثبَّت عبر HTTPS — لا في معاينة الواي فاي',
     notifStatusStale: 'مُشغّلة — لكن هذا المتصفح فقد اشتراك الإشعارات. اضغط «تشغيل الإشعارات» مرة واحدة للإصلاح (صامت وسريع).',
-    notifNote: 'توصلك هنا تذكيرات الحصص والتعاميم المدرسية — حتى والتطبيق مغلق. آيفون: ثبّت التطبيق على الشاشة الرئيسية أولاً ثم شغّل الإشعارات.',
+    notifNote: 'تذكيرات الحصص والتعاميم المدرسية — حتى والتطبيق مغلق. آيفون: ثبّت التطبيق على الشاشة الرئيسية أولًا ثم شغّل الإشعارات.',
     notifOnToast: 'الإشعارات مُشغّلة ✓',
     notifOffToast: 'تم إيقاف الإشعارات',
     notifWaitToast: 'تم الحفظ — ستصلك الإشعارات عندما يؤكدها المتصفح',
@@ -1125,7 +1154,7 @@ const T = {
     myClToday: 'اليوم',
     myClNeedName: 'اكتب اسمك في الإعدادات أولاً.',
     myClNeedId: 'أضف كود المعلم أولاً — افتح البوابة من التطبيق أو اضغط «تشغيل الإشعارات»؛ سيُطلب مرة واحدة ويُحفظ.',
-    myClNone: 'لا توجد حصص لهذا المعرّف — تأكد أنه يطابق المعرّف في شيت المدرسة.',
+    myClNone: 'لم تُرجع المدرسة أي حصص لهذا الكود. تحقق من الكود ثم اضغط «تحديث» — إذا كان خادم المدرسة بطيئًا فالمحاولة التالية تجلب الجدول عادةً.',
     myClTestLbl: 'تجربة تنبيه الحصة (من خادم المدرسة)',
     myClTestSent: 'تم إرسال تنبيه تجريبي — تحقق من هاتفك',
     mySchedLbl: 'جدولي',
@@ -1165,7 +1194,7 @@ const T = {
     remDualNote: 'قناتان تعملان معًا: خادم المدرسة يرسل التذكيرات عبر الإنترنت (OneSignal)، وهذا الهاتف يُطلق تذكيراته المحلية من الجدول المحفوظ — فتصل التذكيرات بالإنترنت أو بدونه.',
     remMissedBody: 'تذكير حصة فات',
     /* v1.7.0 — تكامل حقيقي مع تقويم Google */
-    gcalBtn: 'خيارات التقويم — أضف الكل / أزل الكل',
+    gcalBtn: 'إعدادات التقويم — الأوقات والمدة والإضافة / الإزالة',
     gcalHd: 'حصصي ← تقويم الهاتف',
     gcalCount: '{n} حصة أسبوعية في الجدول المحفوظ:',
     gcalNone: 'لا توجد حصص محفوظة بعد — افتح «جدولي» مرة واحدة والإنترنت يعمل، ثم ارجع هنا.',
@@ -1176,8 +1205,8 @@ const T = {
     gcalIosNoShare: 'تم الحفظ: rls-class-alarms.ics — افتح تطبيق «الملفات»، اضغط الملف ← «إضافة الكل»',
     gcalAfterChange: 'تغيّر الجدول؟ أضف الحصص من جديد — الحصص نفسها تُحدَّث ولا تتكرر.',
     /* v1.6.0 */
-    icsHd: 'منبّه مضمون على الهاتف',
-    icsNote: 'الموقع لا يستطيع إيقاظ الهاتف في دقيقة محددة — أما تقويم هاتفك فيستطيع، بدون إنترنت وبدون فتح التطبيق. أضف حصصك مرة واحدة: كل حصة تتكرر أسبوعيًا حتى نهاية الفصل، بأوقات التذكير التي تختارها (الإعدادات ← التذكير قبل الحصة)، ويرنّ حتى والتطبيق مغلق. أعد ذلك بعد أي تعديل في الجدول.',
+    icsHd: 'منبّهات الحصص على هاتفك',
+    icsNote: 'ملف صغير واحد — كل حصصك بأوقات التذكير التي تختارها، تتكرر أسبوعيًا حتى نهاية الفصل ويرنّ حتى والتطبيق مغلق. أعد ذلك بعد أي تعديل في الجدول.',
     icsLbl: 'ملف واحد بكل الحصص (.ics)',
     icsNone: 'افتح «جدولي» مرة واحدة أثناء وجود الإنترنت أولًا — ثم تُبنى المنبّهات من الجدول المحفوظ.',
     icsDone: 'تم حفظ {n} حصة أسبوعية — افتح الملف لإضافتها إلى تقويمك',
@@ -1214,20 +1243,46 @@ const T = {
     phonesTitle: 'أرقام هواتف المعلمين — اضغط الرقم للاتصال، اضغط مطولًا للنسخ',
     phonesNone: 'لا توجد أرقام محفوظة بعد — يُطلب الرقم من كل معلم عند إدخال كوده',
     phonesErr: 'تعذّر تحميل الأرقام — تحقق من رابط السيرفر ورمز الإدارة',
-    /* v1.9.0 — أوقات التذكير يتحكم فيها المعلم (3 دقائق / 10 بعد الفسحة) */
+    /* v1.9.0 — أوقات التذكير يتحكم فيها المعلم: 3 عادي · 10 بعد فسحة الصلاة · 3 بعد فسحة عادية (مع ملاحظة «بعد الفسحة») */
     remLeadHd: 'التذكير قبل الحصة',
     remLeadNLbl: 'حصة عادية (بالدقائق)',
-    remLeadBLbl: 'بعد فسحة (بالدقائق)',
+    remLeadPLbl: 'بعد فسحة الصلاة (بالدقائق)',
+    remLeadBLbl: 'بعد فسحة عادية (بالدقائق)',
     remLeadSave: 'حفظ أوقات التذكير',
     remLeadSaved: 'تم الحفظ ✓ — ملف التقويم والتذكيرات دون إنترنت على هذا الهاتف تستخدم هذه الأوقات الآن. أضفت حصصك للتقويم من قبل؟ اضغط «أضف الكل» مرة أخرى لتحديث المنبّهات.',
-    remLeadNote: 'أنت تختار مدى التبكير: الحصص العادية {n} دقيقة قبل الحصة؛ ما بعد الفسحة (كسفسحة الصلاة) {b} دقائق — أو دقائق «التبكير» التي تضعها المدرسة إن كانت أكثر.',
+    remLeadNote: 'أنت تختار مدى التبكير: الحصص العادية {n} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · بعد فسحة عادية {b} دقائق قبلها (التذكير يذكر «بعد الفسحة»).',
     remLeadBad: 'أدخل دقائق صحيحة من 0 إلى 120',
-    setJumpGeneral: 'عام', setJumpNotif: 'الإشعارات', setJumpClasses: 'حصصي والمنبّهات', setJumpAdvanced: 'إعدادات متقدمة',
+    /* v2.2.0 — لوحة الإعدادات: ست بلاطات، كل واحدة تفتح نافذتها الخاصة */
+    setTileAccountT: 'الحساب', setTileAccountD: 'كود المعلم · اسمك · رقم هاتفك',
+    setTileNotifT: 'الإشعارات', setTileNotifD: 'تشغيل · اختبار · اختبار التذكير دون إنترنت',
+    setTileClassesT: 'حصصي والتقويم', setTileClassesD: 'الجدول الأسبوعي · منبّهات الحصص · أوقات التذكير',
+    setTileDevicesT: 'الأجهزة والسيرفرات', setTileDevicesD: 'الأجهزة على شبكة المدرسة · الرموز',
+    setTileAdminT: 'الإدارة', setTileAdminD: 'الرسائل · التذكيرات · أيام الإيقاف',
+    setTileDiagT: 'سجل التشخيص', setTileDiagD: 'كل ما فعله التطبيق — آخر 7 أيام',
+    setAccIdHd: 'كود المعلم والهاتف',
+    admSendHd: 'إرسال وجدولة',
+    logFAll: 'الكل', logFInfo: 'معلومات', logFWarn: 'تحذيرات', logFErr: 'أخطاء',
+    logLine: '{n} سطر · يُحفظ 7 أيام ثم يُحذف تلقائيًا',
+    /* v2.2.0 — أيام الإيقاف: تاريخ واحد يوقف كل تذكيرات الحصص للجميع */
+    admOffHd: 'أيام الإيقاف',
+    admOffIntro: 'حدّد يومًا كيوم إيقاف فتتوقف كل تذكيرات الحصص للجميع: منبّهات الهواتف نفسها، وملف التقويم، وإشعارات المدرسة.',
+    admOffDateLbl: 'يوم الإيقاف',
+    admOffNotePh: 'ملاحظة (اختياري) — مثل: عطلة العيد',
+    admOffAdd: 'تعيين يوم إيقاف',
+    admOffRefresh: 'تحديث',
+    admOffEmpty: 'لا توجد أيام إيقاف — الدراسة على المعتاد',
+    admOffNeedToken: 'أدخل رمز الإدارة أولًا',
+    admOffAdded: 'تم تعيين يوم الإيقاف: {d} — لا تذكيرات حصص لأحد',
+    admOffRemoved: 'تمت إزالة يوم الإيقاف: {d} — التذكيرات تعمل من جديد',
+    admOffErr: 'تعذّر الحفظ — تحقق من رمز الإدارة ورابط السيرفر',
+    admOffLoadErr: 'تعذّر تحميل أيام الإيقاف — تحقق من الرمز',
+    msCalSet: 'منبّهات الحصص والإعدادات',
     calTermHd: 'مدة تكرار الحصص في التقويم', calTermModeLbl: 'اختر طريقة تحديد النهاية', calTermModeWeeks: 'عدد الأسابيع', calTermModeDate: 'حتى تاريخ محدد', calTermWeeksLbl: 'التكرار لمدة (أسابيع)', calTermDateLbl: 'آخر يوم', calTermSave: 'حفظ مدة التقويم', calTermSaved: 'تم حفظ مدة التقويم ✓', calTermBadWeeks: 'اختر عددًا من 1 إلى 52 أسبوعًا', calTermBadDate: 'اختر تاريخ نهاية صحيحًا',
     /* v1.9.0 — المعلم الخاص (المسؤول عن عدة صفوف) */
     spHd: 'معلم خاص — صفوفي',
-    spNote: 'أنت المسؤول عن هذه الصفوف. كل حصة تُظهر معلّمها الخاص بها — اضغط الرقم للاتصال أو انسخه. الحصص المعلّمة بـ «حصتك أنت» هي الحصص التي تُدرّسها بنفسك.',
+    spNote: 'أنت المسؤول عن هذه الصفوف. كل حصة تُظهر معلّمها الحقيقي الخاص بها — دائمًا، مع رقم للاتصال بضغطة واحدة إن وُجد. الحصص المعلّمة بـ «حصتك أنت» هي الحصص التي تُدرّسها بنفسك.',
     spContact: 'معلم الصف',
+    spTeacher: 'المعلم',
     spSessions: '{n} حصة / أسبوع',
     spNoPhone: 'لا رقم بعد',
     spOwn: 'حصتك أنت',
@@ -1243,13 +1298,14 @@ const T = {
     admSpecialNone: 'لا يوجد معلمون خاصون بعد — أدخل كودًا وصفوفه بالأعلى ثم احفظ',
     admSpecialErr: 'تعذّر الحفظ — تحقق من رمز الإدارة ورابط سيرفر الإشعارات',
     admSpecialRow: '{id} ← {c}',
-    calRules: 'قاعدة التذكير: عادي {r} دقيقة قبل الحصة{brk} · أسبوعي حتى {d}',
+    calRules: 'قاعدة التذكير: عادي {r} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · الفسح الأخرى {b} دقائق قبلها (مع ملاحظة «بعد الفسحة») · أسبوعي حتى {d}',
     calWeeks: 'يغطي {n} أسبوعًا — كل أسبوع دراسي حتى {d} (نهاية الفصل). بعدها: أضف مرة واحدة من جديد للفصل الجديد.',
     calPushWeeks: 'إشعارات المدرسة: السيرفر يعيد جدولة كل أسبوع دراسي تلقائيًا — لا شيء تديره أنت؛ ملف التقويم يغطي الفصل كله دفعة واحدة.',
     /* v2.1.0 — نافذة التقويم صارت شاشة إعدادات بتفاصيل بسيطة */
     calSetRemHd: 'ذكرني قبل الحصة',
     calSetRemNormal: 'حصة عادية — دقائق قبلها',
-    calSetRemBrk: 'بعد فسحة مباشرة — دقائق قبلها',
+    calSetRemPrayer: 'بعد فسحة الصلاة — دقائق قبلها',
+    calSetRemBrk: 'بعد فسحة عادية — دقائق قبلها',
     calSetSave: 'حفظ',
     calSetRemSaved: 'تم الحفظ ✓ — الملف القادم الذي تضيفه يستخدم هذه الأوقات',
     calSetTermHd: 'مدة تكرار الحصص',
@@ -1296,7 +1352,7 @@ const T = {
     ftTerms: 'شروط الاستخدام',
     notifIdLbl: 'كود المعلم',
     notifIdPh: 'مثال: T-1023',
-    notifIdNote: 'كودك من المدرسة — نفس الكود الذي تدخل به بوابة المعلم. يُطلب مرة واحدة على هذا الجهاز؛ بعدها تُربط الإشعارات وحصصك والبوابة تلقائيًا. الاسم الحقيقي يأتي من شيت المدرسة.',
+    notifIdNote: 'كودك من المدرسة — نفس الكود الذي تدخل به بوابة المعلم. يُطلب مرة واحدة فقط.',
     tcTitle: 'كود المعلم',
     tcNote: 'أدخل كود المعلم من المدرسة — نفس الكود الذي تدخل به بوابة المعلم. تُفعل ذلك مرة واحدة على هذا الجهاز فقط.',
     tcPh: 'كود المعلم…',
@@ -1328,7 +1384,7 @@ const T = {
     myClLoading: 'جارٍ تحميل الجدول…',
     myClErr: 'تعذر تحميل الجدول',
     myClRefresh: 'تحديث',
-    myClNote: 'حصصك الأسبوعية من جدول المدرسة. يصلك تنبيه قبل كل حصة — حسب قاعدة التنبيه الخاصة بالمدرسة.',
+    myClNote: 'حصصك الأسبوعية من جدول المدرسة.',
     myClSched: 'تم جدولة {n} تنبيه حصص لـ {t} معلم — {d}',
     myClAlready: 'تنبيهات {d} مجدولة بالفعل — لن يتكرر شيء.',
     notifOldBackend: ' ← الإصلاح: doPost في Apps Script يجب أن يستدعي notifyDoPost لـ view=notify، ثم Deploy ← Manage deployments ← New version ← Deploy',
@@ -1420,6 +1476,19 @@ let printInFlight = null;
 
 /* ───────── helpers ───────── */
 const $ = (id) => document.getElementById(id);
+/* v2.2.1 — GUARDED ELEMENT WIRING. The old top-level code did
+ * $('id').addEventListener(...) for 85 elements in a row: one missing
+ * element (an old app.js meeting a new page through the service-worker
+ * cache, or any future markup change) threw and EVERY later listener —
+ * including the settings gear — never got attached. wire() skips a
+ * missing element instead of throwing, so the app always boots whole. */
+function wire(id, ev, fn, opts) {
+  try {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener(ev, fn, opts || false); return el; }
+  } catch (eW) { /* never let one listener break the boot */ }
+  return null;
+}
 const t = (key, vars) => {
   let s = (T[LANG] && T[LANG][key]) || T.en[key] || key;
   if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(vars[k]); });
@@ -1492,7 +1561,7 @@ function loadTheme() {
   } catch (e) {}
   applyTheme();
 }
-$('themeBtn').addEventListener('click', () => {
+wire('themeBtn', 'click', () => {
   THEME = THEME === 'light' ? 'dark' : 'light';
   applyTheme();
 });
@@ -1505,7 +1574,7 @@ function loadLang() {
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
 }
-$('langBtn').addEventListener('click', () => {
+wire('langBtn', 'click', () => {
   LANG = LANG === 'ar' ? 'en' : 'ar';
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
@@ -1669,8 +1738,8 @@ function setFocus(on, quiet) {
   applyFocus();
   if (!quiet) toast(FOCUS ? t('focusOn') : t('focusOff'), FOCUS ? 'ok' : '');
 }
-$('focusBtn').addEventListener('click', () => setFocus(!FOCUS));
-$('focusExit').addEventListener('click', () => setFocus(false));
+wire('focusBtn', 'click', () => setFocus(!FOCUS));
+wire('focusExit', 'click', () => setFocus(false));
 
 /* ───────── v22: PC (Wi-Fi) destinations hidden by default ─────────
    Internet-only users see just School Data + Print; Teacher/School Files
@@ -1693,7 +1762,7 @@ function setShowPc(on) {
   try { localStorage.setItem(LS_SHOWPC, SHOW_PC ? '1' : '0'); } catch (e) {}
   applyShowPc();
 }
-$('pcToggleBtn').addEventListener('click', () => setShowPc(!SHOW_PC));
+wire('pcToggleBtn', 'click', () => setShowPc(!SHOW_PC));
 
 /* ───────── mode ───────── */
 function loadMode() {
@@ -2111,7 +2180,7 @@ function updatePathPreview() {
   }
 }
 let nameDebounceTimer = null;
-$('printerName').addEventListener('input', () => {
+wire('printerName', 'input', () => {
   updateNameUI();
   updateDestination();
   const clean = sanitizePrinterName($('printerName').value);
@@ -2120,7 +2189,7 @@ $('printerName').addEventListener('input', () => {
   if (!clean) { $('printFilesSection').style.display = 'none'; showOta(null); return; }
   nameDebounceTimer = setTimeout(() => { if (MODE === 'tfiles') { refreshBrowse(false); issueOta(); } else refreshPrintFiles(false); }, 700);
 });
-$('printerName').addEventListener('blur', () => {
+wire('printerName', 'blur', () => {
   const clean = normPersonName($('printerName').value);
   if ($('printerName').value !== clean) $('printerName').value = clean;
   if (clean && !nameOk(clean)) toast(t('nameTwoWords'), 'er');
@@ -2132,24 +2201,24 @@ $('printerName').addEventListener('blur', () => {
 });
 
 /* ───────── dropdown change handlers ───────── */
-$('grade').addEventListener('change', () => {
+wire('grade', 'change', () => {
   refreshSubjects();
   updateDestination();
   refreshExisting(false);
   flashDestination();
 });
-$('type').addEventListener('change', () => {
+wire('type', 'change', () => {
   updateDestination();
   refreshExisting(false);
   flashDestination();
 });
-$('subject').addEventListener('change', () => {
+wire('subject', 'change', () => {
   autoSetTypeForSubject();
   updateDestination();
   refreshExisting(false);
   flashDestination();
 });
-$('subfolder').addEventListener('change', () => {
+wire('subfolder', 'change', () => {
   if ($('subfolder').value === '__custom__') {
     const raw = prompt(t('newSubfolderPrompt'));
     if (raw && raw.trim()) {
@@ -2167,7 +2236,7 @@ $('subfolder').addEventListener('change', () => {
   updateDestination();
   flashDestination();
 });
-$('autoSuffix').addEventListener('change', () => {
+wire('autoSuffix', 'change', () => {
   try { localStorage.setItem(LS_SUFFIX, $('autoSuffix').checked ? '1' : '0'); } catch (e) {}
   updateDestination();
   renderList();
@@ -2178,20 +2247,20 @@ function loadSuffixPref() {
     if (v !== null) $('autoSuffix').checked = (v === '1');
   } catch (e) {}
 }
-$('clearRecentBtn').addEventListener('click', () => {
+wire('clearRecentBtn', 'click', () => {
   if (!loadRecent().length) return;
   if (confirm(t('clearAllConfirm'))) {
     try { localStorage.removeItem(LS_RECENT); } catch (e) {}
     renderRecent();
   }
 });
-$('existingRefresh').addEventListener('click', (e) => {
+wire('existingRefresh', 'click', (e) => {
   e.preventDefault(); e.stopPropagation();
   const g = $('grade').value;
   if (g) delete gradeFileCache[g];
   refreshExisting(true);
 });
-$('printFilesRefresh').addEventListener('click', (e) => {
+wire('printFilesRefresh', 'click', (e) => {
   e.preventDefault(); e.stopPropagation();
   const nm = sanitizePrinterName($('printerName').value);
   if (nm) delete printFilesCache[nm];
@@ -2310,8 +2379,8 @@ async function resolveOta() {
     }
   } catch (e) { toast(t('codeBad'), 'er'); }
 }
-$('codeGo').addEventListener('click', resolveOta);
-$('codeEntry').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); resolveOta(); } });
+wire('codeGo', 'click', resolveOta);
+wire('codeEntry', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); resolveOta(); } });
 
 /* ── QR login — three accepted formats, all land in the paired Teacher Files folder:
    1) path (new QR):  https://rlsschools.github.io/192.168.1.220_YKMLOL
@@ -2431,7 +2500,7 @@ function showPairFallback(base, code, token) {
   d.appendChild(b);
   document.body.appendChild(d);
 }
-$('otaCopy').addEventListener('click', () => {
+wire('otaCopy', 'click', () => {
   const v = $('otaCode').textContent;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(v).then(() => toast(t('otaCopied'), 'ok')).catch(() => {});
@@ -2446,11 +2515,11 @@ function updateWiz() {
   const rb = document.getElementById('retryAllBtn');
   if (rb) rb.style.display = anyErr ? 'inline-flex' : 'none';
 }
-$('pickBtn').addEventListener('click', (e) => {
+wire('pickBtn', 'click', (e) => {
   e.stopPropagation();
   $('fileInput').click();
 });
-$('clearDoneBtn').addEventListener('click', async () => {
+wire('clearDoneBtn', 'click', async () => {
   const done = files.filter((f) => f.status === 'ok' || f.status === 'err' || f.status === 'cancelled');
   if (!done.length) { toast(t('nothingDone'), 'er'); return; }
   for (const f of done) {
@@ -2467,7 +2536,7 @@ async function fetchTimeout(url, ms) {
   try { return await fetch(url, { cache: 'no-store', signal: ac.signal }); }
   finally { clearTimeout(tm); }
 }
-$('srvTestBtn').addEventListener('click', async () => {
+wire('srvTestBtn', 'click', async () => {
   const out = $('srvTestOut');
   out.style.display = 'block';
   out.textContent = t('srvTesting');
@@ -2486,7 +2555,7 @@ $('srvTestBtn').addEventListener('click', async () => {
   }
   out.textContent = lines.join('\n') || t('noServer');
 });
-$('gasTestBtn').addEventListener('click', async () => {
+wire('gasTestBtn', 'click', async () => {
   const out = $('gasTestOut');
   out.style.display = 'block';
   out.classList.remove('good');
@@ -3557,7 +3626,10 @@ const APPLOG_KEY = 'rls_applog_v1';
  * anything older than 7 days is dropped (on every write, every open and every
  * time the log is shown). Identical repeated lines are folded into "×N". */
 const APPLOG_KEEP_MS = 7 * 86400000;
-const APPLOG_MAX = 600;
+/* v2.2.0 — the log must be POWERFUL: every server call, every reminder,
+ * every setting change, every error — a real record for future fixes.
+ * 1500 lines (was 600), still auto-pruned after 7 days. */
+const APPLOG_MAX = 1500;
 function appLogRead() {
   let arr = [];
   try { arr = JSON.parse(localStorage.getItem(APPLOG_KEY) || '[]'); } catch (e) { arr = []; }
@@ -3645,22 +3717,53 @@ function diagFmtTime(ts) {
   const p = (n) => (n < 10 ? '0' : '') + n;
   return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
+/* v2.2.0 — the log viewer gets FILTERS: All / Info / Warnings / Errors,
+ * with the counts right on the chips — a powerful record that is also
+ * easy to read. */
+let diagFilter = 'all';
+function diagChipsRender() {
+  const box = document.getElementById('diagChips');
+  if (!box) return;
+  const arr = appLogRead();
+  const cInfo = arr.filter((l) => l.k === 'info').length;
+  const cWarn = arr.filter((l) => l.k === 'warn').length;
+  const cErr = arr.filter((l) => l.k === 'err').length;
+  const defs = [['all', t('logFAll') + ' (' + arr.length + ')'],
+                ['info', t('logFInfo') + ' (' + cInfo + ')'],
+                ['warn', t('logFWarn') + ' (' + cWarn + ')'],
+                ['err', t('logFErr') + ' (' + cErr + ')']];
+  box.innerHTML = defs.map((d) => '<button type="button" class="pchip' + (diagFilter === d[0] ? ' on' : '') + '" data-diagf="' + d[0] + '">' + escapeHtml(d[1]) + '</button>').join('');
+}
 function renderDiagLog() {
   const pre = document.getElementById('diagLog');
   if (!pre) return;
   const arr = appLogRead();
   /* write back the pruned list so expired lines are really gone */
   try { appLogWrite(arr); } catch (e) {}
-  pre.textContent = arr.length
-    ? arr.map((l) => diagFmtTime(l.ts) + '  ' + (l.k === 'err' ? '✗ ' : l.k === 'warn' ? '▲ ' : '· ') + l.m + (l.n > 1 ? '  ×' + l.n : '')).join('\n')
+  const shown = (diagFilter === 'all') ? arr : arr.filter((l) => l.k === diagFilter);
+  diagChipsRender();
+  pre.textContent = shown.length
+    ? shown.map((l) => diagFmtTime(l.ts) + '  ' + (l.k === 'err' ? '✗ ' : l.k === 'warn' ? '▲ ' : '· ') + l.m + (l.n > 1 ? '  ×' + l.n : '')).join('\n')
     : t('diagEmpty');
   pre.scrollTop = pre.scrollHeight;     /* newest line in view */
 }
 async function diagRefresh() { await swLogDrain(); renderDiagLog(); }
+/* v2.2.0: wired exactly once — from DOMContentLoaded AND from boot init,
+ * so the filter chips are alive no matter which fires first */
+let diagButtonsWired = false;
 function initDiagButtons() {
+  if (diagButtonsWired) return;
+  diagButtonsWired = true;
   const copyBtn = document.getElementById('diagCopy');
   const clrBtn = document.getElementById('diagClear');
   const refBtn = document.getElementById('diagRefresh');
+  const chips = document.getElementById('diagChips');
+  if (chips) chips.addEventListener('click', (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-diagf]') : null;
+    if (!b) return;
+    diagFilter = b.getAttribute('data-diagf') || 'all';
+    renderDiagLog();
+  });
   if (refBtn) refBtn.addEventListener('click', () => { diagRefresh(); });
   if (copyBtn) copyBtn.addEventListener('click', async () => {
     const txt = (document.getElementById('diagLog') || {}).textContent || '';
@@ -4068,16 +4171,16 @@ async function refreshBrowse(force) {
     renderCrumbs();
   }
 }
-$('browseRefresh').addEventListener('click', (e) => {
+wire('browseRefresh', 'click', (e) => {
   e.preventDefault(); e.stopPropagation();
   refreshBrowse(true);
 });
-$('scopeMine').addEventListener('click', () => {
+wire('scopeMine', 'click', () => {
   browseRoot = 'teacher'; browsePath = '';
   $('scopeMine').classList.add('on'); $('scopeSchool').classList.remove('on');
   refreshBrowse(true);
 });
-$('scopeSchool').addEventListener('click', () => {
+wire('scopeSchool', 'click', () => {
   browseRoot = 'school'; browsePath = '';
   $('scopeSchool').classList.add('on'); $('scopeMine').classList.remove('on');
   refreshBrowse(true);
@@ -4263,10 +4366,10 @@ function closePairModal() {
   stopPairPoll();
   $('pairModal').classList.remove('open');
 }
-$('pairBtn').addEventListener('click', openPairModal);
-$('pairClose').addEventListener('click', closePairModal);
-$('pairModal').addEventListener('click', (e) => { if (e.target === $('pairModal')) closePairModal(); });
-$('pairAdvBtn').addEventListener('click', () => {
+wire('pairBtn', 'click', openPairModal);
+wire('pairClose', 'click', closePairModal);
+wire('pairModal', 'click', (e) => { if (e.target === $('pairModal')) closePairModal(); });
+wire('pairAdvBtn', 'click', () => {
   const a = $('pairAdv');
   a.style.display = (a.style.display === 'none') ? 'flex' : 'none';
 });
@@ -4464,14 +4567,14 @@ async function renderMoveModal() {
     box.innerHTML = '<div class="empty">' + t('browseErr') + '</div>';
   }
 }
-$('bulkMove').addEventListener('click', openMoveModal);
-$('bulkDelete').addEventListener('click', deleteSelected);
-$('bulkClear').addEventListener('click', () => { selFiles.clear(); renderBrowse(lastBrowseData); });
+wire('bulkMove', 'click', openMoveModal);
+wire('bulkDelete', 'click', deleteSelected);
+wire('bulkClear', 'click', () => { selFiles.clear(); renderBrowse(lastBrowseData); });
 
 /* ── multi-download: each selected file starts as a real download ──
    v1.5: routed through the bulletproof downloadFile() (blob → new tab →
    fallback). Staggered 450 ms so the browser doesn't swallow them. */
-$('bulkDownload').addEventListener('click', () => {
+wire('bulkDownload', 'click', () => {
   const names = Array.from(selFiles);
   if (!names.length) return;
   if (names.length > 12) { toast(t('dlTooMany'), 'er'); return; }
@@ -4502,9 +4605,9 @@ async function browseMkdir(name) {
 }
 function nfOpen() { $('nfRow').style.display = 'flex'; $('nfName').focus(); }
 function nfClose() { $('nfRow').style.display = 'none'; $('nfName').value = ''; }
-$('nfBtn').addEventListener('click', nfOpen);
-$('nfCancel').addEventListener('click', nfClose);
-$('nfOk').addEventListener('click', async () => {
+wire('nfBtn', 'click', nfOpen);
+wire('nfCancel', 'click', nfClose);
+wire('nfOk', 'click', async () => {
   const nm = ($('nfName').value || '').trim();
   if (!nm) { appLog('warn', 'mkdir: empty folder name'); toast(t('nfAskName'), 'er'); return; }
   const ok = await browseMkdir(nm);
@@ -4518,7 +4621,7 @@ $('nfOk').addEventListener('click', async () => {
     toast(t('nfExists'), 'er');
   }
 });
-$('nfName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nfOk').click(); });
+wire('nfName', 'keydown', (e) => { if (e.key === 'Enter') $('nfOk').click(); });
 
 /* ── accordion: opening one section folds the others ("pro" behaviour) ── */
 document.querySelectorAll('details.existing').forEach((d) => {
@@ -4529,8 +4632,8 @@ document.querySelectorAll('details.existing').forEach((d) => {
     });
   });
 });
-$('moveCancel').addEventListener('click', closeMoveModal);
-$('moveModal').addEventListener('click', (e) => { if (e.target === $('moveModal')) closeMoveModal(); });
+wire('moveCancel', 'click', closeMoveModal);
+wire('moveModal', 'click', (e) => { if (e.target === $('moveModal')) closeMoveModal(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (pairOpen) { closePairModal(); return; }
@@ -4630,8 +4733,6 @@ function renderSettings() {
 }
 function openSettings() {
   updateVerLine();
-  renderDiagLog();
-  swLogDrain().then(renderDiagLog);
   try { notifRefreshLive(); } catch (eNL) {}
   const hnt = document.getElementById('rlsLocalHint');
   if (hnt) hnt.textContent = t('rlsLocalHint');
@@ -4642,6 +4743,7 @@ function openSettings() {
   $('settingsView').classList.add('open');
   renderSettings();
   try { calTermUiLoad(); } catch (eCT0) {}
+  appLog('info', 'settings opened');
 }
 function closeSettings() {
   if (!settingsOpen) return;
@@ -4651,18 +4753,43 @@ function closeSettings() {
   applyMode();
   updateDestination();
 }
-document.addEventListener('click', (evSetJump) => {
-  const b = evSetJump.target && evSetJump.target.closest ? evSetJump.target.closest('[data-setjump]') : null;
-  if (!b || !settingsOpen) return;
-  const target = document.getElementById(b.getAttribute('data-setjump'));
-  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* ── v2.2.0 — the SETTINGS CATEGORY MODALS: every tile opens its own
+ * small modal; closing it lands back on the hub. One delegated listener
+ * handles every tile, every ✕ and every tap on the dimmed background. ── */
+function setModOpen(id) {
+  const m = $(id);
+  if (!m) return;
+  m.classList.add('open');
+  const name = String(id).replace('setModal', '').toLowerCase();
+  appLog('info', 'settings: ' + name + ' opened');
+  if (id === 'setModalDiag') {
+    renderDiagLog();
+    swLogDrain().then(() => { try { renderDiagLog(); } catch (eR) {} });
+  }
+  if (id === 'setModalAdmin') {
+    try { notifAdminTokenRestore(); } catch (eT) {}
+    try { admOffLoad(); } catch (eO) {}
+  }
+}
+function setModClose(id) {
+  const m = $(id);
+  if (m) m.classList.remove('open');
+}
+document.addEventListener('click', (evMod) => {
+  if (!evMod.target || !evMod.target.closest) return;
+  const tile = evMod.target.closest('[data-setmod]');
+  if (tile) { setModOpen(tile.getAttribute('data-setmod')); return; }
+  const back = evMod.target.closest('[data-setmodclose]');
+  if (back) { setModClose(back.getAttribute('data-setmodclose')); return; }
+  const ov = evMod.target.closest('.set-mod');
+  if (ov && evMod.target === ov) setModClose(ov.id);
 });
-$('settingsBtn').addEventListener('click', openSettings);
-$('mask').addEventListener('click', closeSettings);
-$('setCancel').addEventListener('click', closeSettings);
+wire('settingsBtn', 'click', openSettings);
+wire('mask', 'click', closeSettings);
+wire('setCancel', 'click', closeSettings);
 /* v1.5.1: the X button pinned at the top of the settings sheet */
 try { $('setCloseTop').addEventListener('click', closeSettings); } catch (eS0) {}
-$('srvAdd').addEventListener('click', () => {
+wire('srvAdd', 'click', () => {
   if (editServers.length >= 8) return;
   editServers.push({
     name: 'PC ' + (editServers.length + 1),
@@ -4672,7 +4799,7 @@ $('srvAdd').addEventListener('click', () => {
   });
   renderSettings();
 });
-$('setSave').addEventListener('click', () => {
+wire('setSave', 'click', () => {
   const srvs = [];
   document.querySelectorAll('#srvRows .srv-row').forEach((row) => {
     const name = row.querySelector('.srv-nm').value.trim().slice(0, 30) || 'PC';
@@ -4756,18 +4883,42 @@ function notifGasUrl() {
   if (!/^https:\/\/script\.google\.com\//.test(u)) u = PORTAL_URL_DEFAULT.split('?')[0];
   return u.replace(/\/+$/, '');
 }
+/* ══ v2.2.0 — EVERY server call is logged (action, duration, ok/error) —
+ * this is the record that makes future bugs diagnosable in one read. */
+function notifyLogParams(params) {
+  const act = String(params || '').split('&').filter(Boolean)[0] || '?';
+  return act.slice(0, 40);
+}
 async function notifyGet(params) {
-  const res = await fetch(notifGasUrl() + '?view=notify&noCache=' + Date.now() + '&' + params);
-  return res.json();
+  const t0 = Date.now();
+  const act = notifyLogParams(params);
+  try {
+    const res = await fetch(notifGasUrl() + '?view=notify&noCache=' + Date.now() + '&' + params);
+    const j = await res.json();
+    appLog('info', 'server GET ' + act + ' → ok · ' + (Date.now() - t0) + 'ms');
+    return j;
+  } catch (e) {
+    appLog('err', 'server GET ' + act + ' FAILED after ' + (Date.now() - t0) + 'ms: ' + ((e && e.message) || e));
+    throw e;
+  }
 }
 async function notifyPost(body) {
+  const t0 = Date.now();
+  const act = (body && body.action) ? String(body.action).slice(0, 40) : 'post';
   /* text/plain → simple request → no CORS preflight (same trick as the Drive bridge) */
-  const res = await fetch(notifGasUrl() + '?view=notify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  });
-  return res.json();
+  try {
+    const res = await fetch(notifGasUrl() + '?view=notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    const j = await res.json();
+    appLog('info', 'server POST ' + act + ' → ' + (j && j.ok ? 'ok' : (j && j.error ? 'error: ' + String(j.error).slice(0, 80) : 'answered')) + ' · ' + (Date.now() - t0) + 'ms');
+    return j;
+  } catch (e) {
+    appLog('err', 'server POST ' + act + ' FAILED after ' + (Date.now() - t0) + 'ms: ' + ((e && e.message) || e));
+    throw e;
+  }
 }
 function loadOneSignal() {
   if (window.OneSignal && window.OneSignal.User) return Promise.resolve(window.OneSignal);
@@ -5596,6 +5747,10 @@ function ttBuildReminders() {
   const now = Date.now();
   const base = new Date(); base.setHours(0, 0, 0, 0);
   const list = [];
+  /* v2.2.0 — OFF DAYS: a reminder whose date the admin marked off stays
+   * silent (the school server skips that day too). */
+  const hols = calHolidays();
+  const skippedOff = {};
   /* v1.9.0: own reminders carry NO phone any more — the teacher's own
    * number in their own reminders made no sense. A phone (with Call /
    * Copy buttons) rides ONLY on special-teacher duty reminders, and it
@@ -5617,6 +5772,8 @@ function ttBuildReminders() {
     [0, 7, 14].forEach((extra) => {
       const cls = new Date(base.getFullYear(), base.getMonth(), base.getDate() + off0 + extra,
                            Number(m[1]), Number(m[2]), 0, 0);
+      const iso = localDateIso(cls);
+      if (hols.indexOf(iso) !== -1) { skippedOff[iso] = (skippedOff[iso] || 0) + 1; return; }
       const ts = cls.getTime() - shiftMin;
       if (ts < now - TT_GRACE) return;
       list.push({
@@ -5652,8 +5809,15 @@ function ttBuildReminders() {
       });
       return;
     }
-    push(s.dayNum, s, { afterBreak: s.afterBreak, breakEarlyMin: s.breakEarlyMin, postBreakNote: s.postBreakNote }, s.teacherName, s.phone);
+    push(s.dayNum, s, { afterBreak: s.afterBreak, breakEarlyMin: s.breakEarlyMin, breakName: s.breakName, postBreakNote: s.postBreakNote }, s.teacherName, s.phone);
   });
+  /* v2.2.0: every skipped off day is LOGGED — future debugging reads
+   * exactly why "no reminder came that day". */
+  const offKeys = Object.keys(skippedOff);
+  if (offKeys.length) {
+    const total = offKeys.reduce((acc, k) => acc + skippedOff[k], 0);
+    appLog('info', 'off day(s) ' + offKeys.join(', ') + ': skipped ' + total + ' reminder(s) — school marked off');
+  }
   return list.sort((a, b) => a.ts - b.ts).slice(0, 40);
 }
 function ttRemindBody(r) {
@@ -5717,6 +5881,15 @@ async function ttScheduleLocalReminders() {
   const items = ttBuildReminders();
   ttRemSave(items);
   const upcoming = items.filter((r) => r.ts > Date.now() + 5000);
+  /* v2.2.0: the arming itself is LOGGED — count + next reminder + the
+   * channel that will fire it, so "why did I not get reminded" always
+   * has an answer in the log. */
+  try {
+    const nxt = upcoming.length ? new Date(upcoming[0].ts) : null;
+    appLog('info', 'offline reminders armed: ' + upcoming.length +
+      (nxt ? (' · next ' + localDateIso(nxt) + ' ' + ('0' + nxt.getHours()).slice(-2) + ':' + ('0' + nxt.getMinutes()).slice(-2)) : ' · none upcoming') +
+      (ttTriggersSupported() ? ' · alarm-triggers' : ' · sw+tick'));
+  } catch (eL) {}
   /* channel 1 — browser alarm (Notification Triggers, where it exists) */
   if (ttTriggersSupported()) {
     try {
@@ -5795,7 +5968,8 @@ function ttCatchUp() { ttRemTick(); }   /* kept for older call sites — the tic
  *     one-file update (updates changed classes + deletes removed ones).
  * The rules arrive ONCE from the school server (calmeta) and are cached on
  * the phone — everything after that is built locally and works offline. */
-const LS_CALMETA   = 'rls_pwa_calmeta_v1';
+const LS_CALMETA   = 'rls_pwa_calmeta_v2';   /* v2: carries the OFF DAYS list */
+const LS_CALMETA_V1 = 'rls_pwa_calmeta_v1';
 const LS_ICS_STATE = 'rls_pwa_icsstate_v1';
 let calMetaLive = null;
 
@@ -5810,6 +5984,23 @@ function calMetaGet() {                       /* cache-first, offline-safe */
 function calMetaCacheSet(m) {
   try { localStorage.setItem(LS_CALMETA, JSON.stringify(m)); } catch (e) {}
   calMetaLive = m || null;
+}
+/* v2.2.0 — OFF DAYS on this phone (from calmeta; the admin sets them).
+ * A reminder or calendar event whose date is here stays SILENT. */
+function calHolidays() {
+  const m = calMetaGet();
+  const arr = (m && Array.isArray(m.holidays)) ? m.holidays : [];
+  return arr.map((d) => String(d || '').slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+}
+function calHolidaysSet(list) {
+  const m = calMetaGet();
+  if (!m) return;                             /* no cached rules yet — the next refresh carries them */
+  m.holidays = (list || []).slice().sort();
+  calMetaCacheSet(m);
+}
+function localDateIso(d) {
+  const p = (n) => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
 /* best-effort fetch of the school rules — NEVER blocks, NEVER errors the UI.
  * Old backends (no calmeta action) simply keep the cached rules. */
@@ -5827,7 +6018,8 @@ async function calMetaRefresh() {
       appLog('info', 'school rules loaded: ' + r.sessions.length + ' sessions · reminder ' +
         (Number(r.reminderMinutes) || 0) + ' min' +
         (r.semesterStartDate ? ' · term from ' + r.semesterStartDate + ' · ' + (Number(r.semesterWeeks) || 16) + ' weeks' : '') +
-        ' · breaks ' + (Array.isArray(r.breaks) ? r.breaks.length : 0));
+        ' · breaks ' + (Array.isArray(r.breaks) ? r.breaks.length : 0) +
+        ' · off days ' + (Array.isArray(r.holidays) ? r.holidays.length : 0));
       try { renderCalUpdBanner(); } catch (eB) {}
       return r;
     }
@@ -5844,7 +6036,8 @@ async function calMetaRefresh() {
  * fire per class at the class time with the contact phone attached —
  * so a late student costs one tap, not a search. A normal teacher gets
  * none of this; nobody's own number is ever shown in their reminders. */
-const LS_SPECIAL = 'rls_pwa_special_v1';
+const LS_SPECIAL = 'rls_pwa_special_v2';     /* v2: per-session teacher names, never replaced */
+const LS_SPECIAL_V1 = 'rls_pwa_special_v1';
 let specialLive = null;
 function specialGet() {                       /* cache-first, offline-safe */
   if (specialLive) return specialLive;
@@ -5858,15 +6051,23 @@ function specialCacheSet(sp) {
   try { localStorage.setItem(LS_SPECIAL, JSON.stringify(sp || { ok: true, special: false, id: notifTeacherId() })); } catch (e) {}
   specialLive = sp || null;
 }
-/* best-effort fetch — old backends (no myspecial) just keep “not special” */
+/* best-effort fetch — old backends (no myspecial) just keep "not special".
+ * v2.2.1: one automatic retry — a slow/dropped call must not leave the
+ * special teacher's duty list (and merged schedule) empty for the day. */
 async function specialRefresh() {
   const id = notifTeacherId();
   if (!id) return null;
+  const tryFetch = (ms) => Promise.race([
+    notifyGet('action=myspecial&id=' + encodeURIComponent(id)),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
+  ]);
   try {
-    const r = await Promise.race([
-      notifyGet('action=myspecial&id=' + encodeURIComponent(id)),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))
-    ]);
+    let r = null;
+    try { r = await tryFetch(12000); }
+    catch (e1) {
+      try { appLog('warn', 'special classes: first try failed (' + ((e1 && e1.message) || e1) + ') — retrying once'); } catch (eL) {}
+      r = await tryFetch(9000);
+    }
     if (r && r.ok) {
       r._ts = Date.now();
       specialCacheSet(r);
@@ -5883,8 +6084,9 @@ async function specialRefresh() {
 /* flat list of the special teacher's DUTY sessions (one entry per class
  * session). v2.1.0: every session carries ITS OWN teacher (name + phone
  * resolved by the backend from the timetable) — a special teacher sees
- * the real teachers of the sessions, never his own name repeated. The
- * class contact stays only as the fallback for old cached data. */
+ * the real teachers of the sessions, never his own name repeated.
+ * v2.2.1: no class-contact fallback either — one number on every row
+ * is exactly the bug the school reported. */
 function specialDutyList() {
   const sp = specialGet();
   if (!sp || !sp.special || !Array.isArray(sp.classes)) return [];
@@ -5900,9 +6102,16 @@ function specialDutyList() {
         subjectAr: String(s.subjectAr || s.subjectName || ''),
         cls: cls,
         own: own,
-        teacherName: own ? '' : String(s.teacherName || c.teacherName || ''),
-        phone: own ? '' : String(s.phone || c.phone || ''),
+        /* v2.2.1 — PHONE ISOLATION: every session shows ONLY ITS OWN
+         * teacher's name and ITS OWN teacher's phone — never the class
+         * contact's number repeated on sessions whose teacher has none.
+         * A teacher without a saved number shows "no number yet", and
+         * that is the honest answer. The class contact stays where it
+         * belongs: on the class header of the special card. */
+        teacherName: own ? '' : String(s.teacherName || ''),
+        phone: own ? '' : String(s.phone || ''),
         afterBreak: !!s.afterBreak, breakEarlyMin: Number(s.breakEarlyMin) || 0,
+        breakName: String(s.breakName || ''),
         postBreakNote: String(s.postBreakNote || ''),
         durationMinutes: Number(s.durationMinutes) || 45
       });
@@ -6001,13 +6210,17 @@ function renderSpecialCard() {
         const sph = String(s.phone || '').replace(/[^+\d]/g, '');
         const stn = String(s.teacherName || '');
         const own = !!s.own;
+        /* v2.2.0 — THE SESSION'S REAL TEACHER, always: the name shows for
+         * every session (never replaced by the class contact), the number
+         * shows when that teacher has one saved, otherwise the row says
+         * so honestly (the class contact stays on the class header). */
         const who = own ? '<span class="sp-who subtext">' + escapeHtml(t('spOwn')) + '</span>'
-          : stn ? '<span class="sp-who">' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(stn) + '</b></span>'
+          : stn ? '<span class="sp-who">' + escapeHtml(t('spTeacher')) + ': <b>' + escapeHtml(stn) + '</b></span>'
           : '';
         const tel = (sph && !own)
           ? '<a href="tel:' + escapeHtml(sph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(String(s.phone || sph)) + '</a>' +
             '<button class="btn2" data-spcopy="' + escapeHtml(sph) + '" type="button">⧉ ' + escapeHtml(t('actCopy')) + '</button>'
-          : '';
+          : (!own ? '<span class="sp-who subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '');
         return '<div class="sp-sess">' +
                  '<span class="sp-tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
                  '<span class="sp-sb">' + escapeHtml((LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '')) + '</span>' +
@@ -6108,44 +6321,70 @@ function calTermEnd() {
 }
 
 /* ── v1.9.0 — REMINDER TIMES THE TEACHER CONTROLS ──
- * "3 minutes before a normal class, 10 minutes when there is a break
- * right before it" — and the teacher can change BOTH numbers in
- * Settings → My classes. Stored on this phone; the calendar file and
- * the offline reminders both use them. After a break the SCHOOL's
- * "come early" minutes still win when the school sets more. */
-const LS_REMLEAD = 'rls_pwa_remlead_v1';
+ * v2.2.0 — THE SCHOOL'S FINAL RULE, three numbers the teacher can change
+ * in Settings → My classes (and in the calendar modal):
+ *     normal class  → 3 min before (normal)
+ *     after the PRAYER break → 10 min before (prayer) — a break the
+ *         school marks with "come N min early" or names صلاة/prayer
+ *     after a NORMAL break → 3 min before (brk) and the reminder text
+ *         carries the "after break" note.
+ * Stored on this phone; the calendar file and the offline reminders
+ * both use the same three numbers. The teacher's rule is authoritative. */
+const LS_REMLEAD = 'rls_pwa_remlead_v2';
+const LS_REMLEAD_V1 = 'rls_pwa_remlead_v1';
 function remLeadGet() {
-  let n = 3, b = 10;
+  let n = 3, b = 3, p = 10;
   try {
     const v = JSON.parse(localStorage.getItem(LS_REMLEAD) || 'null');
-    if (v && isFinite(Number(v.normal)) && Number(v.normal) >= 0 && Number(v.normal) <= 120) n = Math.round(Number(v.normal));
-    if (v && isFinite(Number(v.brk)) && Number(v.brk) >= 0 && Number(v.brk) <= 120) b = Math.round(Number(v.brk));
+    if (!v) {
+      /* v1 → v2 migration: the old single "after break" minutes (which
+       * covered ALL breaks, default 10) become the PRAYER-break minutes. */
+      const o = JSON.parse(localStorage.getItem(LS_REMLEAD_V1) || 'null');
+      if (o && isFinite(Number(o.normal)) && Number(o.normal) >= 0 && Number(o.normal) <= 120) n = Math.round(Number(o.normal));
+      if (o && isFinite(Number(o.brk)) && Number(o.brk) >= 0 && Number(o.brk) <= 120) p = Math.round(Number(o.brk));
+    } else {
+      if (isFinite(Number(v.normal)) && Number(v.normal) >= 0 && Number(v.normal) <= 120) n = Math.round(Number(v.normal));
+      if (isFinite(Number(v.brk)) && Number(v.brk) >= 0 && Number(v.brk) <= 120) b = Math.round(Number(v.brk));
+      if (isFinite(Number(v.prayer)) && Number(v.prayer) >= 0 && Number(v.prayer) <= 120) p = Math.round(Number(v.prayer));
+    }
   } catch (e) {}
-  return { normal: n, brk: b };
+  return { normal: n, brk: b, prayer: p };
 }
-function remLeadSet(normal, brk) {
-  try { localStorage.setItem(LS_REMLEAD, JSON.stringify({ normal: Math.round(Number(normal) || 0), brk: Math.round(Number(brk) || 0), ts: Date.now() })); } catch (e) {}
+function remLeadSet(normal, brk, prayer) {
+  try {
+    localStorage.removeItem(LS_REMLEAD_V1);   /* migrated — never read again */
+    localStorage.setItem(LS_REMLEAD, JSON.stringify({
+      normal: Math.round(Number(normal) || 0), brk: Math.round(Number(brk) || 0),
+      prayer: Math.round(Number(prayer) || 0), ts: Date.now() }));
+  } catch (e) {}
 }
 function remLeadUiLoad() {
   try {
     const L = remLeadGet();
-    const a = $('remLeadNormal'), b = $('remLeadBrk');
+    const a = $('remLeadNormal'), b = $('remLeadBrk'), p = $('remLeadPrayer');
     if (a) a.value = String(L.normal);
     if (b) b.value = String(L.brk);
+    if (p) p.value = String(L.prayer);
   } catch (e) {}
+}
+/* v2.2.0 — is this matched session the one right after the PRAYER break?
+ * The school only sets "come N min early" where pupils really must come
+ * early; a break NAMED صلاة/prayer counts too. A plain short break has
+ * no early minutes and a normal name. */
+function calIsPrayerMatch(matched) {
+  if (!matched) return false;
+  if ((Number(matched.breakEarlyMin) || 0) > 0) return true;
+  return /صلاة|prayer/i.test(String(matched.breakName || ''));
 }
 /* the alert rule for ONE class — the teacher's own choice (Settings →
  * My classes → "Reminder before class"): 3 min before a normal class,
- * 10 min when the class sits right after a break (prayer break etc.),
- * or the school's "come early" minutes when the school sets more. */
+ * 10 min right after the PRAYER break, 3 min after a normal break (the
+ * reminder text then says "after break"). The teacher's rule wins. */
 function calShiftFor(matched) {
   const L = remLeadGet();
   let sh = Number(L.normal);
   if (matched && matched.afterBreak) {
-    /* The teacher's explicit 3/10-minute rule is authoritative. The
-     * backend's generic reminderMinutes / breakEarlyMin (often 30) must
-     * not silently replace it. */
-    if (Number(L.brk) > sh) sh = Number(L.brk);
+    sh = calIsPrayerMatch(matched) ? Number(L.prayer) : Number(L.brk);
   }
   if (!isFinite(sh) || sh < 0) sh = 0;
   if (sh > 120) sh = 120;
@@ -6167,12 +6406,13 @@ function calMatchFor(dayNum, time, cls) {
 }
 /* v2.0.0 — the rule-session for ONE displayed session. calmeta covers the
  * teacher's OWN classes; a merged DUTY session (saved with duty contact)
- * carries the school's break rule itself — so the 3/10 rule works for
+ * carries the school's break rule itself — so the 3/10/3 rule works for
  * duty classes too, online and offline. */
 function calMatchForSession(s, dayNum) {
   const m = calMatchFor(dayNum, s.time, s['class'] || '');
   if (m || !s || (!s.duty && s.afterBreak === undefined)) return m;
   return { afterBreak: !!s.afterBreak, breakEarlyMin: Number(s.breakEarlyMin) || 0,
+           breakName: String(s.breakName || ''),
            postBreakNote: String(s.postBreakNote || ''),
            durationMinutes: Number(s.durationMinutes) || 45 };
 }
@@ -6273,7 +6513,7 @@ function ttAlarmSessions() {
     const a = { dayNum: s.dayNum, time: s.time,
                 subj: (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || ''),
                 cls: s.cls,
-                shift: calShiftFor({ afterBreak: s.afterBreak, breakEarlyMin: s.breakEarlyMin }),
+                shift: calShiftFor({ afterBreak: s.afterBreak, breakEarlyMin: s.breakEarlyMin, breakName: s.breakName }),
                 dur: s.durationMinutes || 45,
                 breakNote: s.postBreakNote || '', breakEarly: s.afterBreak ? (s.breakEarlyMin || 0) : 0,
                 start: start, uid: uid,
@@ -6327,11 +6567,15 @@ function ttBuildIcsFrom(list) {
   if (!list || !list.length) return '';
   const now = new Date();
   const term = calTermEnd();
+  /* v2.2.0 — OFF DAYS become EXDATEs: a recurring event SKIPS the dates
+   * the admin marked off, so no alarm rings on an off day either. */
+  const hols = calHolidays();
   /* UNTIL = term end, 23:59 local → clean UTC (exclusive-safe for the last week) */
   const until = icsUtc(new Date(term.end.getTime() + (23 * 60 + 59) * 60000));
   const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RLS Schools//Uploader//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
                'X-WR-CALNAME:' + icsEsc(LANG === 'ar' ? 'حصص RLS' : 'RLS classes'),
                'X-WR-TIMEZONE:Africa/Cairo'];
+  let exTotal = 0;
   list.forEach((a) => {
     const end = new Date(a.start.getTime() + a.dur * 60000);
     const title = [a.subj, a.cls].filter(Boolean).join(' · ') || 'RLS class';
@@ -6345,6 +6589,19 @@ function ttBuildIcsFrom(list) {
       a.contactPhone ? '📞 ' + a.contactPhone : '',
       t('icsTerm', { d: term.end.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) })
     ].filter(Boolean);
+    /* the EXDATE lines for this event: every off day that falls on the
+     * SAME weekday, between today and the term end, at this event's time */
+    const exdates = [];
+    hols.forEach((h) => {
+      const hp = String(h).split('-');
+      if (hp.length !== 3) return;
+      const hd = new Date(Number(hp[0]), Number(hp[1]) - 1, Number(hp[2]), a.start.getHours(), a.start.getMinutes(), 0, 0);
+      if (hd.getDay() !== a.start.getDay()) return;          // only this event's weekday
+      if (hd.getTime() < now.getTime() - 60000) return;       // already past
+      if (hd.getTime() > term.end.getTime() + 86399000) return; // beyond the term end
+      exdates.push('EXDATE:' + icsStamp(hd));
+    });
+    exTotal += exdates.length;
     [
       'BEGIN:VEVENT',
       'UID:' + a.uid,
@@ -6352,6 +6609,7 @@ function ttBuildIcsFrom(list) {
       'DTSTART:' + icsStamp(a.start),
       'DTEND:' + icsStamp(end),
       'RRULE:FREQ=WEEKLY;BYDAY=' + ICS_DAYS[a.dayNum] + ';UNTIL=' + until,
+    ].concat(exdates).concat([
       'SUMMARY:' + icsEsc(title),
       'DESCRIPTION:' + icsEsc(desc.join('\n')),
       a.cls ? 'LOCATION:' + icsEsc(a.cls) : '',
@@ -6360,9 +6618,10 @@ function ttBuildIcsFrom(list) {
         'DESCRIPTION:' + icsEsc(title + (a.breakNote ? ' — ' + a.breakNote : '')),
       'END:VALARM',
       'END:VEVENT'
-    ].forEach((l) => { if (l) out.push(l); });
+    ]).forEach((l) => { if (l) out.push(l); });
   });
   out.push('END:VCALENDAR');
+  if (exTotal) appLog('info', 'calendar file: ' + exTotal + ' off-day date(s) excluded (EXDATE) — no alarms on off days');
   return out.map(icsFold).join('\r\n') + '\r\n';
 }
 function ttBuildIcs() { return ttBuildIcsFrom(ttAlarmSessions()); }   /* compat wrapper */
@@ -6461,8 +6720,8 @@ function ttExportIcsRemove() {
  * SETTINGS with simple details instead. It is now a real settings
  * screen, one block per thing, same design system as the rest:
  *   1) Add ALL classes (the one-tap file);
- *   2) REMINDER BEFORE CLASS — normal + after-break minutes, editable
- *      right here (the same 3/10 rule the offline reminders use);
+ *   2) REMINDER BEFORE CLASS — the teacher's three numbers (normal /
+ *      after the prayer break / after a normal break), editable here;
  *   3) REPEAT UNTIL — weeks or a date, editable right here;
  *   4) a one-line summary that always reflects the current settings;
  *   5) Update alarms (when the timetable changed) + Remove all.
@@ -6482,15 +6741,14 @@ function gcalModal() {
   const fmtD = (d) => d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const hintKey = detectIOS() ? 'gcalIcsHintIos' : (detectAndroid() ? 'gcalIcsHintAnd' : 'gcalIcsHintPc');
   const stale = icsStale();
+  /* the one-line summary — always the CURRENT three numbers + term end */
   const summary = () => {
     const el = $('gcSummary');
     if (!el) return;
     const a2 = ttAlarmSessions();
     if (!a2.length) { el.style.display = 'none'; return; }
-    const shifts = a2.map((x) => x.shift);
-    const baseShift = shifts.length ? Math.min.apply(null, shifts) : remLeadGet().normal;
-    const hasBreakShift = shifts.some((s) => s !== baseShift);
-    el.textContent = t('calRules', { r: String(baseShift), brk: hasBreakShift ? ' + ' + t('breakBefore') : '', d: fmtD(calTermEnd().end) });
+    const L = remLeadGet();
+    el.textContent = t('calRules', { r: String(L.normal), p: String(L.prayer), b: String(L.brk), d: fmtD(calTermEnd().end) });
     el.style.display = 'block';
   };
   card.innerHTML =
@@ -6505,12 +6763,12 @@ function gcalModal() {
           '<button id="gcEasy" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-download"/></svg> ' + escapeHtml(t('calEasyBtn')) + '</button>' +
           '<div class="gc-set">' +
             '<div class="gc-set-hd">' + escapeHtml(t('calSetRemHd')) + '</div>' +
-            '<div class="gc-grid2">' +
-              '<label class="nf-lbl">' + escapeHtml(t('calSetRemNormal')) +
-                '<input type="number" id="gcLeadN" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.normal)) + '"></label>' +
-              '<label class="nf-lbl">' + escapeHtml(t('calSetRemBrk')) +
-                '<input type="number" id="gcLeadB" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.brk)) + '"></label>' +
-            '</div>' +
+            '<label class="nf-lbl">' + escapeHtml(t('calSetRemNormal')) +
+              '<input type="number" id="gcLeadN" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.normal)) + '"></label>' +
+            '<label class="nf-lbl">' + escapeHtml(t('calSetRemPrayer')) +
+              '<input type="number" id="gcLeadP" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.prayer)) + '"></label>' +
+            '<label class="nf-lbl">' + escapeHtml(t('calSetRemBrk')) +
+              '<input type="number" id="gcLeadB" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.brk)) + '"></label>' +
             '<button id="gcLeadSave" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('calSetSave')) + '</button>' +
             '<div class="set-note" id="gcLeadStat" style="display:none;margin-top:6px;font-weight:600"></div>' +
           '</div>' +
@@ -6533,9 +6791,7 @@ function gcalModal() {
             '<div class="set-note" id="gcTermStat" style="display:none;margin-top:6px;font-weight:600"></div>' +
           '</div>' +
           '<div class="set-note" id="gcSummary" style="font-weight:700">' + escapeHtml(t('calRules', {
-            r: String(Math.min.apply(null, alarm.map((a) => a.shift).concat([remLeadGet().normal]))),
-            brk: alarm.some((a) => a.shift !== Math.min.apply(null, alarm.map((x) => x.shift).concat([remLeadGet().normal]))) ? ' + ' + t('breakBefore') : '',
-            d: fmtD(term.end)
+            r: String(lead.normal), p: String(lead.prayer), b: String(lead.brk), d: fmtD(term.end)
           })) + '</div>' +
           (stale
             ? '<div id="gcUpdBanner" class="rb" style="display:flex;flex-direction:column;gap:8px;background:var(--or)">' +
@@ -6561,7 +6817,7 @@ function gcalModal() {
   const rmBtn = $('gcRemove');
   if (rmBtn) rmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eRm) {} });
   if (!n) return;
-  /* the reminder-times block — the same 3/10 rule, editable in place */
+  /* the reminder-times block — the teacher's three numbers, editable in place */
   const gcShow = (el, txt, ok) => {
     if (!el) return;
     el.style.display = 'block';
@@ -6570,17 +6826,19 @@ function gcalModal() {
   };
   $('gcLeadSave').addEventListener('click', () => {
     const nn = Math.round(Number(String(($('gcLeadN') || {}).value || '').trim()));
+    const pp = Math.round(Number(String(($('gcLeadP') || {}).value || '').trim()));
     const bb = Math.round(Number(String(($('gcLeadB') || {}).value || '').trim()));
-    if (!(isFinite(nn) && nn >= 0 && nn <= 120) || !(isFinite(bb) && bb >= 0 && bb <= 120)) {
+    if (!(isFinite(nn) && nn >= 0 && nn <= 120) || !(isFinite(pp) && pp >= 0 && pp <= 120) ||
+        !(isFinite(bb) && bb >= 0 && bb <= 120)) {
       gcShow($('gcLeadStat'), t('remLeadBad'), false); return;
     }
-    remLeadSet(nn, bb);
+    remLeadSet(nn, bb, pp);
     try { remLeadUiLoad(); } catch (eRL) {}               /* settings card agrees */
     try { ttScheduleLocalReminders(); } catch (eR1) {}    /* offline reminders re-arm */
     try { renderCalUpdBanner(); } catch (eR2) {}
     summary();
     gcShow($('gcLeadStat'), t('calSetRemSaved'), true);
-    appLog('info', 'calendar settings: reminder times saved (' + nn + ' / ' + bb + ' min)');
+    appLog('info', 'calendar settings: reminder times saved (normal ' + nn + ' · prayer ' + pp + ' · break ' + bb + ' min)');
   });
   /* the repeat-range block — the same term settings, editable in place */
   $('gcTermMode').addEventListener('change', () => {
@@ -6977,8 +7235,8 @@ function remCapsRender() {
   box.innerHTML = html;
   box.style.display = 'block';
 }
-$('remTestBtn').addEventListener('click', () => { try { remTestArm(); } catch (eB1) {} });
-$('remTestCancel').addEventListener('click', () => { try { remTestCancel(); } catch (eB2) {} });
+wire('remTestBtn', 'click', () => { try { remTestArm(); } catch (eB1) {} });
+wire('remTestCancel', 'click', () => { try { remTestCancel(); } catch (eB2) {} });
 function _ttMin(v) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '').trim());
   return m ? (Number(m[1]) * 60 + Number(m[2])) : -1;
@@ -7090,12 +7348,23 @@ async function ttLoadInto(box, force) {
     box.innerHTML = '<div class="empty">' + escapeHtml(t('myClLoading')) + '</div>';
   }
   try {
-    /* 12 s race: if the school server is unreachable the saved copy keeps
-     * the screen useful quickly, instead of a spinner hanging forever. */
-    const r = await Promise.race([
+    /* v2.2.1 — RETRY, ALWAYS: the school server (Google Apps Script) is
+     * often cold and slow, and one dropped or slow call used to land as
+     * a bogus "No classes found for this ID" (or an error) on the
+     * schedule screen. Now the first try gets 18 s, a failure or timeout
+     * is logged and retried ONCE automatically (12 s) before anything is
+     * shown — the "sometimes no schedule" complaint. The saved copy
+     * keeps the screen useful meanwhile. */
+    const tryFetch = (ms) => Promise.race([
       fetchMyTimetable(),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
     ]);
+    let r = null;
+    try { r = await tryFetch(18000); }
+    catch (e1) {
+      try { appLog('warn', 'timetable: first try failed (' + ((e1 && e1.message) || e1) + ') — retrying once'); } catch (eL1) {}
+      r = await tryFetch(12000);                       /* second try — throws through if it fails too */
+    }
     if (!r || !r.ok) throw new Error((r && r.error) || 'bad response');
     const days = (r && r.days) || [];
     if (!days.length) {
@@ -7156,10 +7425,11 @@ function myScheduleModal() {
       '<button id="msClose" class="bclose" type="button">✕</button>' +
     '</div>' +
     '<div id="msList" class="ms-list"><div class="empty">' + escapeHtml(t('myClLoading')) + '</div></div>' +
-    /* v2.0.0: the two calendar buttons EVERY teacher asked to SEE —
-     * add-all and remove-all, one tap each, right on the schedule */
-    '<div class="ms-foot" style="margin-bottom:6px;display:flex;gap:8px">' +
-      '<button id="msAddAll" class="btn2 primary" type="button" style="flex:1.4"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calAddShort')) + '</button>' +
+    /* v2.2.0: the home button opens the CALENDAR SETTINGS modal — change
+     * the reminder times / the repeat range there, then add. The one-tap
+     * file is inside that modal, so nothing is lost. */
+    '<div class="ms-foot" style="margin-bottom:6px">' +
+      '<button id="msAddAll" class="btn2 primary" type="button" style="flex:1.4"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('msCalSet')) + '</button>' +
       '<button id="msRemoveAll" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calRemoveShort')) + '</button>' +
     '</div>' +
     '<div class="ms-foot">' +
@@ -7172,15 +7442,19 @@ function myScheduleModal() {
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
   $('msRefresh').addEventListener('click', () => loadMyScheduleBox(true));
   $('msTest').addEventListener('click', () => notifTestReminder('msTest'));
-  /* v2.0.0: add-all / remove-all straight from the schedule — the same
-   * one-file engine the settings card and the calendar modal use */
-  $('msAddAll').addEventListener('click', () => { try { ttExportIcs(); } catch (eAa) {} });
+  /* v2.2.0: the class-alarms button opens the calendar SETTINGS modal —
+   * the user changes what they need there (reminder times, repeat range),
+   * then adds the file from inside it */
+  $('msAddAll').addEventListener('click', () => {
+    try { ov.remove(); } catch (e0) {}     /* one modal at a time */
+    try { gcalModal(); } catch (eAa) {}
+  });
   $('msRemoveAll').addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eRa) {} });
   loadMyScheduleBox(true);
 }
 /* home-screen button — one tap from the main view; asks for the teacher
  * code once if this phone has none yet */
-$('mySchedBtn').addEventListener('click', () => {
+wire('mySchedBtn', 'click', () => {
   if (!notifTeacherId() && !notifCurrentName()) { teacherCodeDialog(() => myScheduleModal()); return; }
   myScheduleModal();
 });
@@ -7230,8 +7504,8 @@ async function notifScheduleReminders() {
   }
   btn.disabled = false;
 }
-$('notifRemindBtn').addEventListener('click', notifScheduleReminders);
-$('myClRefresh').addEventListener('click', () => { notifMyClassesLoad(true); try { specialRefresh(); } catch (eSpR) {} });
+wire('notifRemindBtn', 'click', notifScheduleReminders);
+wire('myClRefresh', 'click', () => { notifMyClassesLoad(true); try { specialRefresh(); } catch (eSpR) {} });
 
 /* ── v1.2: teacher-facing test — sends the REAL class-reminder message
  *    for their next upcoming lesson right now. Works even on a day with
@@ -7255,7 +7529,7 @@ async function notifTestReminder(btnId) {
   }
   btn.disabled = false;
 }
-$('myClTestBtn').addEventListener('click', () => notifTestReminder());
+wire('myClTestBtn', 'click', () => notifTestReminder());
 
 /* ── v1.2 admin: preview the exact messages that WOULD be scheduled ── */
 function notifTodayIso() {
@@ -7307,8 +7581,8 @@ async function notifForceReminders() {
   }
   btn.disabled = false;
 }
-$('notifPreviewBtn').addEventListener('click', notifPreviewReminders);
-$('notifForceBtn').addEventListener('click', notifForceReminders);
+wire('notifPreviewBtn', 'click', notifPreviewReminders);
+wire('notifForceBtn', 'click', notifForceReminders);
 
 /* ── v1.4 admin: the WEEK ENGINE — see what is scheduled, build/rebuild ── */
 async function notifWeekStatus() {
@@ -7395,19 +7669,16 @@ function notifWeekPlanHtml(pl) {
 function calRulesText() {
   const alarm = ttAlarmSessions();
   if (!alarm.length) return '';
-  const shifts = alarm.map((a) => a.shift);
-  const baseShift = Math.min.apply(null, shifts);
-  const hasBreakShift = shifts.some((s) => s !== baseShift);
+  const L = remLeadGet();
   const term = calTermEnd();
   return t('calRules', {
-    r: String(baseShift),
-    brk: hasBreakShift ? ' + ' + t('breakBefore') : '',
+    r: String(L.normal), p: String(L.prayer), b: String(L.brk),
     d: term.end.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   });
 }
-$('wsStatusBtn').addEventListener('click', notifWeekStatus);
-$('wsBuildBtn').addEventListener('click', () => notifWeekBuild(false));
-$('wsBuildNextBtn').addEventListener('click', () => notifWeekBuild(true));
+wire('wsStatusBtn', 'click', notifWeekStatus);
+wire('wsBuildBtn', 'click', () => notifWeekBuild(false));
+wire('wsBuildNextBtn', 'click', () => notifWeekBuild(true));
 
 /* ── v1.3: teacher-code input in Settings — the code is VERIFIED against
  *    the Teacher sheet before it is saved; wrong codes are rejected here
@@ -7443,8 +7714,8 @@ async function notifIdSave() {
   try { $('notifTeacherId').value = cur; } catch (e2) {}
   notifIdStatShow('er', r && r.oldBackend ? t('tcOldBackend') : t('tcBad'));
 }
-$('notifTeacherId').addEventListener('change', notifIdSave);
-$('notifTeacherId').addEventListener('blur', notifIdSave);
+wire('notifTeacherId', 'change', notifIdSave);
+wire('notifTeacherId', 'blur', notifIdSave);
 
 /* ── v1.8.0: copy helper — shared by notification actions, the admin
  *    phone list and the deep link the worker opens when no window existed ── */
@@ -7505,35 +7776,37 @@ function notifPhoneSave() {
   show(t('phSaved'), 'ok');
   appLog('info', 'phone number saved on this phone');
 }
-$('notifPhoneSave').addEventListener('click', notifPhoneSave);
-$('notifPhone').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); notifPhoneSave(); } });
+wire('notifPhoneSave', 'click', notifPhoneSave);
+wire('notifPhone', 'keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); notifPhoneSave(); } });
 
-/* ── v1.9.0: reminder times — the teacher manages the 3 / 10 minutes ── */
-$('remLeadSave').addEventListener('click', () => {
-  const a = $('remLeadNormal'), b = $('remLeadBrk'), st = $('remLeadStat');
-  const n = Math.round(Number(String(a.value || '').trim()));
-  const k = Math.round(Number(String(b.value || '').trim()));
+/* ── v1.9.0: reminder times — the teacher manages the 3 / 10 / 3 minutes ── */
+wire('remLeadSave', 'click', () => {
+  const a = $('remLeadNormal'), p = $('remLeadPrayer'), b = $('remLeadBrk'), st = $('remLeadStat');
+  const n = Math.round(Number(String((a || {}).value || '').trim()));
+  const pp = Math.round(Number(String((p || {}).value || '').trim()));
+  const k = Math.round(Number(String((b || {}).value || '').trim()));
   const show = (txt, kind) => {
     if (!st) return;
     st.style.display = 'block';
     st.textContent = txt;
     st.style.color = kind === 'ok' ? 'var(--gn)' : kind === 'er' ? 'var(--rd)' : 'var(--t1)';
   };
-  if (!(isFinite(n) && n >= 0 && n <= 120) || !(isFinite(k) && k >= 0 && k <= 120)) { show(t('remLeadBad'), 'er'); return; }
-  remLeadSet(n, k);
+  if (!(isFinite(n) && n >= 0 && n <= 120) || !(isFinite(pp) && pp >= 0 && pp <= 120) ||
+      !(isFinite(k) && k >= 0 && k <= 120)) { show(t('remLeadBad'), 'er'); return; }
+  remLeadSet(n, k, pp);
   show(t('remLeadSaved'), 'ok');
-  try { $('remLeadNote').textContent = t('remLeadNote', { n: String(n), b: String(k) }); } catch (eN) {}
+  try { $('remLeadNote').textContent = t('remLeadNote', { n: String(n), p: String(pp), b: String(k) }); } catch (eN) {}
   try { ttScheduleLocalReminders(); } catch (eR0) {}
   try { renderCalUpdBanner(); } catch (eR1) {}
-  appLog('info', 'reminder times saved: normal ' + n + ' min · after break ' + k + ' min');
+  appLog('info', 'reminder times saved: normal ' + n + ' min · prayer break ' + pp + ' min · after break ' + k + ' min');
 });
 
-$('calTermMode').addEventListener('change', calTermModeRender);
-$('calTermSave').addEventListener('click', calTermSave);
+wire('calTermMode', 'change', calTermModeRender);
+wire('calTermSave', 'click', calTermSave);
 
 /* ── v1.8.0: calendar-alarm banner + remove (Settings card) ── */
-$('calUpdBtn').addEventListener('click', () => { try { ttExportIcsUpdate(); } catch (eU) {} });
-$('calRemoveBtn').addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eR) {} });
+wire('calUpdBtn', 'click', () => { try { ttExportIcsUpdate(); } catch (eU) {} });
+wire('calRemoveBtn', 'click', () => { try { ttExportIcsRemove(); } catch (eR) {} });
 
 /* ── v1.8.0: admin — teachers' phone numbers (tap to call, one tap to copy) ── */
 function notifPhonesView() {
@@ -7564,7 +7837,7 @@ function notifPhonesView() {
     });
   }).catch(() => { out.innerHTML = '<div style="color:var(--rd)">' + escapeHtml(t('phonesErr')) + '</div>'; });
 }
-$('notifPhonesBtn').addEventListener('click', notifPhonesView);
+wire('notifPhonesBtn', 'click', notifPhonesView);
 
 /* ── v1.9.0: admin — designate SPECIAL teachers by their code ──
  * A special teacher is responsible for up to 3 classes. Their phone shows
@@ -7622,7 +7895,85 @@ function notifSpecialAdmin() {
     out.innerHTML = '<b>' + escapeHtml(t('admSpecialHd')) + '</b><div style="color:var(--rd)">' + escapeHtml(t('admSpecialErr')) + '</div>';
   });
 }
-$('notifSpecialBtn').addEventListener('click', notifSpecialAdmin);
+wire('notifSpecialBtn', 'click', notifSpecialAdmin);
+
+/* ══ v2.2.0 — OFF DAYS (admin): mark a date, every session notification
+ * for EVERYONE stops — the phones' own offline alarms, the calendar
+ * file (EXDATEs) and the school's pushes (the week engine already skips
+ * holidays). One call marks it; the week engine re-plans by itself. ══ */
+function admOffShow(txt, ok) {
+  const st = $('admOffStat');
+  if (!st) return;
+  st.style.display = 'block';
+  st.textContent = txt;
+  st.style.color = ok ? 'var(--gn)' : 'var(--rd)';
+}
+function admOffListHtml(items) {
+  if (!items || !items.length) return '<div class="empty">' + escapeHtml(t('admOffEmpty')) + '</div>';
+  const todayIso = localDateIso(new Date());
+  return items.map((h) => {
+    const d = String(h.date || '');
+    const past = d < todayIso;
+    return '<div class="gc-row">' +
+      '<span class="gc-when" dir="ltr">' + escapeHtml(d) + '</span>' +
+      '<span class="gc-sb">' + escapeHtml(String(h.note || '') || (past ? 'past' : 'off day')) + '</span>' +
+      '<button class="btn2" data-offdel="' + escapeHtml(d) + '" type="button" style="min-height:34px;padding:4px 10px">✕</button>' +
+      '</div>';
+  }).join('');
+}
+let admOffBusy = false;
+async function admOffLoad() {
+  const out = $('admOffList');
+  if (!out) return;
+  const token = notifAdminToken();
+  if (!token) { out.innerHTML = '<div class="empty">' + escapeHtml(t('admOffNeedToken')) + '</div>'; return; }
+  try {
+    const r = await Promise.race([
+      notifyGet('action=holidaylist&token=' + encodeURIComponent(token)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))
+    ]);
+    if (r && r.ok && Array.isArray(r.holidays)) {
+      out.innerHTML = admOffListHtml(r.holidays);
+      /* keep this phone's own picture in sync too */
+      try { calHolidaysSet(r.holidays.map((h) => h.date)); ttScheduleLocalReminders(); } catch (eC) {}
+    } else {
+      out.innerHTML = '<div class="empty" style="color:var(--rd)">' + escapeHtml(t('admOffLoadErr')) + '</div>';
+    }
+  } catch (e) {
+    out.innerHTML = '<div class="empty" style="color:var(--rd)">' + escapeHtml(t('admOffLoadErr')) + '</div>';
+  }
+}
+async function admOffSet(dateIso, off) {
+  const token = notifAdminToken();
+  if (!token) { admOffShow(t('admOffNeedToken'), false); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || ''))) { admOffShow(t('remLeadBad'), false); return; }
+  if (admOffBusy) return;
+  admOffBusy = true;
+  try {
+    const r = await Promise.race([
+      notifyPost({ action: 'setholiday', token: token, date: dateIso, off: off, note: String(($('admOffNoteIn') || {}).value || '').trim() }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
+    ]);
+    if (r && r.ok) {
+      admOffShow(off ? t('admOffAdded', { d: dateIso }) : t('admOffRemoved', { d: dateIso }), true);
+      appLog('info', 'admin: off day ' + (off ? 'set' : 'removed') + ' — ' + dateIso + ' (all session notifications ' + (off ? 'stopped' : 'restored') + ')');
+      try { $('admOffDate').value = ''; if ($('admOffNoteIn')) $('admOffNoteIn').value = ''; } catch (eC) {}
+    } else {
+      admOffShow(t('admOffErr'), false);
+    }
+  } catch (e) {
+    admOffShow(t('admOffErr'), false);
+  }
+  admOffBusy = false;
+  admOffLoad();
+}
+wire('admOffAdd', 'click', () => { const d = String(($('admOffDate') || {}).value || '').trim(); admOffSet(d, true); });
+wire('admOffRefresh', 'click', () => { admOffLoad(); appLog('info', 'admin: off days refreshed'); });
+document.addEventListener('click', (evOffDel) => {
+  const b = evOffDel.target && evOffDel.target.closest ? evOffDel.target.closest('[data-offdel]') : null;
+  if (!b) return;
+  admOffSet(b.getAttribute('data-offdel'), false);
+});
 
 /* v1.1.2 — diagnose: runs every check that can block notifications and
  * prints the report right on the phone, so nothing stays hidden. */
@@ -7791,7 +8142,6 @@ function notifApplyTexts() {
   try { $('icsHd').textContent = t('icsHd'); $('icsNote').textContent = t('icsNote'); } catch (eIcs) {}
   /* v1.8.0 — the easy-way calendar card labels */
   try { $('icsLbl').textContent = t('calEasyBtn'); } catch (eC0) {}
-  try { $('calEasyNote').textContent = t('calEasyNote'); } catch (eC1) {}
   try { $('calRulesNote').textContent = calRulesText(); } catch (eC2) {}
   try { $('calRemoveLbl').textContent = t('calRemoveBtn'); } catch (eC3) {}
   try { $('calRemoveNote').textContent = t('calRemoveNote'); } catch (eC4) {}
@@ -7805,12 +8155,11 @@ function notifApplyTexts() {
   $('myClRefreshLbl').textContent = t('myClRefresh');
   $('myClTestLbl').textContent = t('myClTestLbl');
   $('myClNote').textContent = t('myClNote');
-  /* v1.5.2: offline-reminder self-test labels + state line + dual-channel note */
+  /* v1.5.2: offline-reminder self-test labels + state line */
   try { $('remTestHd').textContent = t('remTestHd'); } catch (eRT0) {}
   try { $('remTestInLbl').textContent = t('remTestInLbl'); } catch (eRT1) {}
   try { $('remTestLbl').textContent = t('remTestLbl'); } catch (eRT2) {}
   try { $('remTestCancelLbl').textContent = t('remTestCancelLbl'); } catch (eRT3) {}
-  try { $('remDualNote').textContent = t('remDualNote'); } catch (eRT4) {}
   try { remTestChipsRender(); remTestRestore(); } catch (eRT5) {}
   try { remCapsRender(); } catch (eRT6) {}
   $('notifIdLbl').textContent = t('notifIdLbl');
@@ -7829,16 +8178,42 @@ function notifApplyTexts() {
   try {
     $('remLeadHdEl').textContent = t('remLeadHd');
     $('remLeadNLbl').textContent = t('remLeadNLbl');
+    $('remLeadPLbl').textContent = t('remLeadPLbl');
     $('remLeadBLbl').textContent = t('remLeadBLbl');
     $('remLeadSaveLbl').textContent = t('remLeadSave');
-    $('remLeadNote').textContent = t('remLeadNote', { n: String(remLeadGet().normal), b: String(remLeadGet().brk) });
+    $('remLeadNote').textContent = t('remLeadNote', { n: String(remLeadGet().normal), p: String(remLeadGet().prayer), b: String(remLeadGet().brk) });
     remLeadUiLoad();
   } catch (eRL) {}
+  /* v2.2.0 — the settings HUB tiles + the category modal titles */
   try {
-    $('setJumpGeneral').textContent = t('setJumpGeneral');
-    $('setJumpNotif').textContent = t('setJumpNotif');
-    $('setJumpClasses').textContent = t('setJumpClasses');
-    $('setJumpAdvanced').textContent = t('setJumpAdvanced');
+    const setTilePairs = [
+      ['setTileAccountT', 'setTileAccountT'], ['setTileAccountD', 'setTileAccountD'],
+      ['setTileNotifT', 'setTileNotifT'], ['setTileNotifD', 'setTileNotifD'],
+      ['setTileClassesT', 'setTileClassesT'], ['setTileClassesD', 'setTileClassesD'],
+      ['setTileDevicesT', 'setTileDevicesT'], ['setTileDevicesD', 'setTileDevicesD'],
+      ['setTileAdminT', 'setTileAdminT'], ['setTileAdminD', 'setTileAdminD'],
+      ['setTileDiagT', 'setTileDiagT'], ['setTileDiagD', 'setTileDiagD']];
+    setTilePairs.forEach((p2) => { const el = $(p2[0]); if (el) el.textContent = t(p2[1]); });
+    $('setAccIdHd').textContent = t('setAccIdHd');
+    $('setModAccountT').textContent = t('setTileAccountT');
+    $('setModNotifT').textContent = t('setTileNotifT');
+    $('setModClassesT').textContent = t('setTileClassesT');
+    $('setModDevicesT').textContent = t('setTileDevicesT');
+    $('setModAdminT').textContent = t('setTileAdminT');
+    $('diagTitle').textContent = t('setTileDiagT');       /* diag modal header */
+    $('notifAdminLbl2').textContent = t('admSendHd');
+  } catch (eHub) {}
+  /* v2.2.0 — the OFF DAYS card in the admin modal */
+  try {
+    $('admOffHd').textContent = t('admOffHd');
+    $('admOffIntro').textContent = t('admOffIntro');
+    $('admOffDateLbl').textContent = t('admOffDateLbl');
+    $('admOffAddLbl').textContent = t('admOffAdd');
+    $('admOffRefreshLbl').textContent = t('admOffRefresh');
+    $('admOffNoteIn').placeholder = t('admOffNotePh');
+    admOffLoad();
+  } catch (eOff) {}
+  try {
     $('calTermHd').textContent = t('calTermHd');
     $('calTermModeLbl').textContent = t('calTermModeLbl');
     $('calTermModeWeeksLbl').textContent = t('calTermModeWeeks');
@@ -8059,33 +8434,33 @@ function notifAdminToggle() {
     notifLoadQueue();
   }
 }
-$('notifEnable').addEventListener('click', notifEnable);
-$('notifDisable').addEventListener('click', notifDisable);
-$('icsBtn').addEventListener('click', () => { try { ttExportIcs(); } catch (eIc) {} });
+wire('notifEnable', 'click', notifEnable);
+wire('notifDisable', 'click', notifDisable);
+wire('icsBtn', 'click', () => { try { ttExportIcs(); } catch (eIc) {} });
 /* v1.7.0 — the REAL calendar integration (Settings card button) */
-$('gcalBtn').addEventListener('click', () => { try { gcalModal(); } catch (eGc) { appLog('err', 'gcal modal failed: ' + (eGc && eGc.message)); } });
-$('notifTest').addEventListener('click', notifTest);
-$('notifDiagBtn').addEventListener('click', notifDiag);
-$('notifAdminBtn').addEventListener('click', notifAdminToggle);
+wire('gcalBtn', 'click', () => { try { gcalModal(); } catch (eGc) { appLog('err', 'gcal modal failed: ' + (eGc && eGc.message)); } });
+wire('notifTest', 'click', notifTest);
+wire('notifDiagBtn', 'click', notifDiag);
+wire('notifAdminBtn', 'click', notifAdminToggle);
 /* v1.4.3 — the full MESSAGE MANAGER is served by the Apps Script backend
  * itself (backend/Manager.html at <gas-url>?view=manager), so it works
  * from ANY browser — this button just opens it in a new tab. Add / edit /
  * remove / bulk / filter every scheduled message + JSON import-export. */
-$('notifMgrBtn').addEventListener('click', () => {
+wire('notifMgrBtn', 'click', () => {
   window.open(notifGasUrl() + '?view=manager', '_blank');
 });
-$('notifSend').addEventListener('click', () => notifSendOrSchedule(false));
-$('notifSched').addEventListener('click', () => notifSendOrSchedule(true));
-$('notifQueueBtn').addEventListener('click', notifLoadQueue);
-$('notifToken').addEventListener('change', () => {
+wire('notifSend', 'click', () => notifSendOrSchedule(false));
+wire('notifSched', 'click', () => notifSendOrSchedule(true));
+wire('notifQueueBtn', 'click', notifLoadQueue);
+wire('notifToken', 'change', () => {
   try { localStorage.setItem(LS_NOTIF_ADMIN, $('notifToken').value.trim()); } catch (e) {}
 });
 /* v2.1.0: saved on EVERY keystroke — 'change' alone only fires on blur,
  * so a token typed and used immediately was silently lost before */
-$('notifToken').addEventListener('input', () => {
+wire('notifToken', 'input', () => {
   try { localStorage.setItem(LS_NOTIF_ADMIN, $('notifToken').value.trim()); } catch (e) {}
 });
-$('notifUrl').addEventListener('change', () => {
+wire('notifUrl', 'change', () => {
   const v = $('notifUrl').value.trim().replace(/\/+$/, '');
   if (/^https:\/\/script\.google\.com\//.test(v)) {
     try { localStorage.setItem(LS_NOTIF_GAS, v); } catch (e) {}
@@ -8093,7 +8468,7 @@ $('notifUrl').addEventListener('change', () => {
 });
 
 /* ───────── start upload ───────── */
-$('cancelAllBtn').addEventListener('click', () => {
+wire('cancelAllBtn', 'click', () => {
   const hasStuck = files.some((f) => f.status === 'wait' || f.status === 'queued' || f.status === 'cancelled');
   if (!uploading && !hasStuck) { appLog('warn', 'cancel all clicked but nothing to cancel'); return; }
   if (!confirm(t('cancelAllConfirm'))) return;
@@ -8195,9 +8570,9 @@ function retryAllFailed() {
     }
   })();
 }
-$('retryAllBtn').addEventListener('click', retryAllFailed);
+wire('retryAllBtn', 'click', retryAllFailed);
 
-$('uploadBtn').addEventListener('click', async () => {
+wire('uploadBtn', 'click', async () => {
   if (uploading) { appLog('warn', 'start clicked but an upload is already running'); return; }
 
   if (MODE === 'print' || MODE === 'tfiles') {
@@ -8482,6 +8857,9 @@ $('uploadBtn').addEventListener('click', async () => {
   loadSuffixPref();
   loadShowPc();
   loadFocus();
+  /* v2.2.0: make sure the diagnostics modal (filters, copy, clear) is wired
+   * even when the DOMContentLoaded path is missed (deferred scripts etc.) */
+  try { initDiagButtons(); } catch (eDiag) {}
   /* #pair=1 — old /pair bookmarks are forwarded here by the pair.html stub:
      open the pairing modal instead of navigating away. MUST be checked before
      handlePairHash, which would read the legacy "pair" param as a code. */
@@ -8517,6 +8895,48 @@ $('uploadBtn').addEventListener('click', async () => {
   }
 
   if ('serviceWorker' in navigator) {
+    /* v2.2.1 — SELF-HEALING UPDATES. A page whose version marker does not
+     * match its app.js (the old SW mix served old js with new html) asks
+     * the worker to re-download the pair, then reloads once onto it —
+     * so a mismatched load can never again leave the app half-old:
+     * dead buttons, old screens, "fixed" things that never arrive. */
+    const hadController = !!navigator.serviceWorker.controller;
+    let swReloadDone = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swReloadDone) return;   /* first install — nothing to heal */
+      swReloadDone = true;
+      try { appLog('info', 'new service worker took over — reloading for the fresh app'); } catch (eLg) {}
+      setTimeout(() => { try { location.reload(); } catch (eRl) {} }, 300);
+    });
+    /* the version pair: index.html marks itself with __HTML_VER, js checks
+     * it; up to 3 attempts (count in sessionStorage) — never a loop */
+    const mismatch = (() => {
+      try { return String(window.__HTML_VER || '') && String(window.__HTML_VER) !== APP_VERSION; }
+      catch (eV) { return false; }
+    })();
+    if (mismatch) {
+      let tries = 0;
+      try { tries = parseInt(sessionStorage.getItem('rls_pwa_verreload_v1') || '0', 10) || 0; } catch (eS) {}
+      if (tries < 3) {
+        try { sessionStorage.setItem('rls_pwa_verreload_v1', String(tries + 1)); } catch (eS2) {}
+        try { appLog('warn', 'version mismatch html=' + String(window.__HTML_VER) + ' js=' + APP_VERSION + ' — refreshing the pair (try ' + (tries + 1) + '/3)'); } catch (eLg2) {}
+        const doReload = () => { try { location.reload(); } catch (eR2) {} };
+        try {
+          const mc = new MessageChannel();
+          let done = false;
+          mc.port1.onmessage = (eM) => {
+            if (done) return;
+            done = true;
+            if (eM.data && eM.data.type === 'rls-refreshed') doReload();
+          };
+          navigator.serviceWorker.controller.postMessage({ type: 'rls-refresh' }, [mc.port2]);
+          setTimeout(() => { if (!done) { done = true; doReload(); } }, 4000);
+        } catch (eM2) { doReload(); }
+        return;                                       /* skip the rest of boot — we are reloading */
+      }
+    } else {
+      try { sessionStorage.removeItem('rls_pwa_verreload_v1'); } catch (eC) {}
+    }
     navigator.serviceWorker.register('/sw.js').catch((err) => {
       console.warn('SW registration failed:', err);
     });
@@ -8544,13 +8964,27 @@ $('uploadBtn').addEventListener('click', async () => {
   /* v2.1.0: the admin token (and the server URL) are back in their boxes
    * the moment the app opens — admin actions always find them */
   setTimeout(() => { try { notifAdminTokenRestore(); } catch (eTk) {} }, 500);
+  /* v2.2.0: the special-classes and school-rules caches moved to v2 keys —
+   * the old (v1) caches carried the OLD per-session teacher names (the
+   * class contact repeated everywhere) and no off days. Dropping them
+   * forces one fresh fetch, so the fixed data lands immediately. */
+  try {
+    if (localStorage.getItem(LS_SPECIAL_V1)) { localStorage.removeItem(LS_SPECIAL_V1); appLog('info', 'special classes cache upgraded (v2) — names now come fresh from the school'); }
+    if (localStorage.getItem(LS_CALMETA_V1)) { localStorage.removeItem(LS_CALMETA_V1); appLog('info', 'school rules cache upgraded (v2) — off days now included'); }
+    if (localStorage.getItem(LS_REMLEAD_V1)) appLog('info', 'reminder times migrated (v2): old "after break" minutes now belong to the prayer break');
+  } catch (eMig) {}
 
   /* ── PWA install pill: captures the native install prompt. Once the app is
      installed, every QR scan / link opens straight in the app (standalone). ── */
   {
     let deferredInstall = null;
     const pill = document.getElementById('installPill');
-    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    /* v2.2.1: guarded — an unguarded matchMedia here threw inside the
+     * async init and silently killed EVERYTHING after this block. */
+    const isStandalone = () => {
+      try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+      catch (eSA) { return false; }
+    };
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstall = e;
