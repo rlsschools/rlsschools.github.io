@@ -5670,41 +5670,42 @@ function notifAskShow(reason) {
   $('notifAskYes').addEventListener('click', async () => {
     const btn = $('notifAskYes');
     try { if (btn) btn.disabled = true; } catch (eB) {}
-    appLog('info', 'notify: ask accepted — requesting permission from the tap');
+    appLog('info', 'notify: ask accepted — the native prompt fires first, inside the tap gesture');
+    /* v2.2.2: THE NATIVE PROMPT GOES OUT FIRST. The old order (load
+     * OneSignal → then ask) could burn the browser's 5-second gesture
+     * window on a slow connection — the prompt was silently dropped and
+     * "Turn on" did nothing. Notification.requestPermission() resolves
+     * only when the user answers the browser dialog, so it is safe to
+     * await right here; OneSignal loads afterwards, with all the time
+     * it needs. */
+    let granted = false;
+    try {
+      if (window.Notification && typeof Notification.requestPermission === 'function') {
+        granted = (await Notification.requestPermission()) === 'granted';
+      }
+    } catch (eReq) { granted = false; }
+    if (!granted && window.Notification && Notification.permission === 'granted') granted = true;
+    if (!granted) {
+      appLog('warn', 'notify: permission answer was "' + (window.Notification ? Notification.permission : '?') + '" — not enabled');
+      renderNotifStatus();
+      if (window.Notification && Notification.permission === 'denied') notifBlockedDialogOnce();
+      close();
+      return;
+    }
+    appLog('info', 'notify: granted from the ask card — loading OneSignal in the background');
     let enabled = false;
     try {
-      const OS = await Promise.race([
+      await Promise.race([
         loadOneSignal(),
         new Promise((_, rej) => setTimeout(() => rej(new Error('ONESIGNAL_TIMEOUT')), 15000))
       ]);
       /* v2.2.2: a SDK object with a FAILED init is a dead end — throw so
        * the catch below shows the origin dialog / a clear error */
       if (notifOsInitErr) throw new Error(notifOsInitErr);
-      let ok = false;
-      try {
-        if (OS.Notifications && typeof OS.Notifications.requestPermission === 'function') {
-          ok = !!(await OS.Notifications.requestPermission());
-        } else if (window.Notification) {
-          ok = (await Notification.requestPermission()) === 'granted';   /* old SDK fallback */
-        }
-      } catch (eReq) {
-        /* some browsers THROW when they consider the gesture expired —
-           fall back to the raw API so the prompt still gets a chance */
-        if (window.Notification) {
-          try { ok = (await Notification.requestPermission()) === 'granted'; } catch (eRaw) { ok = false; }
-        }
-      }
-      if (Notification.permission === 'granted') ok = true;
-      if (ok) {
-        enabled = true;
-        const opted = await notifFinishEnable();
-        toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
-        appLog('info', 'notify: enabled from the ask card');
-      } else {
-        appLog('warn', 'notify: permission answer was "' + Notification.permission + '" — not enabled');
-        renderNotifStatus();
-        if (window.Notification && Notification.permission === 'denied') notifBlockedDialogOnce();
-      }
+      const opted = await notifFinishEnable();
+      enabled = true;
+      toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
+      appLog('info', 'notify: enabled from the ask card');
     } catch (eAsk) {
       appLog('err', 'notify: ask card enable failed — ' + ((eAsk && eAsk.message) || eAsk));
       if (notifIsOriginLock(eAsk)) { try { notifOsOriginDialog(); } catch (eO) {} }
@@ -9139,19 +9140,22 @@ wire('uploadBtn', 'click', async () => {
   }
 
   if ('serviceWorker' in navigator) {
-    /* v2.2.1 — SELF-HEALING UPDATES. A page whose version marker does not
-     * match its app.js (the old SW mix served old js with new html) asks
-     * the worker to re-download the pair, then reloads once onto it —
-     * so a mismatched load can never again leave the app half-old:
-     * dead buttons, old screens, "fixed" things that never arrive. */
-    const hadController = !!navigator.serviceWorker.controller;
-    let swReloadDone = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || swReloadDone) return;   /* first install — nothing to heal */
-      swReloadDone = true;
-      try { appLog('info', 'new service worker took over — reloading for the fresh app'); } catch (eLg) {}
-      setTimeout(() => { try { location.reload(); } catch (eRl) {} }, 300);
-    });
+    /* v2.2.2 — NO AUTO-RELOAD ON WORKER TAKEOVER. The old v2.2.1 handler
+     * reloaded the page every time a NEW service worker took control.
+     * On the school's own hosting (rlsschools.github.io) OneSignal now
+     * initializes successfully and registers ITS worker for the same
+     * scope — the two registrations kept swapping control of the page,
+     * and every swap reloaded it: an endless refresh loop the moment
+     * the app opened. Now a takeover is only LOGGED — the page keeps
+     * running and the fresh files are simply served on the next visit.
+     * The ONLY remaining self-reload is the version-pair guard below,
+     * capped at 3 tries per session (it needs a real version mismatch,
+     * which the shipped files never have). */
+    try {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        try { appLog('info', 'service worker took over — no reload, next visit gets the fresh files'); } catch (eLg) {}
+      });
+    } catch (eCc) {}
     /* the version pair: index.html marks itself with __HTML_VER, js checks
      * it; up to 3 attempts (count in sessionStorage) — never a loop */
     const mismatch = (() => {
