@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.2.1';
+const APP_VERSION   = '2.2.2';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -440,6 +440,18 @@ const T = {
     setSaved: 'Settings saved ✓',
     notifHd: 'Notifications',
     notifEnableLbl: 'Enable notifications',
+    /* v2.2.2 — the ask-on-open card (a tap here is what the browser needs) */
+    askTitle: 'Turn on notifications?',
+    askBody: 'Get your class reminders even when the app is closed — 3 minutes before every session, from the school. You can change this anytime in Settings.',
+    askYes: 'Turn on',
+    askNo: 'Not now',
+    /* v2.2.2 — OneSignal Site-URL lock (app opened from a foreign origin) */
+    osOriginTitle: 'Notifications can’t run from this address',
+    osOriginBody: 'The school’s notification service (OneSignal) is registered for {allowed} only, but this device opened the app from {here}. Open the app from {allowed} — or, if {here} is the new official address, add it in the OneSignal dashboard (Settings → Web → Site URL) and press Enable again.',
+    osOriginGo: 'Open the official app',
+    osOriginNone: '(unknown — see the Diagnose log)',
+    diagOsOrigin: 'OneSignal refused THIS address ({h}) — it is locked to {a}. Open the app from {a}, or add {h} as the site URL in the OneSignal dashboard, then press Enable again.',
+    diagSdkErr: 'OneSignal failed to start: {e} — check the internet, then press Enable notifications again.',
     notifDisableLbl: 'Turn off',
     notifTestLbl: 'Send me a test',
     notifAdminLbl: 'Admin — send & schedule',
@@ -491,6 +503,7 @@ const T = {
     notifSending: 'Sending…',
     notifDiagLbl: 'Diagnose',
     diagHd: 'Diagnostics — every line must be ✓:',
+    diagCrash: 'Diagnostics hit an unexpected error (this line replaces an empty panel): {e} — reload the app and run Diagnose again; if it repeats, send this line to the admin.',
     diagHttpsOk: 'HTTPS secure connection',
     diagHttpsBad: 'Not HTTPS — open the app at https://rlsschools.github.io',
     diagPermGranted: 'Browser permission: allowed',
@@ -608,10 +621,10 @@ const T = {
     copied: 'Phone number copied ✓',
     calling: 'Opening the dialer…',
     phLbl: 'My phone number (so the school can reach me)',
-    phNote: 'Asked once together with your teacher code. The school keeps it to call you — your own number is never shown inside your reminders; only a special teacher sees the class teachers’ numbers.',
-    phPh: 'e.g. 01001234567',
-    phSaved: 'Phone number saved ✓',
-    phBad: 'Enter a valid number — 7 to 15 digits, “+” allowed',
+    phNote: 'Asked once together with your teacher code. The school keeps it to call you — your own number is never shown inside your reminders; only a special teacher sees the class teachers’ numbers. Egyptian numbers start with 01 (11 digits, e.g. 01126256222) or +20 — the leading 0 is always kept exactly as you type it.',
+    phPh: '01xxxxxxxxx  ·  e.g. 01126256222',
+    phSaved: 'Phone number saved ✓ — exactly as typed, leading 0 kept',
+    phBad: 'Enter a valid number — 11 digits starting with 01 (like 01126256222), or with the country code like +201126256222',
     phBtn: 'Save number',
     phonesBtn: 'Teachers’ phone numbers',
     phonesTitle: 'Teachers’ phone numbers — tap a number to call, long-press to copy',
@@ -1070,6 +1083,18 @@ const T = {
     setSaved: 'تم حفظ الإعدادات ✓',
     notifHd: 'الإشعارات',
     notifEnableLbl: 'تشغيل الإشعارات',
+    /* v2.2.2 — بطاقة السؤال عند الفتح (الضغط هنا هو ما يطلبه المتصفح) */
+    askTitle: 'تشغيل الإشعارات؟',
+    askBody: 'استلم تذكيرات حصصك حتى والتطبيق مغلق — قبل كل حصة بـ 3 دقائق، من المدرسة. يمكنك التغيير في أي وقت من الإعدادات.',
+    askYes: 'تشغيل',
+    askNo: 'ليس الآن',
+    /* v2.2.2 — قفل OneSignal لعنوان الموقع (فتح التطبيق من عنوان آخر) */
+    osOriginTitle: 'الإشعارات لا تعمل من هذا العنوان',
+    osOriginBody: 'خدمة إشعارات المدرسة (OneSignal) مسجّلة على {allowed} فقط، لكن هذا الجهاز فتح التطبيق من {here}. افتح التطبيق من {allowed} — أو إذا كان {here} هو العنوان الرسمي الجديد فأضِفه في لوحة OneSignal (Settings ← Web ← Site URL) ثم اضغط «تشغيل الإشعارات» مرة أخرى.',
+    osOriginGo: 'افتح التطبيق الرسمي',
+    osOriginNone: '(غير معروف — انظر سجل التشخيص)',
+    diagOsOrigin: 'رفضت OneSignal هذا العنوان ({h}) — وهي مقيّدة بـ {a}. افتح التطبيق من {a}، أو أضِف {h} كعنوان الموقع في لوحة OneSignal، ثم اضغط «تشغيل الإشعارات» مرة أخرى.',
+    diagSdkErr: 'تعذّر تشغيل OneSignal: {e} — تحقق من الإنترنت ثم اضغط «تشغيل الإشعارات» مرة أخرى.',
     notifDisableLbl: 'إيقاف',
     notifTestLbl: 'أرسل لي تجربة',
     notifAdminLbl: 'الإدارة — إرسال وجدولة',
@@ -1121,6 +1146,7 @@ const T = {
     notifSending: 'جارٍ الإرسال…',
     notifDiagLbl: 'تشخيص',
     diagHd: 'التشخيص — كل البنود يجب أن تكون ✓:',
+    diagCrash: 'واجه التشخيص خطأً غير متوقع (هذا السطر بدل الشاشة الفارغة): {e} — أعد فتح التطبيق وشخّص مرة أخرى، وإن تكرر أرسل هذا السطر للإدارة.',
     diagHttpsOk: 'اتصال HTTPS آمن',
     diagHttpsBad: 'ليس HTTPS — افتح التطبيق من https://rlsschools.github.io',
     diagPermGranted: 'إذن المتصفح: مسموح',
@@ -1234,10 +1260,10 @@ const T = {
     copied: 'تم نسخ رقم الهاتف ✓',
     calling: 'جارٍ فتح الاتصال…',
     phLbl: 'رقم هاتفي (ليتواصل معي قسم المدرسة)',
-    phNote: 'يُطلب مرة واحدة مع كود المعلم. المدرسة تحفظه للاتصال بك — رقمك لا يظهر أبدًا داخل تذكيراتك؛ أرقام معلمي الصفوف تظهر للمعلم الخاص فقط.',
-    phPh: 'مثال: 01001234567',
-    phSaved: 'تم حفظ رقم الهاتف ✓',
-    phBad: 'أدخل رقمًا صحيحًا — من 7 إلى 15 رقمًا ويُسمح بـ «+»',
+    phNote: 'يُطلب مرة واحدة مع كود المعلم. المدرسة تحفظه للاتصال بك — رقمك لا يظهر أبدًا داخل تذكيراتك؛ أرقام معلمي الصفوف تظهر للمعلم الخاص فقط. الأرقام المصرية تبدأ بـ 01 (11 رقمًا مثل 01126256222) أو +20 — ويُحفظ الصفر الأول كما كتبته بالضبط.',
+    phPh: '01xxxxxxxxx  ·  مثل 01126256222',
+    phSaved: 'تم حفظ رقم الهاتف ✓ — كما كتبته تمامًا مع الصفر الأول',
+    phBad: 'أدخل رقمًا صحيحًا — 11 رقمًا تبدأ بـ 01 (مثل 01126256222)، أو بكود الدولة مثل +201126256222',
     phBtn: 'حفظ الرقم',
     phonesBtn: 'أرقام هواتف المعلمين',
     phonesTitle: 'أرقام هواتف المعلمين — اضغط الرقم للاتصال، اضغط مطولًا للنسخ',
@@ -4870,6 +4896,7 @@ let notifMode   = 'all';     /* 'all' | 'names' | 'grades' | 'classes' | 'segmen
 let notifValues = [];        /* selected chips for the current mode */
 let notifAdminOpen = false;
 let notifOsSdk = null;       /* in-flight OneSignal SDK load */
+let notifOsInitErr = '';     /* v2.2.2: last OneSignal init failure, shown by Diagnose */
 let notifGroups = null;      /* {grades:[], classes:[], total, items} from registry */
 let notifSegs = null;        /* [{id,name}] from OneSignal segments */
 
@@ -4936,12 +4963,20 @@ function loadOneSignal() {
             serviceWorkerPath: 'sw.js',     /* our PWA worker already imports OneSignalSDK.sw.js */
             serviceWorkerParam: { scope: '/' }
           });
+          notifOsInitErr = '';              /* v2.2.2: healthy init */
           resolve(OneSignal);
         }
-        catch (err) { notifOsSdk = null; reject(err); }
+        catch (err) {
+          /* v2.2.2: remember WHY init failed — the OneSignal dashboard
+           * locks the SDK to one Site URL, so a phone opening the app
+           * from any other origin gets “Can only be used on: …” and, in
+           * the old build, every later step silently did nothing. */
+          notifOsInitErr = String((err && err.message) || err || 'init failed').slice(0, 200);
+          notifOsSdk = null; reject(err);
+        }
       });
     };
-    s.onerror = () => { notifOsSdk = null; reject(new Error('SDK load failed')); };
+    s.onerror = () => { notifOsInitErr = 'SDK load failed (offline or CDN blocked)'; notifOsSdk = null; reject(new Error('SDK load failed')); };
     document.head.appendChild(s);
   });
   return notifOsSdk;
@@ -5001,6 +5036,25 @@ function phoneRetryIfDirty() {
   let dirty = false;
   try { dirty = localStorage.getItem(LS_TEACHER_PHONE_DIRTY) === '1'; } catch (e) {}
   if (dirty) phoneSyncServer('retry');
+}
+/* v2.2.2 — PHONE LEADING-ZERO HEAL (runs once after this update).
+ * The server used to write the phone into a Google Sheets NUMBER cell,
+ * so "01126256222" lost its first 0 THERE (Sheets maths). The number on
+ * THIS phone was always correct (text storage), so one silent re-save
+ * makes the server copy match again — every teacher heals on their next
+ * open, nobody retypes anything. Pairs with the v1.7.2 backend fix that
+ * stores the column as text from now on. */
+function phoneHealSheetCopy() {
+  try {
+    const HEAL_KEY = 'rls_phone_heal_v222';
+    if (localStorage.getItem(HEAL_KEY) === '1') return;
+    localStorage.setItem(HEAL_KEY, '1');
+    const ph = phoneGet();
+    if (ph && phoneValid(ph)) {
+      appLog('info', 'phone: one-time heal — re-saving ' + ph + ' so the leading 0 survives on the server');
+      phoneSyncServer('leading-zero heal');
+    }
+  } catch (e) {}
 }
 function phoneTagOneSignal() {
   try { const ph = phoneGet(); if (ph && window.OneSignal && window.OneSignal.User) window.OneSignal.User.addTag('phone', ph); } catch (e) {}
@@ -5392,9 +5446,11 @@ async function notifEnable() {
    * app, iOS 16.4+). Instead of running a flow that silently "does
    * nothing", show the exact install steps right away. */
   if (detectIOS() && !isStandaloneLike()) { iosInstallDialog(); return; }
-  /* v1.3: no teacher code on this phone yet → ask for it ONCE; the rest
-   * of the enable flow continues by itself right after it is saved. */
-  if (!notifTeacherId()) { teacherCodeDialog(() => notifEnable()); return; }
+  /* v1.3: no teacher code on this phone yet → ask for it ONCE; after it
+   * is saved notifContinueAfterCode() takes over — the enable itself
+   * needs a FRESH tap (the ask card), because a requestPermission fired
+   * from this dialog's setTimeout has no gesture and Chrome drops it. */
+  if (!notifTeacherId()) { teacherCodeDialog(() => notifContinueAfterCode()); return; }
   try { localStorage.removeItem(LS_NOTIF_DIS); } catch (eD0) {}   /* the person wants it ON again */
   const btn = $('notifEnable');
   const lbl = $('notifEnableLbl');
@@ -5404,6 +5460,9 @@ async function notifEnable() {
   try {
     if (lbl) { lbl.dataset.orig = lbl.textContent; lbl.textContent = t('notifEnabling'); }
   } catch (eL0) {}
+  /* v2.2.2: when the ask card replaces the toast below, do not say
+   * "couldn't enable" — the card IS the answer and still needs its tap */
+  let askedInstead = false;
   try {
     /* v1.5.3: 15 s timeout with a human answer — before this, a blocked
      * CDN left the button spinning forever with zero feedback */
@@ -5411,26 +5470,48 @@ async function notifEnable() {
       loadOneSignal(),
       new Promise((_, rej) => setTimeout(() => rej(new Error('ONESIGNAL_TIMEOUT')), 15000))
     ]);
+    /* v2.2.2: the SDK object can exist while init FAILED (e.g. OneSignal
+     * locked to another site URL) — do not run a dead enable chain */
+    if (notifOsInitErr) throw new Error(notifOsInitErr);
     if (OS.Notifications && OS.Notifications.permission === false) {
       if (window.Notification && Notification.permission === 'denied') {
         throw new Error('BLOCKED_IN_BROWSER');
       }
-      const ok = await OS.Notifications.requestPermission();
+      let ok = false;
+      try { ok = !!(await OS.Notifications.requestPermission()); }
+      catch (eReq) {
+        /* v2.2.2: the browser can also THROW here when the tap was
+         * consumed by the SDK load (slow network, gesture expired) —
+         * try the raw API once before giving up */
+        try { if (window.Notification) ok = (await Notification.requestPermission()) === 'granted'; } catch (eRaw) {}
+      }
+      if (Notification.permission === 'granted') ok = true;
       if (!ok) {
         if (window.Notification && Notification.permission === 'denied') {
           throw new Error('BLOCKED_IN_BROWSER');
         }
-        throw new Error('permission denied');
+        if (Notification.permission === 'default') {
+          /* v2.2.2 — THE "ENABLE DOES NOTHING" KILLER: the prompt was
+           * dropped because the gesture expired during the SDK load.
+           * Never end in silence: open the ask card so the very next
+           * tap really triggers the browser prompt. */
+          askedInstead = true;
+          appLog('warn', 'notify: enable click lost its gesture — showing the ask card for a fresh tap');
+          renderNotifStatus();
+          setTimeout(() => { try { notifAskShow('enable retry'); } catch (eAs) {} }, 60);
+        }
+        else throw new Error('permission denied');
       }
     }
     const opted = await notifFinishEnable();
-    toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
+    if (!askedInstead) toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
     /* v1.5.1: arm the offline phone reminders right away */
     try { ttScheduleLocalReminders(); } catch (eL1) {}
   } catch (e) {
     const m = e && e.message ? e.message : String(e || '');
     if (m === 'BLOCKED_IN_BROWSER') { toast(t('notifBlockedHow'), 'er'); notifBlockedDialog(); }
     else if (m === 'ONESIGNAL_TIMEOUT') toast(t('notifOsTimeout'), 'er');
+    else if (notifIsOriginLock(e)) { try { notifOsOriginDialog(); } catch (eO) {} }
     else toast(t('notifFail') + ' — ' + m, 'er');
     renderNotifStatus();
   }
@@ -5538,41 +5619,142 @@ async function notifHealthCheck() {
   } catch (e4) { /* quiet — the Settings card still offers Enable */ }
   finally { notifHealBusy = false; }
 }
-/* ── v1.2: ask for the notification permission automatically on app open.
- *    permission 'default' → the browser prompt shows by itself.
- *    permission 'granted' → finish the opt-in silently (old installs that
- *                           never got a subscription).
- *    permission 'denied'  → browsers NEVER re-show the native prompt after
- *                           a refusal, so show our own instructions dialog. ── */
-let notifAutoBusy = false;
+/* ── v2.2.2 — ASK FOR NOTIFICATIONS ON APP OPEN, THE ONLY WAY THAT WORKS.
+ * v1.2 called Notification.requestPermission() from a 1.2-second
+ * setTimeout — Chrome REQUIRES a user gesture for that call, so the
+ * native prompt was never shown and the app "never asked" (the gesture-
+ * less call is silently dropped, permission stays 'default' forever).
+ * The ask is now a small in-app card: the tap on "Turn on" IS the user
+ * gesture, so the browser prompt really appears.
+ *    permission 'default' → show the ask card (this file, every open
+ *                           until decided — a "Not now" pauses it 48 h)
+ *    permission 'granted' → finish the opt-in silently (old installs
+ *                           that never got a subscription)
+ *    permission 'denied'  → browsers NEVER re-show the native prompt
+ *                           after a refusal → show the un-block steps. ── */
+const LS_NOTIF_ASK_LATER = 'rls_notify_ask_later_v1';  /* "Not now" until this ms */
+let notifAskBusy = false;
+function notifAskDismissedRecently() {
+  try { return Date.now() < Number(localStorage.getItem(LS_NOTIF_ASK_LATER) || 0); } catch (e) { return false; }
+}
+function notifAskShow(reason) {
+  if ($('notifAskOv') || notifAskBusy) return;
+  if (!notifSecure()) return;
+  let perm = 'unsupported';
+  try { perm = window.Notification ? Notification.permission : 'unsupported'; } catch (e0) { return; }
+  if (perm !== 'default') return;
+  const ov = document.createElement('div');
+  ov.id = 'notifAskOv';
+  ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-bell"/></svg>' + escapeHtml(t('askTitle')) + '</div>' +
+    '<div class="dlg-body" style="margin-top:8px">' + escapeHtml(t('askBody')) + '</div>' +
+    '<div class="dlg-actions" style="margin-top:14px">' +
+    '<button id="notifAskYes" class="btn2 primary" type="button" style="flex:1"><svg class="ic"><use href="#i-bell"/></svg> <span>' + escapeHtml(t('askYes')) + '</span></button>' +
+    '<button id="notifAskNo" class="btn2" type="button">' + escapeHtml(t('askNo')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  appLog('info', 'notify: ask card shown on open (' + (reason || 'app open') + ') — waiting for the tap that browsers require');
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('notifAskNo').addEventListener('click', () => {
+    try { localStorage.setItem(LS_NOTIF_ASK_LATER, String(Date.now() + 48 * 3600000)); } catch (e) {}
+    appLog('info', 'notify: ask paused for 48 h ("not now")');
+    close();
+  });
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) close(); });
+  /* THE TAP = the user gesture the browser demands before it will show
+   * the native prompt. Everything that needs no gesture already ran. */
+  $('notifAskYes').addEventListener('click', async () => {
+    const btn = $('notifAskYes');
+    try { if (btn) btn.disabled = true; } catch (eB) {}
+    appLog('info', 'notify: ask accepted — requesting permission from the tap');
+    let enabled = false;
+    try {
+      const OS = await Promise.race([
+        loadOneSignal(),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('ONESIGNAL_TIMEOUT')), 15000))
+      ]);
+      /* v2.2.2: a SDK object with a FAILED init is a dead end — throw so
+       * the catch below shows the origin dialog / a clear error */
+      if (notifOsInitErr) throw new Error(notifOsInitErr);
+      let ok = false;
+      try {
+        if (OS.Notifications && typeof OS.Notifications.requestPermission === 'function') {
+          ok = !!(await OS.Notifications.requestPermission());
+        } else if (window.Notification) {
+          ok = (await Notification.requestPermission()) === 'granted';   /* old SDK fallback */
+        }
+      } catch (eReq) {
+        /* some browsers THROW when they consider the gesture expired —
+           fall back to the raw API so the prompt still gets a chance */
+        if (window.Notification) {
+          try { ok = (await Notification.requestPermission()) === 'granted'; } catch (eRaw) { ok = false; }
+        }
+      }
+      if (Notification.permission === 'granted') ok = true;
+      if (ok) {
+        enabled = true;
+        const opted = await notifFinishEnable();
+        toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
+        appLog('info', 'notify: enabled from the ask card');
+      } else {
+        appLog('warn', 'notify: permission answer was "' + Notification.permission + '" — not enabled');
+        renderNotifStatus();
+        if (window.Notification && Notification.permission === 'denied') notifBlockedDialogOnce();
+      }
+    } catch (eAsk) {
+      appLog('err', 'notify: ask card enable failed — ' + ((eAsk && eAsk.message) || eAsk));
+      if (notifIsOriginLock(eAsk)) { try { notifOsOriginDialog(); } catch (eO) {} }
+      else toast(t('notifFail') + ' — ' + ((eAsk && eAsk.message) || eAsk), 'er');
+    }
+    close();
+    /* v2.2.2: only after a SUCCESSFUL grant, complete the identity — the
+     * school can only target reminders at a teacher code. The dialog
+     * needs no gesture, so this chain is safe (the PERMISSION was the
+     * gesture). A failed enable (blocked origin, timeout…) must not
+     * stack another dialog on top of the error. */
+    if (enabled && !notifTeacherId()) {
+      try { teacherCodeDialog(() => notifContinueAfterCode()); } catch (eTc) {}
+    }
+  });
+}
+/* v2.2.2 — what runs after the teacher-code dialog saves a code.
+ * The old chain called notifEnable() from a setTimeout: by then the tap
+ * was long gone, requestPermission was dropped by the browser, and the
+ * enable "did nothing". Now: permission granted → finish silently;
+ * still undecided → the ask card (its Turn on tap IS the gesture). */
+function notifContinueAfterCode() {
+  let perm = 'unsupported';
+  try { perm = window.Notification ? Notification.permission : 'unsupported'; } catch (e0) { return; }
+  if (perm === 'granted') {
+    notifFinishEnable().then((opted) => {
+      toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
+    }).catch(() => {});
+  } else if (perm === 'default') {
+    notifAskShow('after teacher code');
+  } else if (perm === 'denied') {
+    notifBlockedDialogOnce();
+  }
+}
 async function notifAutoPrompt() {
-  if (notifAutoBusy || !notifSecure()) return;
-  try { if (localStorage.getItem(LS_NOTIF_ON) === '1') return; } catch (e) { return; }
+  if (notifAskBusy) return;
+  try { if (localStorage.getItem(LS_NOTIF_ON) === '1' && Notification.permission === 'granted') { notifFinishEnable().catch(() => {}); return; } } catch (e) {}
   try { if (localStorage.getItem(LS_NOTIF_DIS) === '1') return; } catch (e9) {}
   let perm = 'unsupported';
   try { perm = window.Notification ? Notification.permission : 'unsupported'; } catch (e0) { return; }
   if (perm === 'unsupported') return;
-  notifAutoBusy = true;
-  try {
-    if (perm === 'denied') { notifBlockedDialogOnce(); return; }
-    if (perm === 'granted') {
-      const opted = await notifFinishEnable();
-      if (opted) appLog('info', 'notify: auto-subscribed on open');
-      return;
-    }
-    const OS = await loadOneSignal();
-    if (OS.Notifications && OS.Notifications.permission === false) {
-      const ok = await OS.Notifications.requestPermission();
-      if (ok) {
-        const opted = await notifFinishEnable();
-        toast(opted ? t('notifOnToast') : t('notifWaitToast'), opted ? 'ok' : 'warn');
-      } else {
-        renderNotifStatus();
-        if (window.Notification && Notification.permission === 'denied') notifBlockedDialogOnce();
-      }
-    }
-  } catch (e) { /* quiet — the Settings card still offers Enable */ }
-  finally { notifAutoBusy = false; }
+  if (perm === 'denied') { notifBlockedDialogOnce(); return; }
+  if (perm === 'default') {
+    /* the ask card is OUR gesture source — the native prompt can never
+       be shown without a tap, so we never call requestPermission here */
+    if (!notifAskDismissedRecently()) notifAskShow('app open');
+    return;
+  }
+  /* granted: silent repair (the old installs that never subscribed) */
+  try { await notifFinishEnable(); appLog('info', 'notify: auto-subscribed on open'); } catch (e) {}
 }
 /* ── v1.2: in-app dialog with the un-block steps. Shows again on every
  *    open while notifications are denied (the browser cannot re-ask). ── */
@@ -5584,6 +5766,42 @@ function notifBlockedDialogOnce() {
   if (Date.now() - last < 24 * 3600000) return;
   try { localStorage.setItem('rls_blk_shown_v1', String(Date.now())); } catch (e2) {}
   notifBlockedDialog();
+}
+/* ── v2.2.2 — ONE SIGNAL "CAN ONLY BE USED ON: <other site>" ─────────
+ * The OneSignal dashboard locks the web SDK to ONE Site URL. A phone
+ * that opens the app from any other address gets an init error the old
+ * build surfaced as a bare toast (or nothing at all) — the user only
+ * saw "enabling does nothing". Now the exact situation, the exact
+ * allowed address, and the one-tap way out. ── */
+function notifIsOriginLock(e) {
+  return /can only be used on|is not allowed|invalid.*origin|site.*url/i.test(String((e && e.message) || e || ''));
+}
+function notifOsAllowedOrigin() {
+  const m = /can only be used on:?\s*(https?:\/\/[a-z0-9.\-]+)/i.exec(notifOsInitErr || '');
+  return m ? m[1] : '';
+}
+function notifOsOriginDialog() {
+  if ($('notifOsOriginOv')) return;
+  const allowed = notifOsAllowedOrigin() || t('osOriginNone');
+  const here = location.origin;
+  const ov = document.createElement('div');
+  ov.id = 'notifOsOriginOv';
+  ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-bell"/></svg>' + escapeHtml(t('osOriginTitle')) + '</div>' +
+    '<div class="dlg-body" style="margin-top:8px">' + escapeHtml(t('osOriginBody', { allowed: allowed, here: here })) + '</div>' +
+    (allowed !== t('osOriginNone') ?
+      '<button id="notifOsOriginGo" class="btn2 primary" type="button" style="margin-top:12px;width:100%">' + escapeHtml(t('osOriginGo')) + '</button>' : '') +
+    '<button id="notifOsOriginOk" class="btn2" type="button" style="margin-top:8px;width:100%">' + escapeHtml(t('dlgOk')) + '</button>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const go = $('notifOsOriginGo');
+  if (go) go.addEventListener('click', () => { try { window.open(allowed, '_blank'); } catch (e) {} });
+  $('notifOsOriginOk').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
+  appLog('warn', 'notify: OneSignal is locked to ' + allowed + ' — this device opened ' + here);
 }
 function notifBlockedDialog() {
   if ($('notifBlockedOv')) return;
@@ -7982,10 +8200,16 @@ function notifErrHint(msg) {
   return s + (s.indexOf('Unknown action') !== -1 ? ' ·' + t('notifOldBackend') : '');
 }
 async function notifDiag() {
+  /* v2.2.2 — DIAGNOSE CAN NEVER COME BACK EMPTY AGAIN. The old body ran
+   * unguarded after the header was painted: one throw anywhere left the
+   * box stuck on the “…” placeholder — “the diagnostic is like empty”.
+   * Everything now runs inside one try; a crash adds its own red line
+   * and the panel ALWAYS ends with the collected lines + summary. */
   const box = $('notifDiagOut');
+  if (!box) { appLog('err', 'diagnose: output box missing'); return; }
   box.style.display = 'block';
   box.innerHTML = '<b>' + escapeHtml(t('diagHd')) + '</b><div style="opacity:.75">…</div>';
-  const lines = []; const errs = []; let nOk = 0, nErr = 0;
+  const lines = []; const errs = []; let nOk = 0, nErr = 0, repaired = false;
   const add = (kind, txt) => {
     const mark = kind === 'ok' ? '✓ ' : kind === 'er' ? '✗ ' : '· ';
     const col = kind === 'er' ? ' style="color:var(--rd)"' : kind === 'ok' ? '' : ' style="opacity:.75"';
@@ -7996,6 +8220,7 @@ async function notifDiag() {
   const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms));
   const isIos = detectIOS();
   const standalone = isStandaloneLike();
+  try {
   add(notifSecure() ? 'ok' : 'er', notifSecure() ? t('diagHttpsOk') : t('diagHttpsBad'));
   let perm = 'unsupported';
   try { perm = window.Notification ? Notification.permission : 'unsupported'; } catch (e1) { perm = 'unsupported'; }
@@ -8022,12 +8247,19 @@ async function notifDiag() {
   /* ── push subscription: read the REAL browser state, repair if lost ── */
   let st = await notifRealState();
   let sdkFailed = false;
+  /* (repaired is hoisted to the top so the summary below always sees it) */
   if (perm !== 'denied' && notifSecure() && !st.osLoaded && !(isIos && !standalone)) {
     try { await Promise.race([loadOneSignal(), timeout(12000)]); }
-    catch (eL) { sdkFailed = true; add('er', t('diagSdkNotLoaded')); }
+    catch (eL) {
+      sdkFailed = true; add('er', t('diagSdkNotLoaded'));
+      /* v2.2.2: the OneSignal Site-URL lock has its OWN line — this is
+       * the exact reason "enabling does nothing" on a foreign origin */
+      if (notifIsOriginLock(eL)) {
+        add('er', t('diagOsOrigin', { a: notifOsAllowedOrigin() || t('osOriginNone'), h: location.origin }));
+      }
+    }
     st = await notifRealState();
   }
-  let repaired = false;
   if (perm === 'granted' && st.osLoaded && !st.disabledByUser && (!st.osOpted || !st.osSubId)) {
     try {
       await notifSyncIdentity();
@@ -8044,6 +8276,13 @@ async function notifDiag() {
   }
   if (!st.osLoaded && !sdkFailed && perm !== 'denied') add('na', t('diagSdkNotLoaded'));
   if (st.osLoaded) add(st.osId ? 'ok' : 'na', st.osId ? ('OneSignal ID: ' + st.osId) : t('diagOsNoId'));
+  /* v2.2.2: the SDK OBJECT can exist while init FAILED (OneSignal sets
+   * window.OneSignal before init) — a failed init on a foreign origin
+   * looked like “just press Enable” forever. Surface the real reason. */
+  if (st.osLoaded && notifOsInitErr) {
+    if (notifIsOriginLock({ message: notifOsInitErr })) add('er', t('diagOsOrigin', { a: notifOsAllowedOrigin() || t('osOriginNone'), h: location.origin }));
+    else add('er', t('diagSdkErr', { e: notifOsInitErr }));
+  }
   if (st.disabledByUser) add('na', t('diagSubOffByUser'));
   else if (st.osOpted && st.osSubId) {
     add('ok', repaired ? t('diagSubRepaired') : t('diagSubOk', { id: st.osSubId }));
@@ -8105,6 +8344,11 @@ async function notifDiag() {
     }
   } catch (eDI) {}
   add(notifIsOn() ? 'ok' : 'na', t('diagLocalOn') + ': ' + (notifIsOn() ? 'ON' : 'OFF') + (notifIsOn() ? '' : ' — ' + t('diagSwitchHint')));
+  } catch (eDiag) {
+    /* v2.2.2: a crash is itself a diagnostic line — never an empty panel */
+    add('er', t('diagCrash', { e: (eDiag && eDiag.message) || String(eDiag || 'unknown') }));
+    try { appLog('err', 'diagnose crashed: ' + ((eDiag && eDiag.message) || eDiag)); } catch (eLg) {}
+  }
   box.innerHTML = '<b>' + escapeHtml(t('diagHd')) + '</b>' + lines.join('');
   appLog(nErr ? 'warn' : 'info', 'diagnose: ' + nOk + ' ✓ / ' + nErr + ' problem(s)' + (errs.length ? ' — ' + errs.join(' | ') : '') + (repaired ? ' · subscription repaired' : ''));
   await notifRefreshLive();
@@ -8957,7 +9201,7 @@ wire('uploadBtn', 'click', async () => {
   /* v1.8.0: phone-number retry (offline saves), OneSignal tag, calendar
      banner freshness, and a best-effort refresh of the SCHOOL RULES that
      drive the calendar file and the reminder timing — never blocking */
-  setTimeout(() => { try { phoneRetryIfDirty(); phoneTagOneSignal(); } catch (ePh0) {} }, 3400);
+  setTimeout(() => { try { phoneRetryIfDirty(); phoneHealSheetCopy(); phoneTagOneSignal(); } catch (ePh0) {} }, 3400);  /* v2.2.2: heal re-save inside */
   setTimeout(() => { try { calMetaRefresh(); } catch (ePh1) {} }, 3600);
   setTimeout(() => { try { specialRefresh(); } catch (ePh2) {} }, 3800);   /* v1.9.0 */
   setTimeout(() => { try { renderCalUpdBanner(); } catch (ePh2) {} }, 1200);
