@@ -6525,8 +6525,8 @@ function calTermEnd() {
   } else {
     const raw = String(prefs.date || '2027-01-01');
     const mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-    end = mm ? new Date(+mm[1], +mm[2] - 1, +mm[3]) : new Date(2027, 0, 01);
-    if (isNaN(end.getTime())) end = new Date(2027, 0, 01);
+    end = mm ? new Date(+mm[1], +mm[2] - 1, +mm[3]) : new Date(2027, 0, 1);
+    if (isNaN(end.getTime())) end = new Date(2027, 0, 1);
     end.setHours(0, 0, 0, 0);
     if (end.getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) {
       /* Keep the chosen month/day as the next upcoming date when a new
@@ -7000,7 +7000,7 @@ function gcalModal() {
               '</select></label>' +
             '<div id="gcTermDateWrap" style="margin-top:8px">' +
               '<label class="nf-lbl">' + escapeHtml(t('calTermDateLbl')) +
-                '<input type="date" id="gcTermDate" dir="ltr" value="' + escapeHtml(String(termPrefs.date || '2027-01-25')) + '"></label>' +
+                '<input type="date" id="gcTermDate" dir="ltr" value="' + escapeHtml(String(termPrefs.date || '2027-01-01')) + '"></label>' +
             '</div>' +
             '<div id="gcTermWeeksWrap" style="margin-top:8px;display:' + (termPrefs.mode === 'weeks' ? '' : 'none') + '">' +
               '<label class="nf-lbl">' + escapeHtml(t('calTermWeeksLbl')) +
