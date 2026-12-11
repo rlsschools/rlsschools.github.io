@@ -51,18 +51,46 @@
   ],
   "screenshots": [
     {
-      "src": "/shots/shot1.png",
-      "sizes": "1170x2532",
-      "type": "image/png",
+      "src": "/shots/shot-01.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
       "form_factor": "narrow",
-      "label": "Pick a destination and send files"
+      "label": "Install the app"
     },
     {
-      "src": "/shots/shot2.png",
-      "sizes": "1170x2532",
-      "type": "image/png",
+      "src": "/shots/shot-02.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
       "form_factor": "narrow",
-      "label": "Files on the school PC"
+      "label": "Enable notifications"
+    },
+    {
+      "src": "/shots/shot-03.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
+      "form_factor": "narrow",
+      "label": "Main screen"
+    },
+    {
+      "src": "/shots/shot-04.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
+      "form_factor": "narrow",
+      "label": "Enter your code and your phone number"
+    },
+    {
+      "src": "/shots/shot-05.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
+      "form_factor": "narrow",
+      "label": "View your Schedule"
+    },
+    {
+      "src": "/shots/shot-06.jpg",
+      "sizes": "1080x2256",
+      "type": "image/jpg",
+      "form_factor": "narrow",
+      "label": "Enter your first and last name and make print request"
     }
   ],
   "share_target": {
