@@ -52,7 +52,7 @@
   "screenshots": [
     {
       "src": "/shots/shot-01.jpg",
-      "sizes": "1080x2256",
+      "sizes": "1080x2124",
       "type": "image/jpg",
       "form_factor": "narrow",
       "label": "Install the app"
@@ -66,28 +66,28 @@
     },
     {
       "src": "/shots/shot-03.jpg",
-      "sizes": "1080x2256",
+      "sizes": "1080x2115",
       "type": "image/jpg",
       "form_factor": "narrow",
       "label": "Main screen"
     },
     {
       "src": "/shots/shot-04.jpg",
-      "sizes": "1080x2256",
+      "sizes": "1080x2297",
       "type": "image/jpg",
       "form_factor": "narrow",
       "label": "Enter your code and your phone number"
     },
     {
       "src": "/shots/shot-05.jpg",
-      "sizes": "1080x2256",
+      "sizes": "1080x2287",
       "type": "image/jpg",
       "form_factor": "narrow",
       "label": "View your Schedule"
     },
     {
       "src": "/shots/shot-06.jpg",
-      "sizes": "1080x2256",
+      "sizes": "1080x2118",
       "type": "image/jpg",
       "form_factor": "narrow",
       "label": "Enter your first and last name and make print request"
