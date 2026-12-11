@@ -1487,8 +1487,8 @@ function subjTKey(subj) {
 }
 
 /* ───────── state ───────── */
-let LANG = 'en';
-let THEME = 'dark';
+let LANG = 'ar';
+let THEME = 'light';
 let MODE = 'school';
 let CFG = null;
 let files = [];            // queue entries
