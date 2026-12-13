@@ -935,6 +935,60 @@
   .tt-day.today .tt-row.is-now .tm,.tt-day.today .tt-row.is-next .tm{color:var(--t0)}
   .tt-empty{font-size:12.5px;color:var(--t2);padding:10px 12px 12px;text-align:center}
 
+  /* ── v2.3.0: NOW & NEXT hero — the first thing on the schedule: the
+     class happening right now, then the coming ones, then the count ── */
+  .nn-hero{background:var(--b2);border:1px solid var(--bd2);border-radius:14px;
+    margin:2px 0 10px;overflow:hidden;box-shadow:0 0 0 1px rgba(94,139,255,.12)}
+  .nn-hero.is-done{border-color:var(--bd);box-shadow:none;opacity:.92}
+  .nn-hd{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;
+    background:var(--b3);border-bottom:1px solid var(--bd)}
+  .nn-hd .ic{width:15px;height:15px;flex-shrink:0;color:var(--bl)}
+  .nn-hd b{font-size:13.5px;font-weight:800;color:var(--t0);letter-spacing:-.01em}
+  .nn-hd .nn-cnt{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--t1);
+    background:var(--b2);border:1px solid var(--bd);border-radius:99px;padding:2px 9px;white-space:nowrap}
+  .nn-rows{padding:5px 0 7px}
+  .nn-row{display:flex;align-items:center;gap:9px;padding:8px 12px;min-height:38px;flex-wrap:wrap}
+  .nn-row+.nn-row{border-top:1px dashed var(--bd)}
+  .nn-row .nn-lb{flex-shrink:0;font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--t1);
+    background:var(--b3);border:1px solid var(--bd);border-radius:99px;padding:2px 8px;min-width:44px;text-align:center}
+  .nn-row.nn-now{background:rgba(62,207,142,.07)}
+  .nn-row.nn-now .nn-lb{color:var(--gn);border-color:rgba(62,207,142,.4);background:rgba(62,207,142,.12)}
+  .nn-row.nn-next .nn-lb{color:var(--bl);border-color:var(--bd2);background:var(--acc-soft)}
+  .nn-row .nn-tm{font-size:14.5px;font-weight:800;color:var(--bl);min-width:74px;flex-shrink:0;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nn-row.nn-now .nn-tm{color:var(--gn)}
+  .nn-row .nn-sb{flex:1;min-width:110px;font-size:15px;font-weight:750;color:var(--t0);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nn-row .nn-cl{flex-shrink:0;font-size:11px;font-weight:700;color:var(--t1);
+    background:var(--b3);border:1px solid var(--bd);border-radius:99px;padding:2px 9px;white-space:nowrap}
+  .nn-row .nn-meta{flex-basis:100%;font-size:11px;font-weight:650;color:var(--t2);padding-inline-start:2px}
+  .nn-row.nn-now .nn-meta{color:var(--gn)}
+  .nn-brk,.nn-done{font-size:11.5px;font-weight:700;color:var(--t2);padding:6px 12px}
+  .nn-brk{color:var(--or)}
+  .nn-done{color:var(--t1)}
+
+  /* ── v2.3.0: grade-templates modal cards — every grade's general timing ── */
+  .gt-card{background:var(--b1);border:1px solid var(--bd);border-radius:12px;
+    margin-top:10px;overflow:hidden}
+  .gt-hd{display:flex;align-items:baseline;gap:8px;padding:10px 12px 7px;background:var(--b2);
+    border-bottom:1px solid var(--bd);flex-wrap:wrap}
+  .gt-hd b{font-size:14px;font-weight:800;color:var(--t0);letter-spacing:-.01em}
+  .gt-hd .gt-tpl{font-size:11px;font-weight:700;color:var(--bl)}
+  .gt-hd .gt-dur{margin-inline-start:auto;font-size:10px;font-weight:700;color:var(--t2);
+    background:var(--b3);border-radius:99px;padding:1px 8px;white-space:nowrap}
+  .gt-days{font-size:11px;font-weight:650;color:var(--t2);padding:7px 12px 0}
+  .gt-pers{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 2px}
+  .gt-pers .gt-per{font-size:11.5px;font-weight:700;color:var(--bl);font-variant-numeric:tabular-nums;
+    background:var(--acc-soft);border:1px solid var(--bd2);border-radius:8px;padding:3px 8px;white-space:nowrap}
+  .gt-brks{padding:6px 12px 10px;display:flex;flex-direction:column;gap:5px}
+  .gt-brk{font-size:11.5px;font-weight:650;color:var(--t1);background:var(--b2);
+    border:1px solid var(--bd);border-radius:9px;padding:5px 9px}
+  .gt-brk.is-prayer{border-color:rgba(139,92,246,.4)}
+  .gt-brk.is-cancelled{border-style:dashed;border-color:rgba(240,113,113,.45);color:var(--t2);
+    text-decoration:line-through}
+  .gt-brk.is-cancelled::after{content:'';display:none}
+  .gt-classes{font-size:10px;font-weight:600;color:var(--t2);padding:0 12px 9px}
+
   /* ── v1.5: notification STATUS CARD — one clear colored state, not a wall of text ── */
   /* v1.5.3: compact status card — was tall and loud; now a calm one-glance chip */
   .nstat{display:flex;align-items:flex-start;gap:9px;padding:8px 11px;border-radius:11px;
@@ -1648,6 +1702,8 @@
             <div class="set-actions" style="margin-top:8px">
               <button class="btn2" id="myClRefresh" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="myClRefreshLbl">Refresh</span></button>
               <button class="btn2" id="myClTestBtn" type="button"><svg class="ic"><use href="#i-flask"/></svg> <span id="myClTestLbl">Test my class reminder</span></button>
+              <!-- v2.3.0: grade timings — every grade's general schedule one tap away -->
+              <button class="btn2" id="myClTplBtn" type="button"><svg class="ic"><use href="#i-book"/></svg> <span id="myClTplLbl">Grade timings</span></button>
             </div>
             <div class="set-note" id="myClNote">Your weekly sessions from the school timetable.</div>
           </div>
@@ -1881,7 +1937,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.2.2';
+  window.__HTML_VER = '2.3.0';
 </script>
 <script src="/app.js?v=55"></script>
 </body>

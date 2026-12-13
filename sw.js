@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v59';
+const CACHE_NAME    = 'rls-pwa-shell-v60';
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
@@ -275,16 +275,23 @@ self.addEventListener('notificationclick', (event) => {
       try { await self.clients.openWindow('/#copy=' + encodeURIComponent(phone)); } catch (eO) {}
       return;
     }
-    /* plain tap — tel: numbers in the body are still long-press-copyable */
-    await swLog('info', 'notification tapped (' + tag + ')');
-    if (action === '' && phone && /Android/i.test(navigator.userAgent || '')) {
-      /* nothing extra — tapping opens the app where the number is visible */
-    }
+    /* plain tap — v2.3.0: a tapped class reminder opens the app ON THE
+     * SCHEDULE: an open window is focused and told to show the NOW & NEXT
+     * view (rls-open-schedule), no window → /#schedule opens fresh, and
+     * the app's deep-link handler puts the current class on the screen.
+     * tel: numbers in the body are still long-press-copyable. */
+    await swLog('info', 'notification tapped (' + tag + ') → open app on schedule');
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {
-      try { if (new URL(c.url).origin === self.location.origin) { await c.focus(); return; } } catch (eU) {}
+      try {
+        if (new URL(c.url).origin === self.location.origin) {
+          try { c.postMessage({ type: 'rls-open-schedule' }); } catch (eM) {}
+          await c.focus();
+          return;
+        }
+      } catch (eU) {}
     }
-    await self.clients.openWindow('/');
+    await self.clients.openWindow('/#schedule');
   })());
 });
 

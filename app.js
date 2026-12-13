@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.2.2';
+const APP_VERSION   = '2.3.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -548,6 +548,30 @@ const T = {
     myClOffline: 'Offline — showing your saved timetable · updated {d}',
     myClNow: 'NOW',
     myClNext: 'NEXT',
+    /* v2.3.0 — NOW & NEXT hero + grade templates */
+    nnTitle: 'Now & next',
+    nnCount: '{n} session(s) today · {m} left',
+    nnEndsIn: 'ends in {n} min',
+    nnStartsIn: 'starts in {n} min',
+    nnComing: 'THEN',
+    nnBreak: 'Break now',
+    nnNextAt: 'next class at {t}',
+    nnDone: 'No more classes today',
+    nnDoneWeek: 'No classes left this week',
+    nnNextDay: 'NEXT DAY',
+    nnTomorrow: 'tomorrow',
+    tplBtn: 'Grade timings (templates)',
+    tplTitle: 'Grades — general timings',
+    tplLoading: 'Loading the school templates…',
+    tplErr: 'Could not load the grade templates',
+    tplCached: 'Offline — showing the saved copy',
+    tplNone: 'No grade templates found on the school server yet',
+    tplBreak: 'break',
+    tplPrayer: 'divided prayer break',
+    tplCancelled: 'cancelled for this grade (time split before/after)',
+    tplMin: 'min',
+    tplPerDur: '{n} min/period',
+    tplClasses: '{n} class(es)',
     /* v1.5 — notification status card titles */
     notifStateOn: 'Notifications are ON',
     notifStateOff: 'Notifications are OFF',
@@ -1191,6 +1215,30 @@ const T = {
     myClOffline: 'بدون إنترنت — يُعرض الجدول المحفوظ · تحديث {d}',
     myClNow: 'الآن',
     myClNext: 'التالية',
+    /* v2.3.0 — «الآن والقادم» + قوالب الصفوف */
+    nnTitle: 'الآن والقادم',
+    nnCount: '{n} حصة اليوم · {m} متبقية',
+    nnEndsIn: 'تنتهي بعد {n} دقيقة',
+    nnStartsIn: 'تبدأ بعد {n} دقيقة',
+    nnComing: 'ثم',
+    nnBreak: 'فسحة الآن',
+    nnNextAt: 'الحصة القادمة {t}',
+    nnDone: 'لا حصص متبقية اليوم',
+    nnDoneWeek: 'لا حصص متبقية هذا الأسبوع',
+    nnNextDay: 'اليوم القادم',
+    nnTomorrow: 'غدًا',
+    tplBtn: 'قوالب الصفوف (التوقيتات)',
+    tplTitle: 'الصفوف — التوقيت العام',
+    tplLoading: 'تُحمَّل قوالب المدرسة…',
+    tplErr: 'تعذّر تحميل قوالب الصفوف',
+    tplCached: 'بدون إنترنت — تُعرض النسخة المحفوظة',
+    tplNone: 'لا توجد قوالب صفوف على خادم المدرسة بعد',
+    tplBreak: 'فسحة',
+    tplPrayer: 'فسحة صلاة مقسومة',
+    tplCancelled: 'ملغاة لهذا الصف (الوقت يُقسم بين الحصتين)',
+    tplMin: 'دقيقة',
+    tplPerDur: '{n} دقيقة/حصة',
+    tplClasses: '{n} فصل/فصول',
     /* v1.5 — عناوين بطاقة حالة الإشعارات */
     notifStateOn: 'الإشعارات مُشغّلة',
     notifStateOff: 'الإشعارات مُغلقة',
@@ -5018,10 +5066,28 @@ function phoneClearIfTeacher(changedId) {
   /* the code changed to another teacher → the old phone belongs to the old code */
   try { if (changedId !== undefined) localStorage.removeItem(LS_TEACHER_PHONE_DIRTY); } catch (e) {}
 }
+/* v2.3.0 — THE LEADING ZERO IS FIXED ON THE PHONE TOO.
+ * An Egyptian mobile is 11 digits and ALWAYS starts with 01 — but any
+ * step that treats it as a NUMBER eats the first 0 (Sheets maths, an
+ * old form, a copy-paste through a chat). One normaliser everywhere:
+ *   1XXXXXXXXX (10 digits, lost 0)      → 01XXXXXXXXX
+ *   +20 1XXXXXXXXX / 201XXXXXXXXX       → 01XXXXXXXXX (local form)
+ * everything else (+ other countries)  → kept exactly as typed. */
+function phoneNormalize(p) {
+  let s = String(p || '').replace(/[\s\-().]/g, '').trim();
+  if (/^\+20(1\d{9})$/.test(s)) s = '0' + s.slice(3);
+  else if (/^201\d{9}$/.test(s)) s = '0' + s.slice(2);
+  else if (/^1\d{9}$/.test(s)) s = '0' + s;
+  return s;
+}
 function phoneSyncServer(reason) {
-  /* fire-and-forget; a dirty flag retries on every open until the server has it */
+  /* fire-and-forget; a dirty flag retries on every open until the server has it.
+   * v2.3.0: the number is NORMALISED before it leaves the phone, and the
+   * healed copy is stored back locally so both sides always agree. */
   try {
-    const id = notifTeacherId(), ph = phoneGet();
+    const id = notifTeacherId();
+    let ph = phoneNormalize(phoneGet());
+    if (ph !== phoneGet()) phoneSet(ph);
     if (!id || !phoneValid(ph)) return;
     const url = notifGasUrl() + '?view=notify&noCache=' + Date.now() +
                 '&action=saveteacherphone&id=' + encodeURIComponent(id) + '&phone=' + encodeURIComponent(ph);
@@ -5046,10 +5112,15 @@ function phoneRetryIfDirty() {
  * stores the column as text from now on. */
 function phoneHealSheetCopy() {
   try {
-    const HEAL_KEY = 'rls_phone_heal_v222';
+    /* v2.3.0: the heal key is bumped so this ALSO repairs numbers that
+     * were SAVED on the phone without their leading 0 — the phone copy
+     * is normalised and re-sent to the server once. */
+    const HEAL_KEY = 'rls_phone_heal_v230';
     if (localStorage.getItem(HEAL_KEY) === '1') return;
     localStorage.setItem(HEAL_KEY, '1');
-    const ph = phoneGet();
+    const ph0 = phoneGet();
+    const ph = phoneNormalize(ph0);
+    if (ph && ph !== ph0) { phoneSet(ph); phoneTagOneSignal(); }
     if (ph && phoneValid(ph)) {
       appLog('info', 'phone: one-time heal — re-saving ' + ph + ' so the leading 0 survives on the server');
       phoneSyncServer('leading-zero heal');
@@ -5179,7 +5250,8 @@ function teacherCodeDialog(after) {
     const p = String(phIn.value || '').trim();
     if (!p) return '';                                  /* empty = skip */
     if (!phoneValid(p)) return null;                    /* filled but bad */
-    return p.replace(/[\s\-().]/g, '');
+    /* v2.3.0: normalised — a 10-digit Egyptian mobile gets its 0 back */
+    return phoneNormalize(p);
   };
   const done = async () => {
     const v = String(inp.value || '').trim();
@@ -5878,6 +5950,7 @@ const TT_DAY_NAMES = {
  * Both the Settings card and the home-screen modal render from the same
  * function and the same cache, so they always agree. */
 const LS_TT_CACHE = 'rls_pwa_ttcache_v1';
+const LS_GRADE_TPL = 'rls_pwa_gradetpl_v1';   /* v2.3.0: cached grade-timings list */
 function ttCacheGet() {
   try {
     const v = JSON.parse(localStorage.getItem(LS_TT_CACHE) || 'null');
@@ -7469,6 +7542,99 @@ function ttSavedLine(opts) {
   return '<div class="tt-meta ' + (opts.offline ? 'off' : 'saved') + '">' +
          '<svg class="ic"><use href="#i-save"/></svg>' + escapeHtml(txt) + '</div>';
 }
+/* ── v2.3.0 — NOW & NEXT ──────────────────────────────────────────────
+ * The FIRST thing on the schedule: the class happening RIGHT NOW, then
+ * the coming ones, then the count — "4 sessions today · 3 left". Built
+ * for everyone, and mostly so a SPECIAL teacher is never lost: the full
+ * normal day list still sits right below, nothing is taken away.
+ * Durations come from the school's rules (calmeta) when they are there,
+ * with the cancelled-break shift already applied by the server, so the
+ * "ends in X min" is the real class length, not a guess. */
+function nnSessionWindow(s, dayNum) {
+  const start = _ttMin(s.time);
+  if (start < 0) return null;
+  let dur = Number(s.durationMinutes) || 0;
+  if (!dur) {
+    try {
+      const m = calMatchForSession(s, Number(dayNum) || 0);
+      if (m && Number(m.durationMinutes) > 0) dur = Number(m.durationMinutes);
+    } catch (e) {}
+  }
+  if (!dur) dur = 45;
+  return { start: start, end: start + dur, dur: dur };
+}
+function nnNextUpcoming(ordered) {
+  /* the first session on a FOLLOWING day (today's own leftovers are
+   * handled by the caller) — walks the ordered days, today = dayOff 0 */
+  for (let i = 1; i < ordered.length; i++) {
+    const d = ordered[i];
+    const ss = (d.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
+    if (ss.length) return { dayNum: Number(d.dayNum) || 0, s: ss[0], dayOff: i };
+  }
+  return null;
+}
+function nnHeroHtml(ordered, todayNum) {
+  const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  if (!ordered.length) return '';                 /* no timetable yet → no hero */
+  const todayD = ordered.find((d) => (Number(d.dayNum) || 0) === todayNum);
+  const todaySessions = todayD ? (todayD.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time)) : [];
+  const wins = todaySessions.map((s) => ({ s: s, w: nnSessionWindow(s, todayNum) })).filter((x) => x && x.w);
+  const active = wins.filter((x) => x.w.start <= nowMin && nowMin < x.w.end);
+  const upcoming = wins.filter((x) => x.w.start > nowMin);
+  const left = upcoming.length;
+  const cntLine = escapeHtml(t('nnCount', { n: String(todaySessions.length), m: String(left) }));
+  const nowCls = active.length ? ' is-now' : upcoming.length ? '' : ' is-done';
+  let rows = '';
+  const subjOf = (s) => (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+  const rowHtml = (labelCls, labelTxt, s, w, metaTxt) =>
+    '<div class="nn-row ' + labelCls + '">' +
+      '<span class="nn-lb">' + escapeHtml(labelTxt) + '</span>' +
+      '<span class="nn-tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
+      '<span class="nn-sb">' + escapeHtml(subjOf(s)) + '</span>' +
+      (s['class'] ? '<span class="nn-cl">' + escapeHtml(s['class']) + '</span>' : '') +
+      (metaTxt ? '<span class="nn-meta">' + escapeHtml(metaTxt) + '</span>' : '') +
+    '</div>';
+  if (active.length) {
+    const a = active[0];
+    rows += rowHtml('nn-now', t('myClNow'), a.s, a.w, t('nnEndsIn', { n: String(Math.max(0, a.w.end - nowMin)) }));
+    /* a cancelled/normal break sitting between NOW and the next class */
+    if (upcoming.length && upcoming[0].w.start > a.w.end) {
+      rows += '<div class="nn-brk">' + escapeHtml(t('nnBreak')) +
+              ' · ' + escapeHtml(t('nnNextAt', { t: fmtTime12(upcoming[0].s.time) })) + '</div>';
+    }
+  } else if (upcoming.length) {
+    rows += rowHtml('nn-next', t('myClNext'), upcoming[0].s, upcoming[0].w,
+                    t('nnStartsIn', { n: String(upcoming[0].w.start - nowMin) }));
+  }
+  /* the coming ones after the first row — up to two more */
+  const rest = (active.length ? upcoming : upcoming.slice(1));
+  for (let i = 0; i < Math.min(2, rest.length); i++) {
+    rows += rowHtml('nn-next', t('nnComing'), rest[i].s, rest[i].w,
+                    t('nnStartsIn', { n: String(rest[i].w.start - nowMin) }));
+  }
+    if (!active.length && !upcoming.length) {
+      /* the day is over (or has no classes) — point at the NEXT day */
+      const nx = nnNextUpcoming(ordered);
+      if (nx) {
+        const isTomorrow = ((todayNum + 1) % 7) === nx.dayNum;
+        const dayNm = isTomorrow ? t('nnTomorrow') : (names[nx.dayNum] || '');
+      rows += '<div class="nn-done">' + escapeHtml(t('nnDone')) + '</div>' +
+              '<div class="nn-row nn-next"><span class="nn-lb">' + escapeHtml(t('nnNextDay')) + '</span>' +
+              '<span class="nn-tm">' + escapeHtml(fmtTime12(nx.s.time)) + '</span>' +
+              '<span class="nn-sb">' + escapeHtml(subjOf(nx.s)) + '</span>' +
+              (nx.s['class'] ? '<span class="nn-cl">' + escapeHtml(nx.s['class']) + '</span>' : '') +
+              '<span class="nn-meta">' + escapeHtml(dayNm) + '</span></div>';
+    } else {
+      rows += '<div class="nn-done">' + escapeHtml(t('nnDoneWeek')) + '</div>';
+    }
+  }
+  if (!rows) return '';
+  return '<div class="nn-hero' + nowCls + '">' +
+         '<div class="nn-hd"><svg class="ic"><use href="#i-clock"/></svg><b>' + escapeHtml(t('nnTitle')) + '</b>' +
+         '<span class="nn-cnt">' + cntLine + '</span></div>' +
+         '<div class="nn-rows">' + rows + '</div></div>';
+}
 function myScheduleHtml(days, opts) {
   opts = opts || {};
   const todayNum = new Date().getDay();
@@ -7491,13 +7657,16 @@ function myScheduleHtml(days, opts) {
     const dt = new Date(base0.getTime() + dayOff(d) * 86400000);
     const ddate = dt.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
     const sessions = (d.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
-    /* today: mark the class happening NOW and the NEXT one to start */
+    /* today: mark the class happening NOW and the NEXT one to start —
+     * v2.3.0: real class lengths (calmeta + the cancelled-break shift),
+     * not a fixed 45-minute guess */
     let nowIdx = -1, nextIdx = -1;
     if (isToday) {
       sessions.forEach((s, i) => {
-        const m = _ttMin(s.time);
-        if (m >= 0 && m <= nowMin && nowMin < m + 45 && nowIdx === -1) nowIdx = i;
-        if (m > nowMin && nextIdx === -1) nextIdx = i;
+        const w = nnSessionWindow(s, dayNum);
+        if (!w) return;
+        if (w.start >= 0 && w.start <= nowMin && nowMin < w.end && nowIdx === -1) nowIdx = i;
+        if (w.start > nowMin && nextIdx === -1) nextIdx = i;
       });
     }
     const rows = sessions.map((s, i) => {
@@ -7532,7 +7701,10 @@ function myScheduleHtml(days, opts) {
            '<span class="cnt">' + sessions.length + '</span></div>' +
            '<div class="tt-rows">' + (rows || '<div class="tt-empty">' + escapeHtml(t('myClNone')) + '</div>') + '</div></div>';
   }).join('');
-  return ttSavedLine(opts) + out;
+  /* v2.3.0: the NOW & NEXT hero first — the current class and the coming
+   * ones with the count; the full day cards follow unchanged below */
+  const heroHtml = nnHeroHtml(ordered, todayNum);
+  return heroHtml + ttSavedLine(opts) + out;
 }
 async function fetchMyTimetable() {
   const id = notifTeacherId();
@@ -7654,6 +7826,11 @@ function myScheduleModal() {
     '<div class="ms-foot">' +
       '<button id="msRefresh" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-refresh"/></svg> ' + escapeHtml(t('myClRefresh')) + '</button>' +
       '<button id="msTest" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-flask"/></svg> ' + escapeHtml(t('myClTestLbl')) + '</button>' +
+    '</div>' +
+    /* v2.3.0: the grade-templates button — every grade's general timing
+     * (days, period starts, duration, breaks) straight on the schedule */
+    '<div class="ms-foot">' +
+      '<button id="msTpl" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('tplBtn')) + '</button>' +
     '</div>';
   ov.appendChild(card);
   document.body.appendChild(ov);
@@ -7661,6 +7838,8 @@ function myScheduleModal() {
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
   $('msRefresh').addEventListener('click', () => loadMyScheduleBox(true));
   $('msTest').addEventListener('click', () => notifTestReminder('msTest'));
+  /* v2.3.0: grade timings — one tap from the schedule */
+  $('msTpl').addEventListener('click', () => { try { gradeTemplatesModal(); } catch (eTp) {} });
   /* v2.2.0: the class-alarms button opens the calendar SETTINGS modal —
    * the user changes what they need there (reminder times, repeat range),
    * then adds the file from inside it */
@@ -7681,6 +7860,119 @@ wire('mySchedBtn', 'click', () => {
  * card — opens instantly from the saved copy, refreshes in background. */
 async function loadMyScheduleBox(force) {
   await ttLoadInto($('msList'), !!force);
+}
+/* ── v2.3.0 — GRADE TEMPLATES ("grade timings") ───────────────────────
+ * One button on the schedule opens a modal with EVERY grade's general
+ * timing straight from the school: the template name, the school days,
+ * each period's start time, the period duration and every break — the
+ * normal one and the prayer one — including which breaks are cancelled
+ * for that grade (a cancelled break's time is split between the class
+ * before and the class after). A teacher can check "when does grade 6
+ * start?" without asking anyone. Public action=gradetemplates. */
+async function gradeTemplatesModal(fresh) {
+  /* reuse the open modal instead of stacking a second one */
+  let ov = $('gtOv');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'gtOv';
+    ov.className = 'ms-ov';
+    const card = document.createElement('div');
+    card.className = 'ms-card';
+    card.innerHTML =
+      '<div class="ms-hd">' +
+        '<svg class="ic"><use href="#i-book"/></svg>' +
+        '<b style="flex:1">' + escapeHtml(t('tplTitle')) + '</b>' +
+        '<button id="gtClose" class="bclose" type="button">✕</button>' +
+      '</div>' +
+      '<div id="gtList" class="ms-list"><div class="empty">' + escapeHtml(t('tplLoading')) + '</div></div>' +
+      '<div class="ms-foot">' +
+        '<button id="gtRefresh" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-refresh"/></svg> ' + escapeHtml(t('myClRefresh')) + '</button>' +
+      '</div>';
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+    $('gtClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+    ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
+    $('gtRefresh').addEventListener('click', () => gradeTemplatesModal(true));
+  }
+  const list = $('gtList');
+  const paint = (html) => { try { list.innerHTML = html; } catch (e) {} };
+  if (!fresh) {
+    try {
+      const c = JSON.parse(localStorage.getItem(LS_GRADE_TPL) || 'null');
+      if (c && c.ok && Array.isArray(c.gradeTypes) && c.gradeTypes.length) { paint(gradeTemplatesHtml(c)); return; }
+    } catch (e) {}
+  }
+  paint('<div class="empty">' + escapeHtml(t('tplLoading')) + '</div>');
+  try {
+    const r = await Promise.race([
+      notifyGet('action=gradetemplates'),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
+    ]);
+    if (!r || !r.ok || !Array.isArray(r.gradeTypes)) throw new Error((r && r.error) || 'bad response');
+    try { localStorage.setItem(LS_GRADE_TPL, JSON.stringify({ ok: true, ts: Date.now(), gradeTypes: r.gradeTypes })); } catch (eLs) {}
+    paint(gradeTemplatesHtml(r));
+  } catch (e) {
+    let cached = null;
+    try {
+      const c = JSON.parse(localStorage.getItem(LS_GRADE_TPL) || 'null');
+      if (c && c.ok && Array.isArray(c.gradeTypes) && c.gradeTypes.length) cached = c;
+    } catch (e2) {}
+    paint(cached
+      ? gradeTemplatesHtml(cached) + '<div class="set-note" style="padding:8px 12px">' + escapeHtml(t('tplCached')) + '</div>'
+      : '<div class="empty">' + escapeHtml(t('tplErr') + ((e && e.message) ? ' — ' + e.message : '')) + '</div>');
+  }
+}
+function gradeTemplatesHtml(data) {
+  const ar = LANG === 'ar';
+  const dayNames = TT_DAY_NAMES[ar ? 'ar' : 'en'];
+  const cards = (data.gradeTypes || []).map((g) => {
+    const days = (g.days && g.days.length ? g.days : []).map((dn) => {
+      const idx = dayNames.indexOf(String(dn || ''));
+      return escapeHtml(idx >= 0 ? dayNames[idx] : String(dn || ''));
+    }).join(' · ');
+    const periods = (g.periods || []).map((p) => '<span class="gt-per">' + escapeHtml(fmtTime12(p)) + '</span>').join('');
+    const brks = (g.breaks || []).map((b) => {
+      const cancelled = !!b.cancelledForThisGrade;
+      const bits = [escapeHtml(b.name || t('tplBreak'))];
+      if (b.startTime) bits.push(escapeHtml(fmtTime12(b.startTime) + (b.endTime ? '–' + fmtTime12(b.endTime) : '')));
+      if (Number(b.duration) > 0) bits.push(Number(b.duration) + ' ' + t('tplMin'));
+      if (b.divideMode) bits.push('🤲 ' + t('tplPrayer'));
+      if (cancelled) bits.push('🚫 ' + t('tplCancelled'));
+      return '<div class="gt-brk' + (cancelled ? ' is-cancelled' : '') + (b.divideMode ? ' is-prayer' : '') + '">' + bits.join(' · ') + '</div>';
+    }).join('');
+    return '<div class="gt-card">' +
+      '<div class="gt-hd"><b>' + escapeHtml(g.gradeType) + '</b>' +
+        (g.templateName ? '<span class="gt-tpl">' + escapeHtml(g.templateName) + '</span>' : '') +
+        '<span class="gt-dur">' + escapeHtml(t('tplPerDur', { n: String(g.periodDuration || 45) })) + '</span></div>' +
+      (days ? '<div class="gt-days">' + days + '</div>' : '') +
+      (periods ? '<div class="gt-pers">' + periods + '</div>' : '') +
+      (brks ? '<div class="gt-brks">' + brks + '</div>' : '') +
+      (g.classes && g.classes.length ? '<div class="gt-classes">' + escapeHtml(t('tplClasses', { n: String(g.classes.length) })) + '</div>' : '') +
+      '</div>';
+  }).join('');
+  return cards || '<div class="empty">' + escapeHtml(t('tplNone')) + '</div>';
+}
+/* ── v2.3.0 — OPEN THE SCHEDULE FROM A NOTIFICATION TAP ───────────────
+ * The pushes carry https://rlsschools.github.io/#schedule and the
+ * service worker opens /#schedule when no window was open. This opener
+ * asks for the teacher code once (same as the home "My schedule"
+ * button), then puts the NOW & NEXT view on the screen. */
+function openMyScheduleFromLink() {
+  const open = () => { try { myScheduleModal(); } catch (e) {} };
+  if (!notifTeacherId() && !notifCurrentName()) {
+    try { teacherCodeDialog(open); return; } catch (e) { return; }
+  }
+  open();
+}
+/* the deep link itself — /#schedule (also accepts #timetable) */
+function handleScheduleHash() {
+  let hit = false;
+  try {
+    const h = String(location.hash || '').replace(/^#/, '');
+    hit = h === 'schedule' || h === 'timetable' || /(^|&)schedule(&|$)/.test(h) || /(^|&)timetable(&|$)/.test(h);
+    if (hit) history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
+  if (hit) setTimeout(openMyScheduleFromLink, 450);
 }
 /* ── v1.2 admin: schedule tomorrow's class reminders for everyone ──
  * v2.1.0 — THE ADMIN TOKEN FINALLY STICKS. The old code only saved the
@@ -7725,6 +8017,8 @@ async function notifScheduleReminders() {
 }
 wire('notifRemindBtn', 'click', notifScheduleReminders);
 wire('myClRefresh', 'click', () => { notifMyClassesLoad(true); try { specialRefresh(); } catch (eSpR) {} });
+/* v2.3.0: grade timings — same modal as the schedule's button */
+wire('myClTplBtn', 'click', () => { try { gradeTemplatesModal(); } catch (eTpl) {} });
 
 /* ── v1.2: teacher-facing test — sends the REAL class-reminder message
  *    for their next upcoming lesson right now. Works even on a day with
@@ -7959,11 +8253,15 @@ function copyPhoneFallback(num, done) {
     if (typeof done === 'function') done();
   } catch (e) {}
 }
-/* worker → page: the “Copy” button on a class-reminder notification */
+/* worker → page: the “Copy” button on a class-reminder notification
+ * v2.3.0: and a plain tap on a class reminder → the app opens (or comes
+ * to the front) and the NOW & NEXT schedule is put on the screen */
 try {
   navigator.serviceWorker.addEventListener('message', (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === 'copy-phone' && d.phone) copyPhone(d.phone);
+    if (!d) return;
+    if (d.type === 'copy-phone' && d.phone) copyPhone(d.phone);
+    if (d.type === 'rls-open-schedule') openMyScheduleFromLink();
   });
 } catch (eSw) {}
 /* deep link the worker opens when no window was open: /#copy=<number> */
@@ -7988,7 +8286,8 @@ function notifPhoneSave() {
   const p = String(el.value || '').trim();
   if (!p) { phoneSet(''); show('', ''); return; }
   if (!phoneValid(p)) { show(t('phBad'), 'er'); return; }
-  phoneSet(p.replace(/[\s\-().]/g, ''));
+  /* v2.3.0: normalised — 10 digits starting with 1 get the leading 0 back */
+  phoneSet(phoneNormalize(p));
   phoneSyncServer('settings');
   phoneTagOneSignal();
   try { ttScheduleLocalReminders(); } catch (eR) {}   /* reminders now carry the number */
@@ -9114,6 +9413,9 @@ wire('uploadBtn', 'click', async () => {
   } else if (!handlePairPath()) {
     handlePairHash();
   }
+  /* v2.3.0: #schedule — a tapped class reminder deep-links the app onto
+     the NOW & NEXT view (the notification tap opens the app itself) */
+  try { handleScheduleHash(); } catch (eSd0) {}
   GAS_URL = loadGasUrl();
   $('printerName').value = loadPrinterName();
   applyStaticTranslations();
