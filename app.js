@@ -567,6 +567,10 @@ const T = {
     tplEngineFail: 'The school server does not have the updated timetable engine yet — the admin must paste the current gas/Timetable.js into the Apps Script project and deploy a new version (Deploy → Manage deployments → New version), then try again.',
     tplCached: 'Offline — showing the saved copy',
     tplNone: 'No grade templates found on the school server yet',
+    /* v2.3.1 — schedule view switch + templates timeline */
+    schedViewList: 'List view',
+    schedViewGrid: 'Table view — days as rows, session numbers in columns',
+    tplPeriod: 'Period',
     tplBreak: 'break',
     tplPrayer: 'divided prayer break',
     tplCancelled: 'cancelled for this grade (time split before/after)',
@@ -1235,6 +1239,10 @@ const T = {
     tplEngineFail: 'خادم المدرسة لا يحتوي على محرك الجدول المحدَّث بعد — يجب تحديث ملف Timetable.gs في Apps Script: الصق gas/Timetable.js المحدَّث ثم Deploy → Manage deployments → Version: New version، ثم أعد المحاولة.',
     tplCached: 'بدون إنترنت — تُعرض النسخة المحفوظة',
     tplNone: 'لا توجد قوالب صفوف على خادم المدرسة بعد',
+    /* v2.3.1 — schedule view switch + templates timeline */
+    schedViewList: 'عرض قائمة',
+    schedViewGrid: 'عرض جدولي — الأيام صفوف وأرقام الحصص أعمدة',
+    tplPeriod: 'الحصة',
     tplBreak: 'فسحة',
     tplPrayer: 'فسحة صلاة مقسومة',
     tplCancelled: 'ملغاة لهذا الصف (الوقت يُقسم بين الحصتين)',
@@ -6472,7 +6480,7 @@ function ttRepaintScheduleBoxes() {
   }
   const paint = (el) => {
     if (!el || !c || !Array.isArray(c.days) || !c.days.length) return;
-    el.innerHTML = myScheduleHtml(ttDaysWithDuty(c.days), { savedTs: c.ts });
+    el.innerHTML = scheduleHtmlFor(ttDaysWithDuty(c.days), { savedTs: c.ts });
   };
   try { paint($('msList')); } catch (e1) {}
   try { paint($('myClList')); } catch (e2) {}
@@ -7716,6 +7724,97 @@ function myScheduleHtml(days, opts) {
   const heroHtml = nnHeroHtml(ordered, todayNum);
   return heroHtml + ttSavedLine(opts) + out;
 }
+/* ── v2.3.1 — TWO SCHEDULE VIEWS ────────────────────────────────────
+ * 'list' (default): the day cards above — one card per day.
+ * 'grid' : the classic school paper table — days as ROWS, session
+ *          numbers as COLUMNS (every distinct start time of the week
+ *          becomes one numbered column). The choice is saved on the
+ *          phone and both surfaces (home modal + settings card) follow
+ *          it; the list stays the default for everyone. */
+const LS_SCHED_VIEW = 'rls_pwa_schedview_v1';
+function scheduleViewGet() {
+  try {
+    const v = localStorage.getItem(LS_SCHED_VIEW);
+    if (v === 'grid' || v === 'list') return v;
+  } catch (e) {}
+  return 'list';
+}
+function scheduleViewSet(v) {
+  try { localStorage.setItem(LS_SCHED_VIEW, (v === 'grid') ? 'grid' : 'list'); } catch (e) {}
+  try { ttRepaintScheduleBoxes(); } catch (e0) {}
+  try { schedViewButtonsSync(); } catch (e1) {}
+}
+/* one wrapper so EVERY paint point follows the saved preference */
+function scheduleHtmlFor(days, opts) {
+  return (scheduleViewGet() === 'grid') ? myScheduleGridHtml(days, opts) : myScheduleHtml(days, opts);
+}
+/* light the active side of both toggle pairs (modal + settings card) */
+function schedViewButtonsSync() {
+  const grid = scheduleViewGet() === 'grid';
+  ['msViewList', 'myClViewList'].forEach((id) => { const b = $(id); if (b) b.classList.toggle('on', !grid); });
+  ['msViewGrid', 'myClViewGrid'].forEach((id) => { const b = $(id); if (b) b.classList.toggle('on', grid); });
+}
+function _min2hhmm_(m) {
+  m = ((Math.round(Number(m) || 0) % 1440) + 1440) % 1440;
+  return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+}
+/* ── v2.3.1 — THE CLASSIC SCHOOL TABLE ──
+ * Days as rows; the header numbers the week's sessions (1, 2, 3 … with
+ * the time under each number). A day with no session at a column leaves
+ * the cell empty — the week's real shape, exactly like the paper grid.
+ * A special teacher's parallel duty sessions stack in the same cell with
+ * the contact name under them; TODAY's row and the class running now are
+ * highlighted. */
+function myScheduleGridHtml(days, opts) {
+  const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
+  const todayNum = new Date().getDay();
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const weekOrder = (days || []).slice().sort((a, b) => (Number(a.dayNum) || 0) - (Number(b.dayNum) || 0));
+  const todayFirst = weekOrder.slice().sort((a, b) =>
+    (((Number(a.dayNum) || 0) - todayNum) + 7) % 7 - (((Number(b.dayNum) || 0) - todayNum) + 7) % 7);
+  /* the week's distinct start times = the columns, numbered left→right */
+  const seen = {}, cols = [];
+  weekOrder.forEach((d) => (d.sessions || []).forEach((s) => {
+    const k = String(s.time || '');
+    if (k && !seen[k]) { seen[k] = true; cols.push(k); }
+  }));
+  cols.sort((a, b) => _ttMin(a) - _ttMin(b));
+  const head = '<tr><th class="dayname">' + escapeHtml(LANG === 'ar' ? 'اليوم' : 'Day') + '</th>' +
+    cols.map((tm, i) => '<th><span class="gn">' + (i + 1) + '</span><span class="gt">' +
+      escapeHtml(fmtTime12(tm)) + '</span></th>').join('') + '</tr>';
+  const rows = weekOrder.map((d) => {
+    const dayNum = Number(d.dayNum) || 0;
+    const isToday = dayNum === todayNum;
+    const byTime = {};
+    (d.sessions || []).forEach((s) => {
+      const k = String(s.time || '');
+      if (!k) return;
+      if (!byTime[k]) byTime[k] = [];
+      byTime[k].push(s);
+    });
+    const cells = cols.map((tm) => {
+      const list = (byTime[tm] || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
+      if (!list.length) return '<td></td>';
+      let nowCell = false;
+      if (isToday && list[0]) {
+        const w = nnSessionWindow(list[0], dayNum);
+        if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
+      }
+      const inner = list.map((s) => {
+        const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+        return '<span class="sb">' + escapeHtml(subj) + '</span>' +
+          (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
+          (s.duty && s.duty.name ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) + '</span>' : '');
+      }).join('');
+      return '<td' + (nowCell ? ' class="is-now"' : '') + '>' + inner + '</td>';
+    }).join('');
+    return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
+      escapeHtml(names[dayNum] || d.day || '') + '</td>' + cells + '</tr>';
+  }).join('');
+  const heroHtml = nnHeroHtml(todayFirst, todayNum);
+  return heroHtml + ttSavedLine(opts) +
+    '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
+}
 async function fetchMyTimetable() {
   const id = notifTeacherId();
   const nm = notifCurrentName();
@@ -7743,7 +7842,7 @@ async function ttLoadInto(box, force) {
   const cacheMine = !!(cache && String(cache.id || '') === String(id || ''));
   if (cacheMine) {
     /* v2.0.0: the DUTY classes ride in the shown schedule */
-    box.innerHTML = myScheduleHtml(ttDaysWithDuty(cache.days), { savedTs: cache.ts });
+    box.innerHTML = scheduleHtmlFor(ttDaysWithDuty(cache.days), { savedTs: cache.ts });
     box.dataset.done = '1';
   } else {
     box.innerHTML = '<div class="empty">' + escapeHtml(t('myClLoading')) + '</div>';
@@ -7777,7 +7876,7 @@ async function ttLoadInto(box, force) {
         ttCacheSet(id, dutyDays);
         try { ttScheduleLocalReminders(); } catch (eDS1) {}
         try { calMetaRefresh(); } catch (eDS2) {}
-        box.innerHTML = myScheduleHtml(dutyDays, { savedTs: Date.now() });
+        box.innerHTML = scheduleHtmlFor(dutyDays, { savedTs: Date.now() });
         box.dataset.done = '1';
       } else if (!cacheMine) {
         box.innerHTML = '<div class="empty">' + escapeHtml(t('myClNone') + ((r && r.note) ? ' — ' + r.note : '')) + '</div>';
@@ -7791,7 +7890,7 @@ async function ttLoadInto(box, force) {
        the timetable) — best-effort, never blocks the schedule painting */
     try { calMetaRefresh(); } catch (eTT2) {}
     /* v2.0.0: the DUTY classes ride in the shown schedule */
-    box.innerHTML = myScheduleHtml(ttDaysWithDuty(days), { savedTs: Date.now() });
+    box.innerHTML = scheduleHtmlFor(ttDaysWithDuty(days), { savedTs: Date.now() });
     box.dataset.done = '1';
   } catch (e) {
     if (!cacheMine) {
@@ -7800,7 +7899,7 @@ async function ttLoadInto(box, force) {
       /* an explicit refresh failed → keep showing the saved copy, marked offline.
        * v2.1.0: the duty classes ride in the OFFLINE view too — the last
        * saved timetable is always shown MERGED, never a half picture. */
-      box.innerHTML = myScheduleHtml(ttDaysWithDuty(cache.days), { savedTs: cache.ts, offline: true });
+      box.innerHTML = scheduleHtmlFor(ttDaysWithDuty(cache.days), { savedTs: cache.ts, offline: true });
     }
   }
 }
@@ -7823,6 +7922,11 @@ function myScheduleModal() {
     '<div class="ms-hd">' +
       '<svg class="ic"><use href="#i-clock"/></svg>' +
       '<b style="flex:1">' + escapeHtml(t('mySchedTitle')) + '</b>' +
+      /* v2.3.1: list ⇄ table switch — the choice is saved on this phone */
+      '<span class="vseg" role="group">' +
+        '<button id="msViewList" class="vbtn" type="button" title="' + escapeHtml(t('schedViewList')) + '" aria-label="' + escapeHtml(t('schedViewList')) + '">☰</button>' +
+        '<button id="msViewGrid" class="vbtn" type="button" title="' + escapeHtml(t('schedViewGrid')) + '" aria-label="' + escapeHtml(t('schedViewGrid')) + '">▦</button>' +
+      '</span>' +
       '<button id="msClose" class="bclose" type="button">✕</button>' +
     '</div>' +
     '<div id="msList" class="ms-list"><div class="empty">' + escapeHtml(t('myClLoading')) + '</div></div>' +
@@ -7845,6 +7949,10 @@ function myScheduleModal() {
   ov.appendChild(card);
   document.body.appendChild(ov);
   $('msClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+  /* v2.3.1: the view switch — repaints with the saved preference */
+  $('msViewList').addEventListener('click', () => scheduleViewSet('list'));
+  $('msViewGrid').addEventListener('click', () => scheduleViewSet('grid'));
+  schedViewButtonsSync();
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
   $('msRefresh').addEventListener('click', () => loadMyScheduleBox(true));
   $('msTest').addEventListener('click', () => notifTestReminder('msTest'));
@@ -7938,32 +8046,101 @@ async function gradeTemplatesModal(fresh) {
       : '<div class="empty">' + escapeHtml(engineMissing ? t('tplEngineFail') : (t('tplErr') + (em ? ' — ' + em : ''))) + '</div>');
   }
 }
+/* v2.3.1 — the real day timeline: a break that follows period i starts
+ * when period i ENDS (start + duration) and ends when period i+1 starts —
+ * so the modal shows WHEN the break actually falls, between the periods,
+ * not as a detached list under the card. A break with no afterPeriod
+ * anchor drops into the first gap wide enough for it. */
+function _tplBreakPlan_(brks, periods, dur) {
+  const D = (Number(dur) || 45);
+  const pending = (brks || []).map((b) => ({ b: b, key: String(b.id || (String(b.name) + '|' + String(b.afterPeriod))) }));
+  const placed = {};
+  const out = [];
+  (periods || []).forEach((tm, i) => {
+    out.push({ kind: 'p', n: i + 1, time: tm });
+    pending.forEach((pb) => {
+      if (placed[pb.key]) return;
+      const ap = Number(pb.b.afterPeriod);
+      const anchored = isFinite(ap) && ap >= 0;
+      let hit = anchored ? (ap === i) : false;
+      if (!anchored) {
+        const nxt = periods[i + 1];
+        hit = !!(nxt && (_ttMin(nxt) - _ttMin(tm) - D) >= (Number(pb.b.duration) || 0));
+      }
+      if (!hit) return;
+      placed[pb.key] = true;
+      const st = _ttMin(tm) + D;
+      const en = periods[i + 1] ? _ttMin(periods[i + 1]) : st + (Number(pb.b.duration) || 0);
+      out.push({ kind: 'b', brk: pb.b, start: st, end: en });
+    });
+  });
+  return out;
+}
+/* v2.3.1 — ONE CARD PER UNIQUE TIMING: J1/J2/J3 that share the exact same
+ * days + period starts + duration + breaks are "the same thing" — they
+ * collapse into a single card whose title lists the grades it covers
+ * (J1_Language + J1_Level + J2_Language + … → "J1 · J2"), instead of a
+ * stack of identical cards. The class count is the merged total. */
 function gradeTemplatesHtml(data) {
   const ar = LANG === 'ar';
   const dayNames = TT_DAY_NAMES[ar ? 'ar' : 'en'];
-  const cards = (data.gradeTypes || []).map((g) => {
-    const days = (g.days && g.days.length ? g.days : []).map((dn) => {
+  const fp = (g) => JSON.stringify([
+    (g.days || []).map(String), (g.periods || []).map(String),
+    Number(g.periodDuration) || 45,
+    (g.breaks || []).map((b) => [String(b.id || ''), String(b.name || ''), Number(b.afterPeriod),
+      Number(b.duration), String(b.startTime || ''), String(b.endTime || ''),
+      !!b.divideMode, Number(b.earlyMin) || 0, !!b.cancelledForThisGrade])
+  ]);
+  const groups = [];
+  (data.gradeTypes || []).forEach((g) => {
+    const k = fp(g);
+    let grp = null;
+    for (let i = 0; i < groups.length; i++) if (groups[i].key === k) { grp = groups[i]; break; }
+    if (grp) {
+      grp.items.push(g);
+      (g.classes || []).forEach((c) => { if (grp.classes.indexOf(c) === -1) grp.classes.push(c); });
+    } else {
+      groups.push({ key: k, items: [g], classes: (g.classes || []).slice() });
+    }
+  });
+  const cards = groups.map((grp) => {
+    const g0 = grp.items[0];
+    /* the grades this timing covers — "J1_Language" and "J1_Level" → "J1" */
+    const bases = [];
+    grp.items.forEach((g) => {
+      const b = String(g.gradeType || '').split('_')[0] || String(g.gradeType || '');
+      if (bases.indexOf(b) === -1) bases.push(b);
+    });
+    bases.sort();
+    const tplNames = [];
+    grp.items.forEach((g) => { const n = String(g.templateName || ''); if (n && tplNames.indexOf(n) === -1) tplNames.push(n); });
+    const days = (g0.days && g0.days.length ? g0.days : []).map((dn) => {
       const idx = dayNames.indexOf(String(dn || ''));
       return escapeHtml(idx >= 0 ? dayNames[idx] : String(dn || ''));
     }).join(' · ');
-    const periods = (g.periods || []).map((p) => '<span class="gt-per">' + escapeHtml(fmtTime12(p)) + '</span>').join('');
-    const brks = (g.breaks || []).map((b) => {
+    const rows = _tplBreakPlan_(g0.breaks, g0.periods, g0.periodDuration).map((r) => {
+      if (r.kind === 'p') {
+        return '<div class="gt-per"><span class="gt-n">' + r.n + '</span>' +
+          '<span>' + escapeHtml(t('tplPeriod') + ' ' + r.n) + '</span>' +
+          '<span style="margin-inline-start:auto">' + escapeHtml(fmtTime12(r.time)) + '</span></div>';
+      }
+      const b = r.brk;
       const cancelled = !!b.cancelledForThisGrade;
-      const bits = [escapeHtml(b.name || t('tplBreak'))];
-      if (b.startTime) bits.push(escapeHtml(fmtTime12(b.startTime) + (b.endTime ? '–' + fmtTime12(b.endTime) : '')));
+      const bits = [escapeHtml(b.name || t('tplBreak')),
+        escapeHtml(fmtTime12(_min2hhmm_(r.start)) + ' – ' + fmtTime12(_min2hhmm_(r.end)))];
       if (Number(b.duration) > 0) bits.push(Number(b.duration) + ' ' + t('tplMin'));
       if (b.divideMode) bits.push('🤲 ' + t('tplPrayer'));
       if (cancelled) bits.push('🚫 ' + t('tplCancelled'));
-      return '<div class="gt-brk' + (cancelled ? ' is-cancelled' : '') + (b.divideMode ? ' is-prayer' : '') + '">' + bits.join(' · ') + '</div>';
+      return '<div class="gt-brk' + (cancelled ? ' is-cancelled' : '') + (b.divideMode ? ' is-prayer' : '') + '">' +
+        bits.join(' · ') + '</div>';
     }).join('');
     return '<div class="gt-card">' +
-      '<div class="gt-hd"><b>' + escapeHtml(g.gradeType) + '</b>' +
-        (g.templateName ? '<span class="gt-tpl">' + escapeHtml(g.templateName) + '</span>' : '') +
-        '<span class="gt-dur">' + escapeHtml(t('tplPerDur', { n: String(g.periodDuration || 45) })) + '</span></div>' +
+      '<div class="gt-hd"><b>' + escapeHtml(bases.join(' · ') || String(g0.gradeType || '')) + '</b>' +
+        (tplNames.length === 1 ? '<span class="gt-tpl">' + escapeHtml(tplNames[0]) + '</span>' : '') +
+        '<span class="gt-dur">' + escapeHtml(t('tplPerDur', { n: String(g0.periodDuration || 45) })) + '</span></div>' +
       (days ? '<div class="gt-days">' + days + '</div>' : '') +
-      (periods ? '<div class="gt-pers">' + periods + '</div>' : '') +
-      (brks ? '<div class="gt-brks">' + brks + '</div>' : '') +
-      (g.classes && g.classes.length ? '<div class="gt-classes">' + escapeHtml(t('tplClasses', { n: String(g.classes.length) })) + '</div>' : '') +
+      (rows ? '<div class="gt-tl">' + rows + '</div>' : '') +
+      (grp.classes.length ? '<div class="gt-classes">' + escapeHtml(t('tplClasses', { n: String(grp.classes.length) })) + '</div>' : '') +
       '</div>';
   }).join('');
   return cards || '<div class="empty">' + escapeHtml(t('tplNone')) + '</div>';
@@ -8033,6 +8210,14 @@ async function notifScheduleReminders() {
 }
 wire('notifRemindBtn', 'click', notifScheduleReminders);
 wire('myClRefresh', 'click', () => { notifMyClassesLoad(true); try { specialRefresh(); } catch (eSpR) {} });
+/* v2.3.1: the settings card carries the same list ⇄ table switch */
+wire('myClViewList', 'click', () => scheduleViewSet('list'));
+wire('myClViewGrid', 'click', () => scheduleViewSet('grid'));
+[['msViewList', 'schedViewList'], ['msViewGrid', 'schedViewGrid'],
+ ['myClViewList', 'schedViewList'], ['myClViewGrid', 'schedViewGrid']].forEach(([id, k]) => {
+  const b = $(id); if (b) { try { b.title = t(k); b.setAttribute('aria-label', t(k)); } catch (eVt) {} }
+});
+try { schedViewButtonsSync(); } catch (eSv) {}
 /* v2.3.0: grade timings — same modal as the schedule's button */
 wire('myClTplBtn', 'click', () => { try { gradeTemplatesModal(); } catch (eTpl) {} });
 
