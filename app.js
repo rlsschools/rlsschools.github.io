@@ -7709,7 +7709,7 @@ function myScheduleHtml(days, opts) {
              '<span class="tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
              badge +
-             (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
+             (_clsBadge_(s['class'])) +
              '</div>' + dutyHtml;
     }).join('');
     return '<div class="tt-day' + (isToday ? ' today' : '') + '">' +
@@ -7758,6 +7758,24 @@ function _min2hhmm_(m) {
   m = ((Math.round(Number(m) || 0) % 1440) + 1440) % 1440;
   return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
 }
+/* ── v2.3.3 — ONE COLOR PER CLASS ──
+ * The class badge (J5F, G7A…) wears its OWN hue, hashed from the class
+ * name: the same class shows the same color in the list AND the table,
+ * so a teacher with five classes tells them apart at one glance. The
+ * hue skips the alarm-red zone so no class ever looks like an error. */
+function _clsHue_(name) {
+  const s = String(name || '');
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  h = h % 360;
+  if (h < 22 || h > 342) h = (h + 55) % 360;
+  return h;
+}
+function _clsBadge_(name) {
+  if (!name) return '';
+  return '<span class="cl cls" style="--ch:' + _clsHue_(name) + '">' +
+    escapeHtml(String(name)) + '</span>';
+}
 /* ── v2.3.1 — THE CLASSIC SCHOOL TABLE ──
  * Days as rows; the header numbers the week's sessions (1, 2, 3 … with
  * the time under each number). A day with no session at a column leaves
@@ -7794,7 +7812,7 @@ function myScheduleGridHtml(days, opts) {
       const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + '">' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
-        (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
+        (_clsBadge_(s['class'])) +
         (isDuty && s.duty && s.duty.name
           ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) +
             (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
@@ -7810,19 +7828,20 @@ function myScheduleGridHtml(days, opts) {
       const s = list[0];
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
-        (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '');
+        (_clsBadge_(s['class']));
     }
     const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : ''].filter(Boolean).join(' ');
     return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
   };
   const hdCell = (n, tm) => '<th><span class="gn">' + n + '</span><span class="gt">' +
     escapeHtml(fmtTime12(tm)) + '</span></th>';
-  /* ── v2.3.2 — THE HEADER QUESTION ── a special teacher's week mixes
+  /* ── v2.3.2/3 — THE HEADER QUESTION ── a special teacher's week mixes
    * times from SEVERAL grade templates (own class 8:00, duty 8:15…), so
-   * ONE header row cannot label every day. When duty sessions exist,
-   * EVERY day carries its own header row with that day's session numbers
-   * and times — like a printed timetable per day. Normal weeks keep the
-   * classic single-header grid. */
+   * ONE header row cannot label every day. Duty present → ONE CLEAN CARD
+   * PER DAY: a day bar on top, then THAT day's own table — its numbered
+   * header (1 · 8:00 …) over exactly its own cells, so header and cells
+   * always align. Separate tables per day mean crisp single lines and no
+   * rowspan tricks. Normal weeks keep the classic single-header grid. */
   const perDay = weekOrder.some((d) => (d.sessions || []).some((s) => !!s.duty));
   let tableHtml;
   if (perDay) {
@@ -7838,18 +7857,26 @@ function myScheduleGridHtml(days, opts) {
           if (!slots.length || slots[slots.length - 1].t !== k) slots.push({ t: k, list: [] });
           slots[slots.length - 1].list.push(s);
         });
+      const dayName = escapeHtml(names[dayNum] || d.day || '');
       if (!slots.length) {
-        return '<tr' + (isToday ? ' class="today"' : '') + '><th class="dayname">' +
-          escapeHtml(names[dayNum] || d.day || '') + '</th><td class="tt-none">' +
-          escapeHtml(ar ? 'لا حصص' : 'No sessions') + '</td></tr>';
+        return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
+          '<div class="tt-daybar"><span class="dn">' + dayName + '</span>' +
+          '<span class="dnone">' + escapeHtml(ar ? 'لا حصص' : 'No sessions') + '</span>' +
+          (isToday ? '<span class="dtdy">' + escapeHtml(ar ? 'اليوم' : 'Today') + '</span>' : '') +
+          '</div></div>';
       }
-      return '<tr class="tt-day-hd' + (isToday ? ' today' : '') + '">' +
-          '<th class="dayname" rowspan="2">' + escapeHtml(names[dayNum] || d.day || '') + '</th>' +
-          slots.map((g, i) => hdCell(i + 1, g.t)).join('') + '</tr>' +
-        '<tr' + (isToday ? ' class="today"' : '') + '>' +
-          slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>';
+      const cnt = slots.reduce((a, g) => a + g.list.length, 0);
+      return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
+        '<div class="tt-daybar">' +
+          '<span class="dn">' + dayName + '</span>' +
+          '<span class="dcnt">' + cnt + '</span>' +
+          (isToday ? '<span class="dtdy">' + escapeHtml(ar ? 'اليوم' : 'Today') + '</span>' : '') +
+        '</div>' +
+        '<div class="tt-daywrap"><table class="tt-grid tt-grid-day">' +
+          '<tr>' + slots.map((g, i) => hdCell(i + 1, g.t)).join('') + '</tr>' +
+          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>' +
+        '</table></div></div>';
     }).join('');
-    tableHtml = '<div class="tt-gridwrap"><table class="tt-grid tt-grid-perday">' + tableHtml + '</table></div>';
   } else {
     /* the classic weekly grid — one header row, days as rows */
     const seen = {}, cols = [];
