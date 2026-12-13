@@ -21,7 +21,9 @@
        /terms.html     — Application Terms of Service link
      ═══════════════════════════════════════════════════════════ -->
 <title>RLS Uploader</title>
-<link rel="manifest" href="/manifest.json">
+<!-- v2.3.0: ?v=3 busts Chrome's ~24h manifest cache so the FIXED
+     screenshots (identical sizes, valid image/jpeg MIME) load at once -->
+<link rel="manifest" href="/manifest.json?v=3">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>

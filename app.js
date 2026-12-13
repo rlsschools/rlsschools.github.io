@@ -6328,19 +6328,27 @@ async function calMetaRefresh() {
  * fire per class at the class time with the contact phone attached —
  * so a late student costs one tap, not a search. A normal teacher gets
  * none of this; nobody's own number is ever shown in their reminders. */
-const LS_SPECIAL = 'rls_pwa_special_v2';     /* v2: per-session teacher names, never replaced */
+/* v2.3.1 — CACHE KEY v3: phones that had cached the OLD list (the class
+ * contact's name repeated on every session) kept showing it forever —
+ * the key was never bumped when the per-session fix landed, and
+ * specialRefresh only ran at login. v3 discards every payload without
+ * the _v marker (stale) and re-fetches fresh from the backend. */
+const LS_SPECIAL = 'rls_pwa_special_v3';
 const LS_SPECIAL_V1 = 'rls_pwa_special_v1';
+const LS_SPECIAL_V2 = 'rls_pwa_special_v2';   /* v2.3.1: removed at open — carried the old repeated-name list */
+const SPECIAL_DATA_V = 3;
 let specialLive = null;
 function specialGet() {                       /* cache-first, offline-safe */
   if (specialLive) return specialLive;
   try {
     const v = JSON.parse(localStorage.getItem(LS_SPECIAL) || 'null');
-    if (v && v.ok) { specialLive = v; return v; }
+    if (v && v.ok && v._v === SPECIAL_DATA_V) { specialLive = v; return v; }
   } catch (e) {}
   return null;
 }
 function specialCacheSet(sp) {
-  try { localStorage.setItem(LS_SPECIAL, JSON.stringify(sp || { ok: true, special: false, id: notifTeacherId() })); } catch (e) {}
+  if (sp && typeof sp === 'object') sp._v = SPECIAL_DATA_V;
+  try { localStorage.setItem(LS_SPECIAL, JSON.stringify(sp || { ok: true, special: false, id: notifTeacherId(), _v: SPECIAL_DATA_V })); } catch (e) {}
   specialLive = sp || null;
 }
 /* best-effort fetch — old backends (no myspecial) just keep "not special".
@@ -6363,7 +6371,7 @@ async function specialRefresh() {
     if (r && r.ok) {
       r._ts = Date.now();
       specialCacheSet(r);
-      appLog('info', 'special classes: ' + (r.special ? (r.classes || []).length + ' class(es)' : 'not a special teacher'));
+      appLog('info', 'special classes: ' + (r.special ? (r.classes || []).length + ' class(es)' : 'not a special teacher') + (r.v ? ' (api v' + r.v + ')' : ''));
       try { renderSpecialCard(); } catch (eS0) {}
       try { ttScheduleLocalReminders(); } catch (eS1) {}
       try { ttRepaintScheduleBoxes(); } catch (eS2) {}   /* v2.0.0: the merged schedule re-renders with the fresh duty list */
@@ -9517,9 +9525,12 @@ wire('uploadBtn', 'click', async () => {
   /* v2.2.0: the special-classes and school-rules caches moved to v2 keys —
    * the old (v1) caches carried the OLD per-session teacher names (the
    * class contact repeated everywhere) and no off days. Dropping them
-   * forces one fresh fetch, so the fixed data lands immediately. */
+   * forces one fresh fetch, so the fixed data lands immediately.
+   * v2.3.1: the v2 special cache ALSO carried those old names (its key was
+   * never bumped back then) — the v3 key + _v marker above discard it too. */
   try {
     if (localStorage.getItem(LS_SPECIAL_V1)) { localStorage.removeItem(LS_SPECIAL_V1); appLog('info', 'special classes cache upgraded (v2) — names now come fresh from the school'); }
+    if (localStorage.getItem(LS_SPECIAL_V2)) { localStorage.removeItem(LS_SPECIAL_V2); appLog('info', 'special classes cache upgraded (v3) — stale repeated-name list discarded'); }
     if (localStorage.getItem(LS_CALMETA_V1)) { localStorage.removeItem(LS_CALMETA_V1); appLog('info', 'school rules cache upgraded (v2) — off days now included'); }
     if (localStorage.getItem(LS_REMLEAD_V1)) appLog('info', 'reminder times migrated (v2): old "after break" minutes now belong to the prayer break');
   } catch (eMig) {}
@@ -9593,6 +9604,10 @@ wire('uploadBtn', 'click', async () => {
      gets checked quietly on open — the real name arrives and every
      row / tag / link refreshes itself, still with zero user work */
   setTimeout(() => { notifVerifySaved(); notifHeartbeat(); }, 2500);
+  /* v2.3.1: EVERY app open re-fetches the special classes (fire-and-forget,
+   * ~3.5s in) — a logged-in special teacher no longer needs to log out/in
+   * to pick up corrected data from the school server. */
+  setTimeout(() => { try { specialRefresh(); } catch (eSpO) {} }, 3500);
 
   /* v1.2: ask for permission automatically when the app opens.
    * v1.2.1: notifHealthCheck() runs FIRST and repairs a lost push
