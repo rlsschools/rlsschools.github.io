@@ -1020,6 +1020,24 @@
   .tt-grid .sb{display:block;font-weight:600;color:var(--t0);white-space:nowrap}
   .tt-grid .cl{display:block;font-size:10.5px;font-weight:700;color:var(--t1)}
   .tt-grid .dty{display:block;font-size:10px;font-weight:600;color:var(--t1);white-space:nowrap;opacity:.9}
+  /* v2.3.1b — parallel slots (the special teacher's two-classes-at-once):
+     each session in its own box; duty boxes dashed purple; a ×N chip
+     heads the cell so the slot reads as "split" at one glance */
+  .tt-grid td.has-multi{padding:4px 5px}
+  .tt-cellbox{background:var(--acc-soft);border:1px solid var(--bd2);border-radius:9px;
+    padding:4px 7px;margin:2px 0;text-align:start}
+  .tt-cellbox .sb{font-size:12px}
+  .tt-cellbox + .tt-cellbox{margin-top:5px}
+  .tt-cellbox.is-duty{border-style:dashed;border-color:rgba(139,92,246,.5)}
+  .tt-cellbox.is-duty .sb{color:var(--t0)}
+  .tt-multichip{display:inline-block;font-size:9px;font-weight:800;color:var(--or);
+    background:var(--b2);border:1px solid var(--bd2);border-radius:99px;
+    padding:1px 7px;margin:0 0 3px 0;vertical-align:top}
+  .tt-cellbox .dtel{display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;border-radius:6px;background:var(--b2);border:1px solid var(--bd2);
+    color:var(--bl);font-size:10px;line-height:1;text-decoration:none;
+    margin-inline-start:5px;vertical-align:middle}
+  .tt-cellbox .dtel:active{background:var(--b3)}
 
   /* ── v1.5: notification STATUS CARD — one clear colored state, not a wall of text ── */
   /* v1.5.3: compact status card — was tall and loud; now a calm one-glance chip */

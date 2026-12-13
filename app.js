@@ -571,6 +571,7 @@ const T = {
     schedViewList: 'List view',
     schedViewGrid: 'Table view — days as rows, session numbers in columns',
     tplPeriod: 'Period',
+    schedMulti: 'Parallel sessions — same time slot',
     tplBreak: 'break',
     tplPrayer: 'divided prayer break',
     tplCancelled: 'cancelled for this grade (time split before/after)',
@@ -1243,6 +1244,7 @@ const T = {
     schedViewList: 'عرض قائمة',
     schedViewGrid: 'عرض جدولي — الأيام صفوف وأرقام الحصص أعمدة',
     tplPeriod: 'الحصة',
+    schedMulti: 'حصص متوازية — في نفس الوقت',
     tplBreak: 'فسحة',
     tplPrayer: 'فسحة صلاة مقسومة',
     tplCancelled: 'ملغاة لهذا الصف (الوقت يُقسم بين الحصتين)',
@@ -7793,20 +7795,50 @@ function myScheduleGridHtml(days, opts) {
       byTime[k].push(s);
     });
     const cells = cols.map((tm) => {
-      const list = (byTime[tm] || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
+      /* own lesson first, duty classes after — the special teacher reads
+       * "mine, then where I'm sent" top-to-bottom inside the same slot */
+      const list = (byTime[tm] || []).slice()
+        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
       if (!list.length) return '<td></td>';
       let nowCell = false;
       if (isToday && list[0]) {
         const w = nnSessionWindow(list[0], dayNum);
         if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
       }
-      const inner = list.map((s) => {
+      /* v2.3.1b — parallel / duty cells must NOT read as one blob: every
+       * session gets its own bordered box, duty boxes are dashed purple,
+       * a ×N chip says how many run at once, and the duty contact rides
+       * inside its box with a one-tap 📞. A plain own-only cell stays flat. */
+      const multi = list.length > 1;
+      const hasDuty = list.some((s) => !!s.duty);
+      const mkBox = (s) => {
         const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-        return '<span class="sb">' + escapeHtml(subj) + '</span>' +
+        const isDuty = !!s.duty;
+        const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
+        return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + '">' +
+          '<span class="sb">' + escapeHtml(subj) + '</span>' +
           (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
-          (s.duty && s.duty.name ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) + '</span>' : '');
-      }).join('');
-      return '<td' + (nowCell ? ' class="is-now"' : '') + '>' + inner + '</td>';
+          (isDuty && s.duty && s.duty.name
+            ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) +
+              (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
+              '</span>'
+            : '') +
+          '</div>';
+      };
+      let inner;
+      if (multi || hasDuty) {
+        inner = (multi
+          ? '<span class="tt-multichip" title="' + escapeHtml(t('schedMulti')) + '">×' + list.length + '</span>'
+          : '') + list.map(mkBox).join('');
+      } else {
+        /* the normal teacher's plain cell — no boxes, no noise */
+        const s = list[0];
+        const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+        inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
+          (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '');
+      }
+      const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : ''].filter(Boolean).join(' ');
+      return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
     }).join('');
     return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
       escapeHtml(names[dayNum] || d.day || '') + '</td>' + cells + '</tr>';
