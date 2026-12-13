@@ -571,7 +571,6 @@ const T = {
     schedViewList: 'List view',
     schedViewGrid: 'Table view — days as rows, session numbers in columns',
     tplPeriod: 'Period',
-    schedMulti: 'Parallel sessions — same time slot',
     tplBreak: 'break',
     tplPrayer: 'divided prayer break',
     tplCancelled: 'cancelled for this grade (time split before/after)',
@@ -1244,7 +1243,6 @@ const T = {
     schedViewList: 'عرض قائمة',
     schedViewGrid: 'عرض جدولي — الأيام صفوف وأرقام الحصص أعمدة',
     tplPeriod: 'الحصة',
-    schedMulti: 'حصص متوازية — في نفس الوقت',
     tplBreak: 'فسحة',
     tplPrayer: 'فسحة صلاة مقسومة',
     tplCancelled: 'ملغاة لهذا الصف (الوقت يُقسم بين الحصتين)',
@@ -7768,84 +7766,118 @@ function _min2hhmm_(m) {
  * the contact name under them; TODAY's row and the class running now are
  * highlighted. */
 function myScheduleGridHtml(days, opts) {
-  const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
+  const ar = LANG === 'ar';
+  const names = TT_DAY_NAMES[ar ? 'ar' : 'en'];
   const todayNum = new Date().getDay();
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const weekOrder = (days || []).slice().sort((a, b) => (Number(a.dayNum) || 0) - (Number(b.dayNum) || 0));
   const todayFirst = weekOrder.slice().sort((a, b) =>
     (((Number(a.dayNum) || 0) - todayNum) + 7) % 7 - (((Number(b.dayNum) || 0) - todayNum) + 7) % 7);
-  /* the week's distinct start times = the columns, numbered left→right */
-  const seen = {}, cols = [];
-  weekOrder.forEach((d) => (d.sessions || []).forEach((s) => {
-    const k = String(s.time || '');
-    if (k && !seen[k]) { seen[k] = true; cols.push(k); }
-  }));
-  cols.sort((a, b) => _ttMin(a) - _ttMin(b));
-  const head = '<tr><th class="dayname">' + escapeHtml(LANG === 'ar' ? 'اليوم' : 'Day') + '</th>' +
-    cols.map((tm, i) => '<th><span class="gn">' + (i + 1) + '</span><span class="gt">' +
-      escapeHtml(fmtTime12(tm)) + '</span></th>').join('') + '</tr>';
-  const rows = weekOrder.map((d) => {
-    const dayNum = Number(d.dayNum) || 0;
-    const isToday = dayNum === todayNum;
-    const byTime = {};
-    (d.sessions || []).forEach((s) => {
-      const k = String(s.time || '');
-      if (!k) return;
-      if (!byTime[k]) byTime[k] = [];
-      byTime[k].push(s);
-    });
-    const cells = cols.map((tm) => {
-      /* own lesson first, duty classes after — the special teacher reads
-       * "mine, then where I'm sent" top-to-bottom inside the same slot */
-      const list = (byTime[tm] || []).slice()
-        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
-      if (!list.length) return '<td></td>';
-      let nowCell = false;
-      if (isToday && list[0]) {
-        const w = nnSessionWindow(list[0], dayNum);
-        if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
+  /* ── shared cell painter ── parallel / duty slots: one bordered box per
+   * session (duty dashed purple with a one-tap 📞), own lesson sorts
+   * FIRST, duty after; a plain own-only cell stays flat. No ×N chip —
+   * the boxes already say everything. */
+  const cellHtml = (rawList, dayNum, isToday) => {
+    const list = (rawList || []).slice()
+      .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
+    if (!list.length) return '<td></td>';
+    let nowCell = false;
+    if (isToday && list[0]) {
+      const w = nnSessionWindow(list[0], dayNum);
+      if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
+    }
+    const multi = list.length > 1;
+    const hasDuty = list.some((s) => !!s.duty);
+    const mkBox = (s) => {
+      const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+      const isDuty = !!s.duty;
+      const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
+      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + '">' +
+        '<span class="sb">' + escapeHtml(subj) + '</span>' +
+        (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
+        (isDuty && s.duty && s.duty.name
+          ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) +
+            (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
+            '</span>'
+          : '') +
+        '</div>';
+    };
+    let inner;
+    if (multi || hasDuty) {
+      inner = list.map(mkBox).join('');
+    } else {
+      /* the normal teacher's plain cell — no boxes, no noise */
+      const s = list[0];
+      const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+      inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
+        (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '');
+    }
+    const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : ''].filter(Boolean).join(' ');
+    return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
+  };
+  const hdCell = (n, tm) => '<th><span class="gn">' + n + '</span><span class="gt">' +
+    escapeHtml(fmtTime12(tm)) + '</span></th>';
+  /* ── v2.3.2 — THE HEADER QUESTION ── a special teacher's week mixes
+   * times from SEVERAL grade templates (own class 8:00, duty 8:15…), so
+   * ONE header row cannot label every day. When duty sessions exist,
+   * EVERY day carries its own header row with that day's session numbers
+   * and times — like a printed timetable per day. Normal weeks keep the
+   * classic single-header grid. */
+  const perDay = weekOrder.some((d) => (d.sessions || []).some((s) => !!s.duty));
+  let tableHtml;
+  if (perDay) {
+    tableHtml = weekOrder.map((d) => {
+      const dayNum = Number(d.dayNum) || 0;
+      const isToday = dayNum === todayNum;
+      const slots = [];
+      (d.sessions || []).slice()
+        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty))
+        .forEach((s) => {
+          const k = String(s.time || '');
+          if (!k) return;
+          if (!slots.length || slots[slots.length - 1].t !== k) slots.push({ t: k, list: [] });
+          slots[slots.length - 1].list.push(s);
+        });
+      if (!slots.length) {
+        return '<tr' + (isToday ? ' class="today"' : '') + '><th class="dayname">' +
+          escapeHtml(names[dayNum] || d.day || '') + '</th><td class="tt-none">' +
+          escapeHtml(ar ? 'لا حصص' : 'No sessions') + '</td></tr>';
       }
-      /* v2.3.1b — parallel / duty cells must NOT read as one blob: every
-       * session gets its own bordered box, duty boxes are dashed purple,
-       * a ×N chip says how many run at once, and the duty contact rides
-       * inside its box with a one-tap 📞. A plain own-only cell stays flat. */
-      const multi = list.length > 1;
-      const hasDuty = list.some((s) => !!s.duty);
-      const mkBox = (s) => {
-        const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-        const isDuty = !!s.duty;
-        const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
-        return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + '">' +
-          '<span class="sb">' + escapeHtml(subj) + '</span>' +
-          (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '') +
-          (isDuty && s.duty && s.duty.name
-            ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) +
-              (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
-              '</span>'
-            : '') +
-          '</div>';
-      };
-      let inner;
-      if (multi || hasDuty) {
-        inner = (multi
-          ? '<span class="tt-multichip" title="' + escapeHtml(t('schedMulti')) + '">×' + list.length + '</span>'
-          : '') + list.map(mkBox).join('');
-      } else {
-        /* the normal teacher's plain cell — no boxes, no noise */
-        const s = list[0];
-        const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-        inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
-          (s['class'] ? '<span class="cl">' + escapeHtml(s['class']) + '</span>' : '');
-      }
-      const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : ''].filter(Boolean).join(' ');
-      return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
+      return '<tr class="tt-day-hd' + (isToday ? ' today' : '') + '">' +
+          '<th class="dayname" rowspan="2">' + escapeHtml(names[dayNum] || d.day || '') + '</th>' +
+          slots.map((g, i) => hdCell(i + 1, g.t)).join('') + '</tr>' +
+        '<tr' + (isToday ? ' class="today"' : '') + '>' +
+          slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>';
     }).join('');
-    return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
-      escapeHtml(names[dayNum] || d.day || '') + '</td>' + cells + '</tr>';
-  }).join('');
+    tableHtml = '<div class="tt-gridwrap"><table class="tt-grid tt-grid-perday">' + tableHtml + '</table></div>';
+  } else {
+    /* the classic weekly grid — one header row, days as rows */
+    const seen = {}, cols = [];
+    weekOrder.forEach((d) => (d.sessions || []).forEach((s) => {
+      const k = String(s.time || '');
+      if (k && !seen[k]) { seen[k] = true; cols.push(k); }
+    }));
+    cols.sort((a, b) => _ttMin(a) - _ttMin(b));
+    const head = '<tr><th class="dayname">' + escapeHtml(ar ? 'اليوم' : 'Day') + '</th>' +
+      cols.map((tm, i) => hdCell(i + 1, tm)).join('') + '</tr>';
+    const rows = weekOrder.map((d) => {
+      const dayNum = Number(d.dayNum) || 0;
+      const isToday = dayNum === todayNum;
+      const byTime = {};
+      (d.sessions || []).forEach((s) => {
+        const k = String(s.time || '');
+        if (!k) return;
+        if (!byTime[k]) byTime[k] = [];
+        byTime[k].push(s);
+      });
+      return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
+        escapeHtml(names[dayNum] || d.day || '') + '</td>' +
+        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday)).join('') + '</tr>';
+    }).join('');
+    tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
+  }
   const heroHtml = nnHeroHtml(todayFirst, todayNum);
-  return heroHtml + ttSavedLine(opts) +
-    '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
+  return heroHtml + ttSavedLine(opts) + tableHtml;
 }
 async function fetchMyTimetable() {
   const id = notifTeacherId();
@@ -8078,33 +8110,52 @@ async function gradeTemplatesModal(fresh) {
       : '<div class="empty">' + escapeHtml(engineMissing ? t('tplEngineFail') : (t('tplErr') + (em ? ' — ' + em : ''))) + '</div>');
   }
 }
-/* v2.3.1 — the real day timeline: a break that follows period i starts
- * when period i ENDS (start + duration) and ends when period i+1 starts —
- * so the modal shows WHEN the break actually falls, between the periods,
- * not as a detached list under the card. A break with no afterPeriod
- * anchor drops into the first gap wide enough for it. */
+/* v2.3.2 — the real day timeline, with the anchor semantics of the week
+ * engine itself (WeekSchedule: a session runs right AFTER a break when
+ * its period number = afterPeriod + 1). So afterPeriod = the 0-based
+ * index of the session that FOLLOWS the break, and the break window is:
+ * starts when the PREVIOUS period ends (periods[i-1] + duration), ends
+ * when that next session starts (periods[i]). The old reading was off by
+ * one and produced "10:25 – 10:25" on the school's real sheets. A break
+ * with no afterPeriod drops into the first gap wide enough for it; an
+ * anchor past the last period shows after the day (still visible). */
 function _tplBreakPlan_(brks, periods, dur) {
   const D = (Number(dur) || 45);
+  const P = periods || [];
   const pending = (brks || []).map((b) => ({ b: b, key: String(b.id || (String(b.name) + '|' + String(b.afterPeriod))) }));
   const placed = {};
   const out = [];
-  (periods || []).forEach((tm, i) => {
-    out.push({ kind: 'p', n: i + 1, time: tm });
+  const emit = (pb, i) => {
+    placed[pb.key] = true;
+    const b = pb.b;
+    /* the break sits BEFORE session index i: starts at the previous
+     * period's end (or the day's first bell when i = 0), ends when
+     * session i starts. Collapsed windows fall back to the sheet's
+     * own duration so start/end never read as the same minute. */
+    const st = i > 0 ? _ttMin(P[i - 1]) + D : _ttMin(P[0]);
+    let en = (i < P.length) ? _ttMin(P[i]) : st + (Number(b.duration) || 0);
+    if (!isFinite(en) || en <= st) en = st + (Number(b.duration) || 0);
+    out.push({ kind: 'b', brk: b, start: st, end: en });
+  };
+  P.forEach((tm, i) => {
     pending.forEach((pb) => {
       if (placed[pb.key]) return;
       const ap = Number(pb.b.afterPeriod);
       const anchored = isFinite(ap) && ap >= 0;
       let hit = anchored ? (ap === i) : false;
-      if (!anchored) {
-        const nxt = periods[i + 1];
-        hit = !!(nxt && (_ttMin(nxt) - _ttMin(tm) - D) >= (Number(pb.b.duration) || 0));
+      if (!anchored && i > 0) {
+        /* no anchor — drop it into the first gap wide enough for it */
+        hit = (_ttMin(P[i]) - _ttMin(P[i - 1]) - D) >= (Number(pb.b.duration) || 0);
       }
-      if (!hit) return;
-      placed[pb.key] = true;
-      const st = _ttMin(tm) + D;
-      const en = periods[i + 1] ? _ttMin(periods[i + 1]) : st + (Number(pb.b.duration) || 0);
-      out.push({ kind: 'b', brk: pb.b, start: st, end: en });
+      if (hit) emit(pb, i);
     });
+    out.push({ kind: 'p', n: i + 1, time: tm });
+  });
+  pending.forEach((pb) => {
+    if (placed[pb.key]) return;
+    const ap = Number(pb.b.afterPeriod);
+    if (isFinite(ap) && ap >= P.length) emit(pb, P.length);   /* after the last period */
+    else emit(pb, 0);                                          /* unplaceable → still visible at the day start */
   });
   return out;
 }
