@@ -564,6 +564,7 @@ const T = {
     tplTitle: 'Grades — general timings',
     tplLoading: 'Loading the school templates…',
     tplErr: 'Could not load the grade templates',
+    tplEngineFail: 'The school server does not have the updated timetable engine yet — the admin must paste the current gas/Timetable.js into the Apps Script project and deploy a new version (Deploy → Manage deployments → New version), then try again.',
     tplCached: 'Offline — showing the saved copy',
     tplNone: 'No grade templates found on the school server yet',
     tplBreak: 'break',
@@ -1231,6 +1232,7 @@ const T = {
     tplTitle: 'الصفوف — التوقيت العام',
     tplLoading: 'تُحمَّل قوالب المدرسة…',
     tplErr: 'تعذّر تحميل قوالب الصفوف',
+    tplEngineFail: 'خادم المدرسة لا يحتوي على محرك الجدول المحدَّث بعد — يجب تحديث ملف Timetable.gs في Apps Script: الصق gas/Timetable.js المحدَّث ثم Deploy → Manage deployments → Version: New version، ثم أعد المحاولة.',
     tplCached: 'بدون إنترنت — تُعرض النسخة المحفوظة',
     tplNone: 'لا توجد قوالب صفوف على خادم المدرسة بعد',
     tplBreak: 'فسحة',
@@ -7925,9 +7927,15 @@ async function gradeTemplatesModal(fresh) {
       const c = JSON.parse(localStorage.getItem(LS_GRADE_TPL) || 'null');
       if (c && c.ok && Array.isArray(c.gradeTypes) && c.gradeTypes.length) cached = c;
     } catch (e2) {}
+    /* v2.3.1: "timetable engine unavailable" means the DEPLOYED Apps Script
+     * project does not define getGradeTemplatesPublic() — i.e. gas/Timetable.js
+     * was never pasted (or is an old copy). Say exactly that instead of a bare
+     * English error, so the admin knows the one step that fixes it. */
+    const em = String((e && e.message) || '');
+    const engineMissing = /engine unavailable|no grade templates/i.test(em);
     paint(cached
       ? gradeTemplatesHtml(cached) + '<div class="set-note" style="padding:8px 12px">' + escapeHtml(t('tplCached')) + '</div>'
-      : '<div class="empty">' + escapeHtml(t('tplErr') + ((e && e.message) ? ' — ' + e.message : '')) + '</div>');
+      : '<div class="empty">' + escapeHtml(engineMissing ? t('tplEngineFail') : (t('tplErr') + (em ? ' — ' + em : ''))) + '</div>');
   }
 }
 function gradeTemplatesHtml(data) {
