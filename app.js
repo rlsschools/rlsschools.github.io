@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.3.0';
+const APP_VERSION   = '2.5.1';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -560,6 +560,11 @@ const T = {
     nnDoneWeek: 'No classes left this week',
     nnNextDay: 'NEXT DAY',
     nnTomorrow: 'tomorrow',
+    /* v2.5.0 — parallel sessions in the hero + the go-to-now button */
+    nnJump: 'Jump to the class happening now',
+    nnJumpShort: 'Go to now',
+    nnNowMany: '{n} classes running now',
+    nnAtOnce: '{n} classes at the same time',
     tplBtn: 'Grade timings (templates)',
     tplTitle: 'Grades — general timings',
     tplLoading: 'Loading the school templates…',
@@ -1232,6 +1237,11 @@ const T = {
     nnDoneWeek: 'لا حصص متبقية هذا الأسبوع',
     nnNextDay: 'اليوم القادم',
     nnTomorrow: 'غدًا',
+    /* v2.5.0 — الحصص المتزامنة في البطاقة + زر الانتقال إلى الآن */
+    nnJump: 'الانتقال إلى الحصة الجارية الآن',
+    nnJumpShort: 'اذهب إلى الآن',
+    nnNowMany: '{n} حصص جارية الآن',
+    nnAtOnce: '{n} حصص في نفس الوقت',
     tplBtn: 'قوالب الصفوف (التوقيتات)',
     tplTitle: 'الصفوف — التوقيت العام',
     tplLoading: 'تُحمَّل قوالب المدرسة…',
@@ -6564,6 +6574,37 @@ document.addEventListener('click', (eSpCopy) => {
   eSpCopy.preventDefault();
   copyPhone(bSp.getAttribute('data-spcopy') || '');
 });
+/* v2.5.0 — GO TO NOW (the hero button): slides the schedule to the
+ * class running now — its row in the list view or its cell in the
+ * table view (horizontal scroll included) — so the full slot:
+ * parallel classes, contacts, phones, is one tap away. The hero is
+ * re-rendered at every paint, so the button rides on this delegated
+ * listener instead of a per-render binding. */
+document.addEventListener('click', (eNnJ) => {
+  const bJ = eNnJ.target && eNnJ.target.closest ? eNnJ.target.closest('[data-nnjump]') : null;
+  if (!bJ) return;
+  eNnJ.preventDefault();
+  try { nnJumpToNow(bJ); } catch (eJx) {}
+});
+function nnJumpToNow(btn) {
+  const box = btn.closest('.ms-list') || btn.closest('#myClList') || btn.closest('.set-mod-bd') || btn.parentElement;
+  if (!box) return;
+  const target = box.querySelector('.tt-row.is-now') ||
+                 box.querySelector('td.is-now') ||
+                 box.querySelector('.tt-row.is-next') ||
+                 box.querySelector('td.is-next') ||
+                 box.querySelector('.tt-day.today') ||
+                 box.querySelector('.tt-daycard.today');
+  if (!target) return;
+  try { target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); }
+  catch (eS) { try { target.scrollIntoView(true); } catch (eS2) {} }
+  try {
+    target.classList.remove('nn-flash');
+    void target.offsetWidth;               /* restart the flash animation */
+    target.classList.add('nn-flash');
+  } catch (eF) {}
+  setTimeout(() => { try { target.classList.remove('nn-flash'); } catch (eT) {} }, 2600);
+}
 /* term end — mirrors the school ICS engine (semesterStartDate + semesterWeeks;
  * sane fallback: {weeks} weeks from today, never 1970, never in the past) */
 const LS_CALTERM = 'rls_pwa_calterm_v1';
@@ -7605,31 +7646,69 @@ function nnHeroHtml(ordered, todayNum) {
   const nowCls = active.length ? ' is-now' : upcoming.length ? '' : ' is-done';
   let rows = '';
   const subjOf = (s) => (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
+  /* v2.5.1 — the special teacher's contact rides on EVERY hero row
+   * (now AND coming): the class teacher's name + a one-tap call
+   * chip — the same contact the list row and the grid cell already
+   * carry, so the hero alone answers "who do I call about this
+   * class?" in both the list view and the grid view. */
+  const dutyCt = (s) => {
+    if (!s.duty) return '';
+    const ph = String(s.duty.phone || '').replace(/[^+\d]/g, '');
+    const nm = String(s.duty.name || '').trim();
+    if (!ph && !nm) return '';
+    return '<span class="nn-ct">' +
+      (nm ? '<span class="nn-ctn">👤 ' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(nm) + '</b></span>' : '') +
+      (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="nn-tel" dir="ltr">📞 ' + escapeHtml(String(s.duty.phone)) + '</a>' : '') +
+      '</span>';
+  };
   const rowHtml = (labelCls, labelTxt, s, w, metaTxt) =>
     '<div class="nn-row ' + labelCls + '">' +
       '<span class="nn-lb">' + escapeHtml(labelTxt) + '</span>' +
       '<span class="nn-tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
       '<span class="nn-sb">' + escapeHtml(subjOf(s)) + '</span>' +
       (s['class'] ? '<span class="nn-cl">' + escapeHtml(s['class']) + '</span>' : '') +
+      dutyCt(s) +
       (metaTxt ? '<span class="nn-meta">' + escapeHtml(metaTxt) + '</span>' : '') +
     '</div>';
+  /* v2.5.0 — PARALLEL SESSIONS: a special teacher can have 2-3 classes
+   * at the SAME minute; every one of them is NOW, and every coming
+   * group (next, then) carries ALL its classes too — one row per
+   * class, never only the first. Sessions starting at the same minute
+   * form one group. */
+  const groupsOf = (list) => {
+    const g = [];
+    list.forEach((x) => {
+      if (!g.length || g[g.length - 1].st !== x.w.start) g.push({ st: x.w.start, list: [] });
+      g[g.length - 1].list.push(x);
+    });
+    return g;
+  };
   if (active.length) {
-    const a = active[0];
-    rows += rowHtml('nn-now', t('myClNow'), a.s, a.w, t('nnEndsIn', { n: String(Math.max(0, a.w.end - nowMin)) }));
-    /* a cancelled/normal break sitting between NOW and the next class */
-    if (upcoming.length && upcoming[0].w.start > a.w.end) {
+    if (active.length > 1) {
+      rows += '<div class="nn-grp">' + escapeHtml(t('nnNowMany', { n: String(active.length) })) + '</div>';
+    }
+    active.forEach((a) => {
+      rows += rowHtml('nn-now', t('myClNow'), a.s, a.w, t('nnEndsIn', { n: String(Math.max(0, a.w.end - nowMin)) }));
+    });
+    /* a cancelled/normal break sitting between NOW and the next group */
+    const endsAt = Math.max.apply(null, active.map((a) => a.w.end));
+    if (upcoming.length && upcoming[0].w.start > endsAt) {
       rows += '<div class="nn-brk">' + escapeHtml(t('nnBreak')) +
               ' · ' + escapeHtml(t('nnNextAt', { t: fmtTime12(upcoming[0].s.time) })) + '</div>';
     }
-  } else if (upcoming.length) {
-    rows += rowHtml('nn-next', t('myClNext'), upcoming[0].s, upcoming[0].w,
-                    t('nnStartsIn', { n: String(upcoming[0].w.start - nowMin) }));
   }
-  /* the coming ones after the first row — up to two more */
-  const rest = (active.length ? upcoming : upcoming.slice(1));
-  for (let i = 0; i < Math.min(2, rest.length); i++) {
-    rows += rowHtml('nn-next', t('nnComing'), rest[i].s, rest[i].w,
-                    t('nnStartsIn', { n: String(rest[i].w.start - nowMin) }));
+  /* the coming groups after the now block — the NEXT group and one
+   * THEN group, every class in each group on its own row */
+  const upGroups = groupsOf(upcoming);
+  for (let gi = 0; gi < Math.min(2, upGroups.length); gi++) {
+    const g = upGroups[gi];
+    if (g.list.length > 1) {
+      rows += '<div class="nn-grp">' + escapeHtml(t('nnAtOnce', { n: String(g.list.length) })) + '</div>';
+    }
+    const labelTxt = (gi === 0) ? t('myClNext') : t('nnComing');
+    g.list.forEach((x) => {
+      rows += rowHtml('nn-next', labelTxt, x.s, x.w, t('nnStartsIn', { n: String(x.w.start - nowMin) }));
+    });
   }
     if (!active.length && !upcoming.length) {
       /* the day is over (or has no classes) — point at the NEXT day */
@@ -7642,15 +7721,22 @@ function nnHeroHtml(ordered, todayNum) {
               '<span class="nn-tm">' + escapeHtml(fmtTime12(nx.s.time)) + '</span>' +
               '<span class="nn-sb">' + escapeHtml(subjOf(nx.s)) + '</span>' +
               (nx.s['class'] ? '<span class="nn-cl">' + escapeHtml(nx.s['class']) + '</span>' : '') +
+              dutyCt(nx.s) +
               '<span class="nn-meta">' + escapeHtml(dayNm) + '</span></div>';
     } else {
       rows += '<div class="nn-done">' + escapeHtml(t('nnDoneWeek')) + '</div>';
     }
   }
   if (!rows) return '';
+  /* v2.5.0 — GO TO NOW: one tap slides the schedule below to the
+   * running class — its row in the list view or its cell in the
+   * table view — so the full slot (parallel classes + phones) is
+   * one tap away. */
   return '<div class="nn-hero' + nowCls + '">' +
          '<div class="nn-hd"><svg class="ic"><use href="#i-clock"/></svg><b>' + escapeHtml(t('nnTitle')) + '</b>' +
-         '<span class="nn-cnt">' + cntLine + '</span></div>' +
+         '<span class="nn-cnt">' + cntLine + '</span>' +
+         '<button class="nn-jump" data-nnjump="1" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '">' +
+           '<svg class="ic"><use href="#i-focus"/></svg><span>' + escapeHtml(t('nnJumpShort')) + '</span></button></div>' +
          '<div class="nn-rows">' + rows + '</div></div>';
 }
 function myScheduleHtml(days, opts) {
@@ -7678,34 +7764,47 @@ function myScheduleHtml(days, opts) {
     /* today: mark the class happening NOW and the NEXT one to start —
      * v2.3.0: real class lengths (calmeta + the cancelled-break shift),
      * not a fixed 45-minute guess */
-    let nowIdx = -1, nextIdx = -1;
+    /* v2.5.0 — PARALLEL sessions: ALL classes running now wear the
+     * NOW badge and ALL classes starting at the NEXT start time wear
+     * the NEXT one — a special teacher with 3 classes at 8:00 sees
+     * all three marked, never just the first. */
+    const nowSet = {}, nextSet = {};
     if (isToday) {
+      let nextSt = -1;
+      sessions.forEach((s) => {
+        const w = nnSessionWindow(s, dayNum);
+        if (!w) return;
+        if (w.start > nowMin && (nextSt < 0 || w.start < nextSt)) nextSt = w.start;
+      });
       sessions.forEach((s, i) => {
         const w = nnSessionWindow(s, dayNum);
         if (!w) return;
-        if (w.start >= 0 && w.start <= nowMin && nowMin < w.end && nowIdx === -1) nowIdx = i;
-        if (w.start > nowMin && nextIdx === -1) nextIdx = i;
+        if (w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowSet[i] = true;
+        if (nextSt >= 0 && w.start === nextSt) nextSet[i] = true;
       });
     }
     const rows = sessions.map((s, i) => {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-      const badge = i === nowIdx ? '<span class="now">' + escapeHtml(t('myClNow')) + '</span>'
-                  : i === nextIdx ? '<span class="next">' + escapeHtml(t('myClNext')) + '</span>' : '';
+      const isNow = !!nowSet[i];
+      const isNext = !isNow && !!nextSet[i];
+      const badge = isNow ? '<span class="now">' + escapeHtml(t('myClNow')) + '</span>'
+                  : isNext ? '<span class="next">' + escapeHtml(t('myClNext')) + '</span>' : '';
       /* v2.0.0 — special-teacher DUTY row: under the class line, the class
        * teacher's name + phone — one tap to CALL, one tap to COPY */
       let dutyHtml = '';
       if (s.duty) {
         const dph = String(s.duty.phone || '').replace(/[^+\d]/g, '');
+        /* v2.5.0 — copy button removed: the call link + the contact
+         * name are enough on a phone row */
         dutyHtml = '<div class="tt-duty">' +
           (dph
-            ? '<a href="tel:' + escapeHtml(dph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(s.duty.phone) + '</a>' +
-              '<button class="btn2" data-spcopy="' + escapeHtml(dph) + '" type="button">⧉ ' + escapeHtml(t('actCopy')) + '</button>'
+            ? '<a href="tel:' + escapeHtml(dph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(s.duty.phone) + '</a>'
             : '') +
           (s.duty.name ? '<span class="subtext">' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(s.duty.name) + '</b></span>' : '') +
           (!dph && !s.duty.name ? '<span class="subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '') +
           '</div>';
       }
-      return '<div class="tt-row' + (i === nowIdx ? ' is-now' : i === nextIdx ? ' is-next' : '') + '">' +
+      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + '">' +
              '<span class="tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
              badge +
@@ -7795,22 +7894,31 @@ function myScheduleGridHtml(days, opts) {
    * session (duty dashed purple with a one-tap 📞), own lesson sorts
    * FIRST, duty after; a plain own-only cell stays flat. No ×N chip —
    * the boxes already say everything. */
-  const cellHtml = (rawList, dayNum, isToday) => {
+  const cellHtml = (rawList, dayNum, isToday, nextSt) => {
     const list = (rawList || []).slice()
       .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
     if (!list.length) return '<td></td>';
-    let nowCell = false;
-    if (isToday && list[0]) {
-      const w = nnSessionWindow(list[0], dayNum);
-      if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
+    /* v2.5.0 — a slot is NOW when ANY of its parallel sessions runs,
+     * and NEXT when it starts at the day's next start time — the
+     * whole group of parallel classes lights up together */
+    let nowCell = false, nextCell = false;
+    if (isToday) {
+      list.forEach((s) => {
+        const w = nnSessionWindow(s, dayNum);
+        if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
+        if (nextSt >= 0 && _ttMin(s.time) === nextSt) nextCell = true;
+      });
     }
     const multi = list.length > 1;
     const hasDuty = list.some((s) => !!s.duty);
     const mkBox = (s) => {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       const isDuty = !!s.duty;
+      const w = nnSessionWindow(s, dayNum);
+      const boxNow = isToday && w && w.start >= 0 && w.start <= nowMin && nowMin < w.end;
+      const boxNext = isToday && nextSt >= 0 && _ttMin(s.time) === nextSt;
       const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
-      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + '">' +
+      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext && !boxNow ? ' is-next' : '') + '">' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
         (isDuty && s.duty && s.duty.name
@@ -7830,7 +7938,7 @@ function myScheduleGridHtml(days, opts) {
       inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class']));
     }
-    const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : ''].filter(Boolean).join(' ');
+    const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : '', nextCell ? 'is-next' : ''].filter(Boolean).join(' ');
     return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
   };
   const hdCell = (n, tm) => '<th><span class="gn">' + n + '</span><span class="gt">' +
@@ -7848,6 +7956,12 @@ function myScheduleGridHtml(days, opts) {
     tableHtml = weekOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
+      /* v2.5.0 — the day's next start time: the slot that lights NEXT */
+      let nextSt = -1;
+      if (isToday) (d.sessions || []).forEach((s) => {
+        const st = _ttMin(s.time);
+        if (st > nowMin && (nextSt < 0 || st < nextSt)) nextSt = st;
+      });
       const slots = [];
       (d.sessions || []).slice()
         .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty))
@@ -7874,7 +7988,7 @@ function myScheduleGridHtml(days, opts) {
         '</div>' +
         '<div class="tt-daywrap"><table class="tt-grid tt-grid-day">' +
           '<tr>' + slots.map((g, i) => hdCell(i + 1, g.t)).join('') + '</tr>' +
-          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>' +
+          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday, nextSt)).join('') + '</tr>' +
         '</table></div></div>';
     }).join('');
   } else {
@@ -7890,6 +8004,12 @@ function myScheduleGridHtml(days, opts) {
     const rows = weekOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
+      /* v2.5.0 — the day's next start time: the slot that lights NEXT */
+      let nextSt = -1;
+      if (isToday) (d.sessions || []).forEach((s) => {
+        const st = _ttMin(s.time);
+        if (st > nowMin && (nextSt < 0 || st < nextSt)) nextSt = st;
+      });
       const byTime = {};
       (d.sessions || []).forEach((s) => {
         const k = String(s.time || '');
@@ -7899,7 +8019,7 @@ function myScheduleGridHtml(days, opts) {
       });
       return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
         escapeHtml(names[dayNum] || d.day || '') + '</td>' +
-        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday)).join('') + '</tr>';
+        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday, nextSt)).join('') + '</tr>';
     }).join('');
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }

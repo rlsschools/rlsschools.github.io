@@ -994,9 +994,34 @@
     background:var(--b3);border:1px solid var(--bd);border-radius:99px;padding:2px 9px;white-space:nowrap}
   .nn-row .nn-meta{flex-basis:100%;font-size:11px;font-weight:650;color:var(--t2);padding-inline-start:2px}
   .nn-row.nn-now .nn-meta{color:var(--gn)}
+  /* v2.5.1 — special-teacher contact on the hero rows (now/coming):
+     the class teacher's name + a one-tap call chip, mirroring the
+     list row and the grid cell */
+  .nn-row .nn-ct{flex-basis:100%;display:flex;align-items:center;gap:8px;
+    flex-wrap:wrap;padding-inline-start:2px}
+  .nn-row .nn-ct .nn-ctn{font-size:11px;font-weight:650;color:var(--t1)}
+  .nn-row .nn-ct .nn-ctn b{color:var(--t0);font-weight:800}
+  .nn-row.nn-now .nn-ct .nn-ctn{color:var(--gn)}
+  .nn-row .nn-ct .nn-tel{display:inline-flex;align-items:center;gap:5px;direction:ltr;
+    font-size:11.5px;font-weight:800;color:var(--bl);text-decoration:none;
+    background:var(--acc-soft);border:1px solid rgba(94,139,255,.45);border-radius:99px;
+    padding:3px 10px;line-height:1.3;white-space:nowrap}
+  .nn-row.nn-now .nn-ct .nn-tel{border-color:rgba(62,207,142,.5);color:var(--gn);
+    background:rgba(62,207,142,.08)}
+  .nn-row .nn-ct .nn-tel:active{background:var(--b1)}
   .nn-brk,.nn-done{font-size:11.5px;font-weight:700;color:var(--t2);padding:6px 12px}
   .nn-brk{color:var(--or)}
   .nn-done{color:var(--t1)}
+  /* v2.5.0 — parallel-session group lines + the GO TO NOW jump button */
+  .nn-grp{font-size:10px;font-weight:700;color:var(--t2);padding:6px 12px 2px;letter-spacing:.02em}
+  .nn-hd{flex-wrap:wrap}
+  .nn-hd .nn-jump{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-size:10px;font-weight:800;
+    color:var(--bl);background:var(--b1);border:1px solid rgba(94,139,255,.5);border-radius:99px;
+    padding:3px 10px;line-height:1.3;white-space:nowrap;cursor:pointer}
+  .nn-hd .nn-jump .ic{width:11px;height:11px;flex-shrink:0}
+  .nn-hd .nn-jump:active{background:var(--acc-soft)}
+  @keyframes nnflash{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px rgba(94,139,255,.6)}}
+  .nn-flash{animation:nnflash 1.1s ease 2}
 
   /* ── v2.3.0: grade-templates modal cards — every grade's general timing ── */
   .gt-card{background:var(--b1);border:1px solid var(--bd);border-radius:12px;
@@ -1064,21 +1089,30 @@
   .tt-multi-hd.is-now .n{color:var(--gn);border-color:rgba(62,207,142,.4);
     background:rgba(62,207,142,.12)}
   .tt-gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 4px 6px}
-  table.tt-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:560px}
+  /* v2.5.0 — table-layout:fixed: every session column is the SAME width
+     (day column keeps its sticky 62px), so every card in the grid is the
+     same size — a 1-session cell is exactly as wide as a 3-session one;
+     a too-narrow phone keeps the min-width and scrolls sideways. */
+  table.tt-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;table-layout:fixed}
   .tt-grid th,.tt-grid td{border-bottom:1px solid var(--bd);border-inline-end:1px solid var(--bd);
     padding:8px 7px;text-align:center;vertical-align:top;font-size:12.5px;min-width:80px}
-  .tt-grid th{background:var(--b3);font-weight:700;color:var(--t1)}
+  .tt-grid th{background:var(--b3);font-weight:700;color:var(--t1);width:80px}
   .tt-grid th:first-child,.tt-grid td:first-child{border-inline-start:1px solid var(--bd)}
   .tt-grid tr:first-child th{border-top:1px solid var(--bd)}
   .tt-grid th .gn{display:block;font-size:12.5px;font-weight:800;color:var(--bl)}
   .tt-grid th .gt{display:block;font-size:11px;font-weight:600;color:var(--t1);white-space:nowrap}
   .tt-grid td.dayname,.tt-grid th.dayname{font-weight:800;color:var(--t0);text-align:start;
-    position:sticky;left:0;background:var(--b2);min-width:62px;white-space:nowrap;z-index:1}
+    position:sticky;left:0;background:var(--b2);min-width:62px;width:62px;white-space:nowrap;z-index:1}
   .tt-grid th.dayname{background:var(--b3)}
   .tt-grid tr.today td.dayname{color:var(--bl)}
-  .tt-grid td.is-now{background:var(--acc-soft)}
-  .tt-grid .sb{display:block;font-weight:600;color:var(--t0);white-space:nowrap}
-  .tt-grid .cl{display:block;font-size:10.5px;font-weight:800;width:fit-content;margin:0 auto}
+  /* v2.5.0 — NOW is the green family everywhere (list, hero, grid);
+     NEXT keeps the light blue */
+  .tt-grid td.is-now{background:rgba(62,207,142,.07)}
+  .tt-grid td.is-next{background:var(--acc-soft)}
+  .tt-grid .sb{display:block;font-weight:600;color:var(--t0);white-space:normal;word-break:break-word}
+  /* v2.5.0 — class name chip spans the whole cell width, edge to edge */
+  .tt-grid .cl{display:block;font-size:10.5px;font-weight:800;width:auto;box-sizing:border-box;
+    text-align:center;padding:3px 6px;border-radius:6px;margin-inline:-7px}
   .tt-grid .dty{display:block;font-size:10px;font-weight:600;color:var(--t1);white-space:nowrap;opacity:.9}
   /* v2.3.1b — parallel slots (the special teacher's two-classes-at-once):
      each session in its own box; duty boxes dashed purple so "mine" and
@@ -1112,8 +1146,9 @@
   .tt-cellbox .sb{font-size:12.5px;font-weight:650;line-height:1.35;color:var(--t0);
     white-space:normal;word-break:break-word;text-align:center}
   /* v2.4.2 — class chip is FULL WIDTH (was align-self:flex-start = shrink) */
-  .tt-cellbox .cl{align-self:stretch;width:100%;box-sizing:border-box;
-    text-align:center;font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px}
+  .tt-cellbox .cl{align-self:stretch;width:auto;box-sizing:border-box;
+    text-align:center;font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;
+    margin-inline:-10px}   /* v2.5.0 — class band spans the card edge to edge */
   .tt-cellbox .dty{font-size:10.5px;color:var(--t1);line-height:1.3;display:flex;
     align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%;
     overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -1167,12 +1202,13 @@
      column min-width (88px) means a 7-period day grows past the screen
      and scrolls sideways INSIDE its day card, instead of squeezing
      every subject into a 45px sliver */
-  .tt-grid.tt-grid-day{width:100%;min-width:100%;border-collapse:collapse;table-layout:auto}
+  .tt-grid.tt-grid-day{width:100%;min-width:100%;border-collapse:collapse;table-layout:fixed}
   .tt-grid.tt-grid-day th,.tt-grid.tt-grid-day td{border:1px solid var(--bd);padding:8px 6px;
-    text-align:center;vertical-align:top;min-width:64px}
+    text-align:center;vertical-align:top;min-width:64px;width:64px}
   .tt-grid.tt-grid-day th{background:var(--b3)}
   .tt-grid.tt-grid-day td{background:var(--b1)}
-  .tt-grid.tt-grid-day td.is-now{background:var(--acc-soft)}
+  .tt-grid.tt-grid-day td.is-now{background:rgba(62,207,142,.07)}
+  .tt-grid.tt-grid-day td.is-next{background:var(--acc-soft)}
   .tt-grid.tt-grid-day .sb{white-space:normal;font-size:12.5px;line-height:1.4}
 
   /* ── v1.5: notification STATUS CARD — one clear colored state, not a wall of text ── */
@@ -2134,7 +2170,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.3.0';
+  window.__HTML_VER = '2.5.1';
 </script>
 <script src="/app.js?v=55"></script>
 </body>
