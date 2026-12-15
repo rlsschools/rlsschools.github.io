@@ -930,12 +930,33 @@
   .tt-row .sb{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--t0);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tt-row .cl{flex-shrink:0;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap}
-  /* v2.3.3 — one color per class: the hue rides in --ch from the class
-     name, so J5F always looks like J5F in list AND table */
-  .cl.cls{color:hsl(var(--ch),85%,76%);background:hsl(var(--ch),40%,21%);
-    border:1px solid hsl(var(--ch),45%,34%)}
-  body.theme-light .cl.cls{color:hsl(var(--ch),72%,29%);background:hsl(var(--ch),68%,90%);
-    border-color:hsl(var(--ch),52%,76%)}
+  /* v2.4.0 — SOLID vivid class chip + golden-angle hue spread.
+     Was: a dark tinted pill (bg 40%/21%) — on the dark theme every hue
+     collapsed toward near-black so two classes 5° apart looked identical.
+     Now: a saturated mid-lightness fill (78%/60%) with dark text, so the
+     hue IS the class identity at a glance (list AND grid). The @supports
+     block rotates the hue by the golden angle (137°) so classes whose
+     names hashed close together land far apart on the wheel — and any
+     browser without CSS mod() falls back to the raw hue, still vivid. */
+  .cl.cls{
+    --_ch: var(--ch, 210);
+    color:hsl(var(--_ch), 30%, 12%);
+    background:hsl(var(--_ch), 78%, 60%);
+    border:1px solid hsl(var(--_ch), 68%, 46%);
+    font-weight:800;
+    box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  body.theme-light .cl.cls{
+    color:hsl(var(--_ch), 30%, 12%);
+    background:hsl(var(--_ch), 74%, 58%);
+    border-color:hsl(var(--_ch), 62%, 44%);
+    box-shadow:0 1px 2px rgba(0,0,0,.12);
+  }
+  @supports (z-index: mod(10, 3)) {
+    .cl.cls, body.theme-light .cl.cls {
+      --_ch: mod(calc(var(--ch, 210) * 137 + 60), 360);
+    }
+  }
   .tt-row .now{flex-shrink:0;font-size:9px;font-weight:800;color:var(--gn);
     background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);border-radius:99px;padding:1px 7px}
   .tt-row .next{flex-shrink:0;font-size:9px;font-weight:800;color:var(--bl);
@@ -1012,6 +1033,36 @@
     color:var(--t1);font-size:16px;line-height:1;cursor:pointer;opacity:.75;padding:0}
   .vbtn:focus-visible{border-color:var(--bl);box-shadow:var(--ring);outline:none}
   .vbtn.on{opacity:1;color:var(--bl);border-color:var(--bl);background:var(--b2);font-weight:800}
+  /* v2.4.0 — PREV / NEXT / NOW controls for the timetable (grid AND list).
+     One row of 44px buttons; "Now" is right-aligned on LTR, left on RTL. */
+  .tt-nav{display:flex;align-items:center;gap:6px;padding:4px 2px;margin:4px 0}
+  .tt-nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;min-width:44px;padding:0 14px;border-radius:11px;
+    border:1px solid var(--bd);background:var(--b2);color:var(--t0);
+    font-family:inherit;font-size:13.5px;font-weight:650;cursor:pointer;
+    transition:.15s;white-space:nowrap}
+  .tt-nav-btn:hover{border-color:var(--bd2);background:var(--b3)}
+  .tt-nav-btn:active{transform:scale(.97)}
+  .tt-nav-btn:focus-visible{border-color:var(--bl);box-shadow:var(--ring);outline:none}
+  .tt-nav-btn:disabled{opacity:.4;cursor:default;transform:none}
+  .tt-nav-btn .ic{width:16px;height:16px}
+  .tt-nav-btn.now{margin-inline-start:auto;background:var(--acc-soft);
+    border-color:rgba(94,139,255,.5);color:var(--bl);font-weight:700}
+  .tt-nav-btn.now .ic{color:var(--bl)}
+  .tt-nav-btn.now:active{filter:brightness(1.15)}
+  /* v2.4.0 — parallel session group header: "3 SESSIONS AT THIS TIME"
+     sits above a multi-session cell so 8:00 with 3 duties reads as ONE
+     block, not 3 unrelated cards. */
+  .tt-multi-hd{display:flex;align-items:center;justify-content:center;gap:5px;
+    font-size:9px;font-weight:800;color:var(--t2);letter-spacing:.05em;
+    margin:1px 0 4px;text-transform:uppercase}
+  .tt-multi-hd .n{background:var(--b3);border:1px solid var(--bd2);
+    border-radius:99px;padding:0 5px;color:var(--bl);font-size:9px}
+  /* v2.4.0 — when a whole time-slot is multi-session AND active, the
+     group header turns into a live "NOW" pill (all sessions highlighted) */
+  .tt-multi-hd.is-now{color:var(--gn)}
+  .tt-multi-hd.is-now .n{color:var(--gn);border-color:rgba(62,207,142,.4);
+    background:rgba(62,207,142,.12)}
   .tt-gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 4px 6px}
   table.tt-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:560px}
   .tt-grid th,.tt-grid td{border-bottom:1px solid var(--bd);border-inline-end:1px solid var(--bd);
@@ -1033,18 +1084,43 @@
      each session in its own box; duty boxes dashed purple so "mine" and
      "where I'm sent" never blur into one blob */
   .tt-grid td.has-multi{padding:5px 6px}
-  .tt-cellbox{background:var(--acc-soft);border:1px solid var(--bd2);border-radius:10px;
-    padding:5px 8px;margin:3px 0;text-align:start}
-  .tt-cellbox .sb{font-size:12.5px}
+  /* v2.4.0 — session cards inside a grid cell: clean mini-cards with a
+     clear hierarchy (subject on top, class + duty info below, status flags
+     bottom). now/next/duty states are distinct, never color-only. */
+  .tt-cellbox{background:var(--b2);border:1px solid var(--bd);border-radius:9px;
+    padding:7px 9px;margin:4px 0;text-align:start;display:flex;flex-direction:column;
+    gap:3px;transition:border-color .15s,background .15s,box-shadow .15s}
   .tt-cellbox + .tt-cellbox{margin-top:5px}
-  .tt-cellbox.is-duty{border-style:dashed;border-color:rgba(139,92,246,.5)}
-  .tt-cellbox.is-duty .sb{color:var(--t0)}
-  .tt-cellbox .dty{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .tt-cellbox .sb{font-size:12.5px;font-weight:650;line-height:1.35;color:var(--t0);
+    white-space:normal;word-break:break-word}
+  .tt-cellbox .cl{align-self:flex-start;font-size:10px;font-weight:750}
+  .tt-cellbox .dty{font-size:10.5px;color:var(--t1);line-height:1.3;display:flex;
+    align-items:center;gap:4px;flex-wrap:wrap;max-width:100%;overflow:hidden;
+    text-overflow:ellipsis}
+  .tt-cellbox .dty b{color:var(--t0);font-weight:650}
   .tt-cellbox .dtel{display:inline-flex;align-items:center;justify-content:center;
-    width:20px;height:20px;border-radius:6px;background:var(--b2);border:1px solid var(--bd2);
-    color:var(--bl);font-size:11px;line-height:1;text-decoration:none;
-    margin-inline-start:5px;vertical-align:middle}
-  .tt-cellbox .dtel:active{background:var(--b3)}
+    width:22px;height:22px;border-radius:6px;background:var(--b3);border:1px solid var(--bd2);
+    color:var(--bl);font-size:12px;line-height:1;text-decoration:none;flex-shrink:0}
+  .tt-cellbox .dtel:active{background:var(--b1)}
+  .tt-cellbox.is-duty{border-style:dashed;border-color:rgba(139,92,246,.55);
+    background:rgba(139,92,246,.06)}
+  .tt-cellbox.is-duty .sb{color:var(--t0)}
+  .tt-cellbox.is-now{border-color:rgba(62,207,142,.55);background:rgba(62,207,142,.08);
+    box-shadow:0 0 0 1px rgba(62,207,142,.15)}
+  .tt-cellbox.is-now .sb{color:var(--t0)}
+  .tt-cellbox.is-next{border-color:rgba(94,139,255,.55);background:var(--acc-soft);
+    box-shadow:0 0 0 1px rgba(94,139,255,.15)}
+  .tt-cellbox .tcb-flags{display:flex;gap:4px;flex-wrap:wrap;align-self:flex-start;margin-top:1px}
+  .tt-cellbox .tcb-flag{font-size:8.5px;font-weight:800;letter-spacing:.03em;
+    border-radius:99px;padding:1px 6px;line-height:1.4}
+  .tt-cellbox .tcb-flag.now{color:var(--gn);background:rgba(62,207,142,.12);
+    border:1px solid rgba(62,207,142,.35)}
+  .tt-cellbox .tcb-flag.next{color:var(--bl);background:var(--acc-soft);
+    border:1px solid var(--bd2)}
+  /* when the whole TD is "now", tint all its cards so parallel sessions
+     read as one running block instead of a lone card */
+  .tt-grid td.has-multi.is-now{background:rgba(62,207,142,.06)}
+  .tt-grid td.has-multi.is-next{background:var(--acc-soft)}
   /* v2.3.3 — ONE CLEAN CARD PER DAY (the special teacher's table): a day
      bar on top, then THAT day's own table — its numbered header sits
      directly over its own cells, so alignment is always perfect */
