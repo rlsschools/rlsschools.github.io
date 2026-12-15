@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.6.3';
+const APP_VERSION   = '2.7.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -643,6 +643,66 @@ const T = {
     calTestClearBtn: 'Remove test reminder',
     calTestClearNote: 'Cancels the offline-reminder test and clears every test notification.',
     calTestClearDone: 'Test reminder removed — notifications cleared',
+    /* v2.7.0 — Google Calendar SYNC (helper app) */
+    calSyncNow: 'Sync calendar now',
+    calSyncRemove: 'Remove from my calendar & unlink',
+    calSyncRemoveArm: 'Tap again to confirm removal',
+    calSyncRemoveNone: 'No sync link on this phone yet — sync first',
+    calSyncRemoveOpened: 'Opening the removal page — confirm there to delete every event',
+    calSyncResetDone: 'Sync record cleared on this phone',
+    calSyncOpened: 'Opening Google — confirm the sync on the school page',
+    calSyncNoBackend: 'The main app has no calendar-sync link yet — ask the admin to update it (action=calsynclink)',
+    calSyncErr: 'Could not get the sync link — check the internet and try again',
+    calSyncNone: 'No classes in the saved timetable yet',
+    calSyncHd: 'Google Calendar sync',
+    calSyncRemNote: 'Reminder before each class — sent with every sync',
+    calSyncNote: 'The classes go into a dedicated “RLS Smart Timetable” calendar in your Google account. Syncing is manual and confirmed by you — repeat it whenever the timetable changes.',
+    calSyncStatusNone: 'No classes to sync yet',
+    calSyncStatusNever: 'Not synced yet — your classes exist only inside this app',
+    calSyncStatusOk: 'Synced ✓ — {d}',
+    calSyncStatusStale: 'Timetable changed — RE-SYNC needed (last: {d})',
+    calSyncStatusRemoved: 'Removal requested {d} — confirm on the opened page',
+    calSyncStaleLine: 'Your timetable changed since the last sync — re-sync so Google Calendar matches',
+    calSyncBanner: 'Your timetable changed — re-sync your Google Calendar',
+    calSyncBannerGo: 'Re-sync now',
+    calLegacyHd: 'Old method — the alarms file (.ics)',
+    calLegacyRemove: 'Remove the old alarms file',
+    calLegacyNote: 'Only for phones that imported the .ics file before the sync existed.',
+    /* v2.7.0 — the sync wizard (screenshot steps) */
+    wizTitle: 'Sync your timetable to Google Calendar',
+    wizStep: 'Step {n} of {m}',
+    wizBack: 'Back',
+    wizNext: 'Next',
+    wizFinish: 'Got it',
+    wizDont: "Don't show again",
+    wizDontDone: "Won't show again",
+    wz1T: 'Open the schedule → “Class alarms & settings”',
+    wz1X: 'The calendar sync lives inside the alarms screen of your schedule.',
+    wz2T: 'Pick your reminder minutes, then tap “Sync calendar now”',
+    wz2X: 'Your choice is sent with every sync and applied to every class event.',
+    wz3T: 'Choose YOUR Google account',
+    wz3X: 'The classes land in the account you pick here — make sure it is yours.',
+    wz4T: 'If Google shows “app not verified”',
+    wz4X: 'Tap Advanced → “Go to the sync page”. It is your school\'s own app — nothing else can use it without your code.',
+    wz5T: 'The school sync page — press the purple button',
+    wz5X: 'It shows your account and your reminder pref, then builds every class as a weekly event.',
+    wz6T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
+    wz6X: 'Every class is there, with your reminder minutes, until the end of the term.',
+    wz7T: 'When the timetable changes — re-sync',
+    wz7X: 'The app shows a banner and this guide again. One tap re-syncs everything to the new timetable.',
+    /* v2.7.0 — admin: confirm the teacher BEFORE saving a code designation */
+    admSpChecking: 'Checking the code…',
+    admSpBadCode: 'Code {c} not found in the teacher list — check it before saving',
+    admSpOffline: 'No connection — cannot verify the code right now',
+    admSpConfirmHd: 'Confirm before saving',
+    admSpIs: 'Code {c} = {n}',
+    admSpCur: 'Current designation: {c}',
+    admSpNew: 'New: {c}',
+    admSpWarn: 'Saving overrides this teacher\'s previous designation.',
+    admSpYes: 'Confirm & save',
+    admSpNo: 'Cancel',
+    admSpSaving: 'Saving…',
+    admSpCancelled: 'Cancelled — nothing was saved',
     calRemoveBtn: 'Remove all my class alarms',
     calRemoveNote: 'Makes a remove-file with the SAME classes — importing it deletes them from your calendar. iPhone tip: if you added them into their own “RLS classes” calendar, just delete that calendar instead.',
     calRemoveDone: 'Remove-file saved — open it (Files → tap the file → Add/Import) and the classes will be deleted from your calendar',
@@ -1322,6 +1382,66 @@ const T = {
     calTestClearBtn: 'حذف تنبيه التجربة',
     calTestClearNote: 'يلغي اختبار المنبهات المحلية ويحذف جميع إشعارات التجربة.',
     calTestClearDone: 'أُزيل تنبيه التجربة — تم تنظيف الإشعارات',
+    /* v2.7.0 — مزامنة Google Calendar (تطبيق المساعد) */
+    calSyncNow: 'مزامنة التقويم الآن',
+    calSyncRemove: 'إزالة من تقويمي وفصل الربط',
+    calSyncRemoveArm: 'اضغط مرة أخرى لتأكيد الإزالة',
+    calSyncRemoveNone: 'لا يوجد رابط مزامنة على هذا الهاتف بعد — زامن أولًا',
+    calSyncRemoveOpened: 'فُتحت صفحة الإزالة — أكّد هناك لحذف كل المواعيد',
+    calSyncResetDone: 'أُزيل سجل المزامنة من هذا الهاتف',
+    calSyncOpened: 'فُتحت Google — أكّد المزامنة في صفحة المدرسة',
+    calSyncNoBackend: 'التطبيق الرئيسي لا يُصدر رابط المزامنة بعد — اطلب من الإدارة تحديثه (calsynclink)',
+    calSyncErr: 'تعذر الحصول على رابط المزامنة — تحقق من الاتصال وأعد المحاولة',
+    calSyncNone: 'لا حصص في الجدول المحفوظ بعد',
+    calSyncHd: 'مزامنة Google Calendar',
+    calSyncRemNote: 'التنبيه قبل كل حصة — يُرسل مع كل مزامنة',
+    calSyncNote: 'تُضاف الحصص إلى تقويم «RLS Smart Timetable» في حسابك على Google. المزامنة يدوية وتتأكيدك أنت — كررها كلما تغيّر الجدول.',
+    calSyncStatusNone: 'لا حصص للمزامنة بعد',
+    calSyncStatusNever: 'لم تتم المزامنة بعد — حصصك داخل التطبيق فقط',
+    calSyncStatusOk: 'تمت المزامنة ✓ — {d}',
+    calSyncStatusStale: 'الجدول تغيّر — المزامنة مطلوبة (آخر مزامنة: {d})',
+    calSyncStatusRemoved: 'طلبت الإزالة {d} — أكّد في الصفحة المفتوحة',
+    calSyncStaleLine: 'جدولك تغيّر بعد آخر مزامنة — أعد المزامنة ليطابق تقويم Google الجدول الجديد',
+    calSyncBanner: 'جدولك تغيّر — أعد مزامنة تقويم Google',
+    calSyncBannerGo: 'إعادة المزامنة الآن',
+    calLegacyHd: 'الطريقة القديمة — ملف التنبيهات (ICS)',
+    calLegacyRemove: 'إزالة ملف التنبيهات القديم',
+    calLegacyNote: 'للهواتف التي استوردت ملف ICS قبل وجود المزامنة فقط.',
+    /* v2.7.0 — دليل المزامنة (خطوات بالصور) */
+    wizTitle: 'كيف تزامن جدولك مع Google Calendar',
+    wizStep: 'الخطوة {n} من {m}',
+    wizBack: 'السابق',
+    wizNext: 'التالي',
+    wizFinish: 'فهمت',
+    wizDont: 'لا تظهر مرة أخرى',
+    wizDontDone: 'لن تظهر مرة أخرى',
+    wz1T: 'افتح الجدول ← «منبّهات الحصص والإعدادات»',
+    wz1X: 'المزامنة مع التقويم داخل شاشة المنبهات في جدولك.',
+    wz2T: 'اختر دقائق التنبيه ثم اضغط «مزامنة التقويم الآن»',
+    wz2X: 'اختيارك يُرسل مع كل مزامنة ويُطبق على كل حصصك.',
+    wz3T: 'اختر حساب Google الخاص بك',
+    wz3X: 'تُضاف الحصص للحساب الذي تختاره هنا — تأكد أنه حسابك أنت.',
+    wz4T: 'إذا ظهرت شاشة «التطبيق غير موثّق»',
+    wz4X: 'اضغط «متقدّم» ثم «الانتقال إلى صفحة المزامنة» — هذا تطبيق مدرستك ولا يستخدمه أحد بدون كودك.',
+    wz5T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
+    wz5X: 'تعرض حسابك ودقائق التنبيه ثم تضيف كل حصة كمواعيد أسبوعية.',
+    wz6T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
+    wz6X: 'كل حصة موجودة بتنبيهك حتى نهاية الفصل.',
+    wz7T: 'عند تغيّر الجدول — أعد المزامنة',
+    wz7X: 'سيظهر تنبيه وهذا الدليل مرة أخرى. ضغطة واحدة تعيد مزامنة كل الحصص.',
+    /* v2.7.0 — الإدارة: تأكيد المعلم قبل حفظ أي كود */
+    admSpChecking: 'جارٍ التحقق من الكود…',
+    admSpBadCode: 'الكود {c} غير موجود في كشف المعلمين — تأكد منه قبل الحفظ',
+    admSpOffline: 'لا يوجد اتصال — لا يمكن التحقق من الكود الآن',
+    admSpConfirmHd: 'تأكيد قبل الحفظ',
+    admSpIs: 'الكود {c} = {n}',
+    admSpCur: 'التعيين الحالي: {c}',
+    admSpNew: 'الجديد: {c}',
+    admSpWarn: 'الحفظ سيغطي التعيين السابق لهذا الكود.',
+    admSpYes: 'تأكيد الحفظ',
+    admSpNo: 'إلغاء',
+    admSpSaving: 'جارٍ الحفظ…',
+    admSpCancelled: 'أُلغي — لم يُحفظ أي تغيير',
     calRemoveBtn: 'أزل كل منبّهات حصصي',
     calRemoveNote: 'يُنشئ ملف إزالة بنفس الحصص — استورده فتُحذف من التقويم. ملاحظة آيفون: إن أضفتها في تقويم «حصص RLS» الخاص، احذف ذلك التقويم كله بضغطة واحدة.',
     calRemoveDone: 'تم حفظ ملف الإزالة — افتحه (الملفات ← اضغط الملف ← إضافة/استيراد) فتُحذف الحصص من تقويمك',
@@ -6833,6 +6953,353 @@ function renderCalUpdBanner() {
   const show = icsStale();
   b.style.display = show ? 'flex' : 'none';
   if (show) { const x = $('calUpdTxt'); if (x) x.textContent = t('calUpdBanner'); }
+  try { renderCalSyncBanner(); } catch (eSB) {}
+}
+/* ── v2.7.0 — GOOGLE CALENDAR SYNC (the school's helper app) ─────────
+ * The ICS-file dance is REPLACED by a real, manual sync: the teacher
+ * taps "مزامنة التقويم الآن", the main app issues the personal link
+ * (teacherId + token), the helper opens with the teacher's prefs
+ * (reminder minutes, weeks, start), Google shows the account, and the
+ * events land in a dedicated "RLS Smart Timetable" calendar.
+ *   • MANUAL by design — the teacher confirms every sync on the helper
+ *     page; the app never writes to their account by itself.
+ *   • The app TELLS the teacher to re-sync: timetable fingerprint is
+ *     stored at sync time; when it changes → banner + schedule wizard +
+ *     modal status ("جدولك تغيّر — أعد المزامنة").
+ *   • Remove completely = the helper's remove page deletes EVERY tagged
+ *     event and (optionally) the whole calendar — full unlink.
+ * Backend contract (main app): action=calsynclink&code=.. → {ok, url}
+ * where url = helper /exec?teacherId=..&token=..; the helper already
+ * knows reminder / semesterStart / semesterWeeks / version params. */
+const LS_CAL_SYNC      = 'rls_pwa_calsync_v1';
+const LS_CAL_SYNC_PREFS = 'rls_pwa_calsyncprefs_v1';
+const LS_CAL_SYNC_WIZ  = 'rls_pwa_calsyncwiz_v1';
+const CAL_SYNC_REMINDERS = [0, 3, 5, 10, 15, 30];
+
+function calSyncGet() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_CAL_SYNC) || 'null');
+    if (v && typeof v === 'object') return v;
+  } catch (e) {}
+  return null;
+}
+function calSyncSet(v) {
+  try { localStorage.setItem(LS_CAL_SYNC, JSON.stringify(v)); } catch (e) {}
+}
+function calSyncClear() {
+  try { localStorage.removeItem(LS_CAL_SYNC); } catch (e) {}
+}
+/* the teacher's prefs sent WITH every sync request: the reminder minutes
+ * (default = the normal-class lead) and the term weeks (calTermEnd) */
+function calSyncPrefs() {
+  let rem = null;
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_CAL_SYNC_PREFS) || 'null');
+    if (v && isFinite(Number(v.reminder))) rem = Math.max(0, Math.min(120, Math.round(Number(v.reminder))));
+  } catch (e) {}
+  if (rem === null) { try { rem = Math.max(0, Math.min(120, Math.round(Number(remLeadGet().normal) || 3))); } catch (eL) { rem = 5; } }
+  let weeks = 16;
+  try { weeks = Math.max(1, Math.min(52, calTermEnd().weeks || 16)); } catch (eT) {}
+  return { reminder: rem, weeks: weeks };
+}
+function calSyncPrefsSave(rem) {
+  try { localStorage.setItem(LS_CAL_SYNC_PREFS, JSON.stringify({ reminder: Math.max(0, Math.min(120, Math.round(Number(rem) || 0))), ts: Date.now() })); } catch (e) {}
+}
+function calSyncFp() {
+  const c = ttCacheGet();
+  return c ? ttFingerprint(c.days, c.id) : '';
+}
+/* the timetable CHANGED since the last successful sync → the teacher
+ * must re-sync (this is the "we tell him he needs to resync" engine) */
+function calSyncStale() {
+  const st = calSyncGet();
+  if (!st || !st.fp || st.removed) return false;
+  const fp = calSyncFp();
+  if (!fp) return false;
+  return String(st.fp) !== fp || String(st.id || '') !== String((ttCacheGet() || {}).id || '');
+}
+/* ── the wizard ("don't show me again") state ── */
+function calSyncWizState() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_CAL_SYNC_WIZ) || 'null');
+    if (v && typeof v === 'object') return v;
+  } catch (e) {}
+  return {};
+}
+function calSyncWizDismiss() {
+  try { localStorage.setItem(LS_CAL_SYNC_WIZ, JSON.stringify({ dismissed: 1, ts: Date.now() })); } catch (e) {}
+}
+function calSyncWizSeenToday() {
+  try { return sessionStorage.getItem('rls_calsync_wiz_seen') === new Date().toDateString(); } catch (e) { return false; }
+}
+function calSyncWizMarkSeen() {
+  try { sessionStorage.setItem('rls_calsync_wiz_seen', new Date().toDateString()); } catch (e) {}
+}
+function calSyncTodayIso() {
+  try { return localDateIso(new Date()); } catch (e) {
+    const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+}
+/* THE SYNC — one tap: get the personal link from the main app, open the
+ * helper with the prefs baked into the URL, remember what was synced */
+async function calSyncOpen(fromBtn) {
+  const code = notifTeacherId();
+  if (!code && !notifCurrentName()) { teacherCodeDialog(() => calSyncOpen(fromBtn)); return; }
+  if (!ttAlarmSessions().length) { toast(t('calSyncNone'), 'warn'); return; }
+  const btn = fromBtn || null;
+  if (btn) { try { btn.disabled = true; btn.style.opacity = '.6'; } catch (eB) {} }
+  /* open the tab INSIDE the user gesture so browsers never block it,
+   * then navigate it once the main app answers (async fetch would
+   * otherwise trip the popup blocker) */
+  let w = null;
+  try { w = window.open('about:blank', '_blank'); } catch (eW) { w = null; }
+  const prefs = calSyncPrefs();
+  const fp = calSyncFp();
+  try {
+    const r = await notifyGet('action=calsynclink&code=' + encodeURIComponent(code) +
+      '&reminder=' + prefs.reminder + '&weeks=' + prefs.weeks);
+    if (r && r.ok && r.url && /^https:\/\/script\.google\.com\//.test(String(r.url))) {
+      const u = new URL(String(r.url));
+      u.searchParams.set('reminder', String(prefs.reminder));
+      u.searchParams.set('semesterWeeks', String(prefs.weeks));
+      u.searchParams.set('semesterStart', calSyncTodayIso());
+      if (fp) u.searchParams.set('version', fp);
+      calSyncSet({
+        fp: fp, id: (ttCacheGet() || {}).id || code, ts: Date.now(),
+        reminder: prefs.reminder, weeks: prefs.weeks, removed: 0,
+        link: { base: u.origin + u.pathname, teacherId: u.searchParams.get('teacherId') || '', token: u.searchParams.get('token') || '' }
+      });
+      const full = u.toString();
+      if (w) { try { w.location.href = full; } catch (eN) { try { w.opener = null; w.location = full; } catch (eN2) {} } }
+      else { try { window.open(full, '_blank'); } catch (eW2) { try { location.assign(full); } catch (eW3) {} } }
+      toast(t('calSyncOpened'), 'ok');
+      appLog('info', 'calendar sync opened: reminder=' + prefs.reminder + 'min · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
+      try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+    } else if (r && (r.oldBackend || String(r.error || '').indexOf('Unknown action') !== -1)) {
+      if (w) { try { w.close(); } catch (eC) {} }
+      toast(t('calSyncNoBackend'), 'warn');
+      appLog('warn', 'calendar sync: main app has no calsynclink action yet');
+    } else {
+      if (w) { try { w.close(); } catch (eC) {} }
+      toast(t('calSyncErr'), 'er');
+      appLog('warn', 'calendar sync: link refused — ' + ((r && r.error) || 'no url'));
+    }
+  } catch (e) {
+    if (w) { try { w.close(); } catch (eC) {} }
+    toast(t('calSyncErr'), 'er');
+    appLog('err', 'calendar sync failed: ' + (e && e.message));
+  } finally {
+    if (btn) { try { btn.disabled = false; btn.style.opacity = ''; } catch (eB2) {} }
+  }
+}
+/* REMOVE COMPLETELY — the helper's remove page: deletes EVERY tagged
+ * event from the teacher's calendar and unregisters the link (the page
+ * also offers deleting the "RLS Smart Timetable" calendar itself) */
+function calSyncRemoveLink() {
+  const st = calSyncGet();
+  if (!st || !st.link || !st.link.base) return '';
+  return st.link.base + '?action=remove&teacherId=' + encodeURIComponent(st.link.teacherId || '') +
+         '&token=' + encodeURIComponent(st.link.token || '');
+}
+function calSyncRemove() {
+  const u = calSyncRemoveLink();
+  if (!u) { toast(t('calSyncRemoveNone'), 'warn'); return; }
+  try { window.open(u, '_blank'); } catch (e) {}
+  const st = calSyncGet();
+  if (st) { st.removed = Date.now(); calSyncSet(st); }
+  toast(t('calSyncRemoveOpened'), 'ok');
+  appLog('info', 'calendar sync REMOVE page opened');
+  try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+}
+/* forget THIS PHONE's sync record (the events on Google stay — removing
+ * them is the helper page above, per-account) */
+function calSyncResetLocal() {
+  calSyncClear();
+  toast(t('calSyncResetDone'), 'ok');
+  try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+}
+/* the status sentence inside the sync box (also reused by the wizard) */
+function calSyncStatusText() {
+  const st = calSyncGet();
+  const tt = ttAlarmSessions().length;
+  if (!tt) return t('calSyncStatusNone');
+  if (st && st.removed) return t('calSyncStatusRemoved', { d: new Date(st.removed).toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) });
+  if (calSyncStale()) return t('calSyncStatusStale', { d: new Date(st.ts).toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) });
+  if (st && st.ts) return t('calSyncStatusOk', { d: new Date(st.ts).toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+  return t('calSyncStatusNever');
+}
+/* the resync BANNER — sits where the old ICS banner sits; the button
+ * jumps straight into the sync (one tap: link + helper page) */
+function renderCalSyncBanner() {
+  const b = $('calSyncBanner');
+  if (!b) return;
+  const show = calSyncStale();
+  b.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  const x = $('calSyncTxt');
+  if (x) x.textContent = t('calSyncBanner');
+  const btn = $('calSyncBannerGo');
+  if (btn && !btn.getAttribute('data-wired')) {
+    btn.setAttribute('data-wired', '1');
+    btn.addEventListener('click', () => { try { calSyncOpen(btn); } catch (eG) {} });
+  }
+}
+/* live status inside the sync box: the sentence, the stale warning, and
+ * the full-remove button (only when a helper link exists on this phone) */
+function renderCalSyncStatus() {
+  const el = $('gcSyncStat');
+  if (el) {
+    el.textContent = calSyncStatusText();
+    el.style.color = calSyncStale() ? 'var(--or)' : 'var(--gn)';
+  }
+  const sl = $('gcSyncStaleWrap');
+  if (sl) sl.style.display = calSyncStale() ? 'block' : 'none';
+  const rm = $('gcSyncRm');
+  if (rm) rm.style.display = calSyncRemoveLink() ? '' : 'none';
+  try { gcRemChipsRender(); } catch (eC) {}
+}
+/* the reminder-minutes chips — the teacher's pref SENT with every sync */
+function gcRemChipsRender() {
+  const box = $('gcRemChips');
+  if (!box) return;
+  const cur = calSyncPrefs().reminder;
+  const g = LANG === 'ar';
+  box.innerHTML = CAL_SYNC_REMINDERS.map((m) =>
+    '<button class="chip' + (cur === m ? ' on' : '') + '" data-min="' + m + '" type="button">' +
+    (m === 0 ? (g ? 'بدون تنبيه' : 'off') : m + (g ? ' د' : ' min')) + '</button>'
+  ).join('');
+  box.querySelectorAll('.chip').forEach((bCh) => {
+    bCh.addEventListener('click', () => {
+      calSyncPrefsSave(Number(bCh.dataset.min) || 0);
+      appLog('info', 'calendar sync pref: reminder=' + (Number(bCh.dataset.min) || 0) + ' min');
+      gcRemChipsRender();
+    });
+  });
+}
+/* ── v2.7.0 — THE SYNC WIZARD (screenshot steps, next-next, don't-show) ──
+ * When the schedule opens and this phone never synced (or the timetable
+ * changed since), the teacher gets a small step-by-step guide: each step
+ * is a drawn SCREENSHOT of exactly what they will see (CSS mockups —
+ * crisp on every screen, offline, no image payload), with Next/Back,
+ * step dots, a "start syncing now" button and "don't show me again". */
+const CAL_SYNC_STEPS = [
+  { k: 'wz1', mk: 'sched' },
+  { k: 'wz2', mk: 'sync' },
+  { k: 'wz3', mk: 'account' },
+  { k: 'wz4', mk: 'warn' },
+  { k: 'wz5', mk: 'confirm' },
+  { k: 'wz6', mk: 'done' },
+  { k: 'wz7', mk: 'banner' }
+];
+let calSyncWizIdx = 0;
+function calSyncWizardMock(kind) {
+  /* drawn screenshots — tiny mockups of the real screens, RTL aware */
+  const btnRow = (label, hi) => '<div class="mk-btn' + (hi ? ' mk-hi' : '') + '">' + label + '</div>';
+  const g = LANG === 'ar';
+  const L = {
+    sched: btnRow(g ? 'إرسال ملفات' : 'Send files') + btnRow(g ? 'بوابة المدرسة' : 'School portal') + btnRow(g ? 'منبّهات الحصص والإعدادات' : 'Class alarms & settings', 1),
+    sync: '<div class="mk-note">' + (g ? 'آخر مزامنة: ١٢ ديسمبر' : 'Last sync: Dec 12') + '</div>' +
+          '<div class="mk-chips"><span class="mk-chip">5</span><span class="mk-chip mk-hi">10</span><span class="mk-chip">15</span></div>' +
+          '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة التقويم الآن' : 'Sync calendar now') + '</div>',
+    account: '<div class="mk-gtitle">اختر حسابًا</div>' +
+             '<div class="mk-acc"><span class="mk-av">A</span> <span dir="ltr">teacher@gmail.com</span></div>' +
+             '<div class="mk-acc mk-hi"><span class="mk-av mk-av2">S</span> <span dir="ltr">school.teacher@gmail.com</span></div>' +
+             '<div class="mk-acc"><span class="mk-av mk-av3">＋</span> ' + (g ? 'إضافة حساب آخر' : 'Add another account') + '</div>',
+    warn: '<div class="mk-gtitle">⚠️ ' + (g ? 'Google لم يوثّق هذا التطبيق' : 'Google has not verified this app') + '</div>' +
+          '<div class="mk-note">' + (g ? 'اضغط «متقدّم» ثم «الانتقال إلى صفحة المزامنة» — هذا تطبيق مدرستك.' : 'Tap Advanced → Go to the sync page — this is your school\'s app.') + '</div>' +
+          '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>' +
+          '<div class="mk-btn mk-hi">' + (g ? 'الانتقال إلى صفحة المزامنة (غير آمن)' : 'Go to the sync page (unsafe)') + '</div>',
+    confirm: '<div class="mk-brand">📅</div><div class="mk-gtitle">' + (g ? 'مزامنة جدولك مع Google Calendar' : 'Sync your timetable to Google Calendar') + '</div>' +
+             '<div class="mk-note"><b dir="ltr">school.teacher@gmail.com</b></div>' +
+             '<div class="mk-note">✓ ' + (g ? 'تنبيه قبل كل حصة · حتى نهاية الفصل' : 'Reminder before each class · until term end') + '</div>' +
+             '<div class="mk-btn mk-hi">' + (g ? 'تأكيد ومزامنة التقويم ←' : 'Confirm & sync calendar →') + '</div>',
+    done: '<div class="mk-ok">✓</div><div class="mk-gtitle">' + (g ? 'تمت المزامنة بنجاح' : 'Synced successfully') + '</div>' +
+          '<div class="mk-note">' + (g ? 'سلاسل الحصص أضيفت إلى تقويم «RLS Smart Timetable»' : 'Class series added to the "RLS Smart Timetable" calendar') + '</div>',
+    banner: '<div class="mk-note mk-warncol">📅 ' + (g ? 'جدولك تغيّر — أعد مزامنة التقويم' : 'Your timetable changed — re-sync the calendar') + '</div>' +
+            '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة الآن' : 'Sync now') + '</div>'
+  };
+  return '<div class="mk"><div class="mk-top">Google · ' + (LANG === 'ar' ? 'RLS' : 'RLS Uploader') + '</div><div class="mk-body">' + L[kind] + '</div></div>';
+}
+function calSyncWizard() {
+  if ($('wizOv')) return;
+  calSyncWizIdx = 0;
+  const ov = document.createElement('div');
+  ov.id = 'wizOv';
+  ov.className = 'ms-ov';
+  const card = document.createElement('div');
+  card.className = 'ms-card';
+  card.innerHTML =
+    '<div class="ms-hd">' +
+      '<svg class="ic"><use href="#i-cal"/></svg>' +
+      '<b style="flex:1">' + escapeHtml(t('wizTitle')) + '</b>' +
+      '<button id="wizClose" class="bclose" type="button">✕</button>' +
+    '</div>' +
+    '<div class="wiz-count" id="wizCount"></div>' +
+    '<div class="wiz-body">' +
+      '<div id="wizShot"></div>' +
+      '<div id="wizTtl" class="wiz-ttl"></div>' +
+      '<div id="wizTxt" class="wiz-txt"></div>' +
+    '</div>' +
+    '<div class="wiz-dots" id="wizDots"></div>' +
+    '<div class="ms-foot">' +
+      '<button id="wizBack" class="btn2" type="button" style="flex:1">' + escapeHtml(t('wizBack')) + '</button>' +
+      '<button id="wizNext" class="btn2 primary" type="button" style="flex:1.4">' + escapeHtml(t('wizNext')) + '</button>' +
+    '</div>' +
+    '<div class="ms-foot" style="margin-top:2px">' +
+      '<button id="wizSync" class="btn2 primary" type="button" style="flex:1.6"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
+      '<button id="wizDont" class="btn2" type="button" style="flex:1">' + escapeHtml(t('wizDont')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const paint = () => {
+    const s = CAL_SYNC_STEPS[calSyncWizIdx];
+    const shot = $('wizShot');
+    if (shot) shot.innerHTML = calSyncWizardMock(s.mk);
+    const ttl = $('wizTtl'); if (ttl) ttl.textContent = t(s.k + 'T');
+    const txt = $('wizTxt'); if (txt) txt.textContent = t(s.k + 'X');
+    const cnt = $('wizCount'); if (cnt) cnt.textContent = t('wizStep', { n: String(calSyncWizIdx + 1), m: String(CAL_SYNC_STEPS.length) });
+    const dots = $('wizDots');
+    if (dots) dots.innerHTML = CAL_SYNC_STEPS.map((x, i) => '<span class="wiz-dot' + (i === calSyncWizIdx ? ' on' : '') + '"></span>').join('');
+    const back = $('wizBack'); if (back) back.style.visibility = calSyncWizIdx === 0 ? 'hidden' : '';
+    const next = $('wizNext');
+    if (next) {
+      next.innerHTML = calSyncWizIdx === CAL_SYNC_STEPS.length - 1 ? escapeHtml(t('wizFinish')) : escapeHtml(t('wizNext'));
+      next.classList.toggle('primary', calSyncWizIdx !== CAL_SYNC_STEPS.length - 1);
+    }
+  };
+  paint();
+  $('wizClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
+  $('wizBack').addEventListener('click', () => { if (calSyncWizIdx > 0) { calSyncWizIdx--; paint(); } });
+  $('wizNext').addEventListener('click', () => {
+    if (calSyncWizIdx < CAL_SYNC_STEPS.length - 1) { calSyncWizIdx++; paint(); }
+    else { try { ov.remove(); } catch (e) {} }
+  });
+  $('wizSync').addEventListener('click', () => { try { ov.remove(); } catch (e) {} try { calSyncOpen(); } catch (eS) {} });
+  $('wizDont').addEventListener('click', () => {
+    calSyncWizDismiss();
+    appLog('info', 'calendar sync wizard: dismissed (don\'t show again)');
+    try { ov.remove(); } catch (e) {}
+    toast(t('wizDontDone'), 'ok');
+  });
+}
+/* the auto-shower: called when the SCHEDULE opens — shows the wizard at
+ * most once a day, only when there is something to tell (never synced,
+ * or the timetable changed and a re-sync is due), until "don't show
+ * again" is pressed */
+function calSyncWizardMaybe() {
+  try {
+    const w = calSyncWizState();
+    if (w.dismissed) return;
+    if (calSyncWizSeenToday()) return;
+    if (!ttAlarmSessions().length) return;
+    const st = calSyncGet();
+    if (st && !st.removed && !calSyncStale()) return;   /* fresh sync — nothing to tell */
+    calSyncWizMarkSeen();
+    setTimeout(() => {
+      try { calSyncWizard(); } catch (eWz) {}
+    }, 500);
+  } catch (e) {}
 }
 const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   /* RRULE BYDAY codes, Sunday-first */
 /* ── the alarm sessions, built from the SAVED timetable (what the teacher
@@ -7140,7 +7607,21 @@ function gcalModal() {
     '<div class="ms-list">' +
       (n
         ? '<div class="gc-count">' + escapeHtml(t('gcalCount', { n: String(n) })) + '</div>' +
-          '<button id="gcEasy" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-download"/></svg> ' + escapeHtml(t('calEasyBtn')) + '</button>' +
+          /* v2.7.0 — THE SYNC BOX: the real calendar integration. Status,
+             prefs (reminder minutes), sync now, full remove. The old
+             ICS-file buttons moved to a legacy block at the bottom. */
+          '<div class="gc-set">' +
+            '<div class="gc-set-hd">' + escapeHtml(t('calSyncHd')) + '</div>' +
+            '<div class="set-note" id="gcSyncStat" style="display:block;font-weight:700;color:var(--gn)">' + escapeHtml(calSyncStatusText()) + '</div>' +
+            (calSyncStale()
+              ? '<div class="set-note" id="gcSyncStaleWrap" style="display:block;color:var(--or);font-weight:700;margin-top:4px">⏰ ' + escapeHtml(t('calSyncStaleLine')) + '</div>'
+              : '') +
+            '<div class="chips" id="gcRemChips" style="margin-top:8px"></div>' +
+            '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote')) + '</div>' +
+            '<button id="gcSyncNow" class="btn2 primary" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
+            '<button id="gcSyncRm" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove')) + '</button>' +
+            '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
+          '</div>' +
           '<div class="gc-set">' +
             '<div class="gc-set-hd">' + escapeHtml(t('calSetRemHd')) + '</div>' +
             '<label class="nf-lbl">' + escapeHtml(t('calSetRemNormal')) +
@@ -7173,21 +7654,29 @@ function gcalModal() {
           '<div class="set-note" id="gcSummary" style="font-weight:700">' + escapeHtml(t('calRules', {
             r: String(lead.normal), p: String(lead.prayer), b: String(lead.brk), d: fmtD(term.end)
           })) + '</div>' +
-          (stale
-            ? '<div id="gcUpdBanner" class="rb" style="display:flex;flex-direction:column;gap:8px;background:var(--or)">' +
-              '<div class="rb-t">⏰ ' + escapeHtml(t('calUpdBanner')) + '</div>' +
-              '<button id="gcUpd" class="btn2" type="button">' + escapeHtml(t('calUpdBtn')) + '</button>' +
-              '</div>'
-            : '') +
-          '<div class="gc-or">—</div>' +
-          '<button id="gcRemove" class="btn2" type="button" style="width:100%"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calRemoveBtn')) + '</button>' +
-          '<div class="set-note">' + escapeHtml(t('calRemoveNote')) + '</div>' +
+          /* v2.7.0 — LEGACY: the old ICS-file flow stays only for phones
+             that imported the file before the sync existed (update /
+             remove the old file; the hint explains the old import) */
+          (function () {
+            const ic = icsStateGet();
+            if (!ic || !ic.uids || !ic.uids.length) return '';
+            return '<div class="gc-or">—</div>' +
+              '<div class="set-note" style="font-weight:700">' + escapeHtml(t('calLegacyHd')) + '</div>' +
+              (stale
+                ? '<div id="gcUpdBanner" class="rb" style="display:flex;flex-direction:column;gap:8px;background:var(--or)">' +
+                  '<div class="rb-t">⏰ ' + escapeHtml(t('calUpdBanner')) + '</div>' +
+                  '<button id="gcUpd" class="btn2" type="button">' + escapeHtml(t('calUpdBtn')) + '</button>' +
+                  '</div>'
+                : '') +
+              '<button id="gcLegacyRm" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calLegacyRemove')) + '</button>' +
+              '<div class="set-note">' + escapeHtml(t('calLegacyNote')) + '</div>' +
+              '<div class="set-note" id="gcIcsHint">' + escapeHtml(t(hintKey)) + '</div>';
+          })() +
           /* v2.6.3 — remove ALL test notifications: cancels the pending
              offline-reminder test, clears its saved fire time and closes
              every notification carrying the test tag (incl. triggered) */
           '<button id="gcTestClear" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calTestClearBtn')) + '</button>' +
-          '<div class="set-note">' + escapeHtml(t('calTestClearNote')) + '</div>' +
-          '<div class="set-note" id="gcIcsHint">' + escapeHtml(t(hintKey)) + '</div>'
+          '<div class="set-note">' + escapeHtml(t('calTestClearNote')) + '</div>'
         : '<div class="empty">' + escapeHtml(t('gcalNone')) + '</div>' +
           /* v2.6.3: the test-notify cleanup is reachable even with no
              alarm sessions yet */
@@ -7213,6 +7702,36 @@ function gcalModal() {
     try { remTestClearStorage(); remTestRender(); } catch (eTs) {}
     try { toast(t('calTestClearDone'), 'ok'); } catch (eTt) {}
   });
+  /* v2.7.0 — the sync box: sync now (opens the helper with the prefs),
+   * full remove (two-tap arm → the helper's remove page), chips saved */
+  const syncNowBtn = $('gcSyncNow');
+  if (syncNowBtn) syncNowBtn.addEventListener('click', () => { try { calSyncOpen(syncNowBtn); } catch (eSy) {} });
+  const syncRmBtn = $('gcSyncRm');
+  if (syncRmBtn) {
+    let rmArmT = null;
+    const rmLabel = '<svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove'));
+    const rmArmed = '<svg class="ic"><use href="#i-alert"/></svg> ' + escapeHtml(t('calSyncRemoveArm'));
+    syncRmBtn.addEventListener('click', () => {
+      if (syncRmBtn.getAttribute('data-armed') === '1') {
+        try { clearTimeout(rmArmT); } catch (eT) {}
+        syncRmBtn.removeAttribute('data-armed');
+        syncRmBtn.innerHTML = rmLabel;
+        try { calSyncRemove(); } catch (eRm2) {}
+        return;
+      }
+      syncRmBtn.setAttribute('data-armed', '1');
+      syncRmBtn.innerHTML = rmArmed;
+      rmArmT = setTimeout(() => {
+        try {
+          syncRmBtn.removeAttribute('data-armed');
+          syncRmBtn.innerHTML = rmLabel;
+        } catch (eT2) {}
+      }, 4000);
+    });
+  }
+  const legRmBtn = $('gcLegacyRm');
+  if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
+  try { renderCalSyncStatus(); } catch (eRs) {}
   if (!n) return;
   /* the reminder-times block — the teacher's three numbers, editable in place */
   const gcShow = (el, txt, ok) => {
@@ -8335,6 +8854,10 @@ async function loadMyScheduleBox(force) {
   /* v2.6.0: opening the schedule ALWAYS lands on the correct position —
    * the class running now, else the next one, else today. */
   await ttLoadInto($('msList'), !!force, { jump: true });
+  /* v2.7.0: the sync wizard — when this phone never synced its calendar
+   * (or the timetable changed and a re-sync is due), the schedule opens
+   * with the step-by-step screenshot guide (next-next, don't-show-again) */
+  try { calSyncWizardMaybe(); } catch (eWz) {}
 }
 /* ── v2.3.0 — GRADE TEMPLATES ("grade timings") ───────────────────────
  * One button on the schedule opens a modal with EVERY grade's general
@@ -8985,22 +9508,69 @@ function notifSpecialAdmin() {
       stat.textContent = txt;
       stat.style.color = ok ? 'var(--gn)' : 'var(--rd)';
     };
-    $('spAdmSave').addEventListener('click', () => {
+    /* v2.7.0 — CONFIRM BEFORE SAVE: a mistyped code would OVERRIDE another
+     * teacher's designation. The code is resolved FIRST (verifyteacher),
+     * the REAL name + the current designation are shown, and the save
+     * runs only after an explicit "تأكيد الحفظ" tap. */
+    $('spAdmSave').addEventListener('click', async () => {
       const id = String($('spAdmId').value || '').trim();
       const classes = String($('spAdmCls').value || '').trim();
       if (!id) { show(t('admSpecialPh'), false); return; }
+      const btn = $('spAdmSave');
+      btn.disabled = true;
+      show(t('admSpChecking'), true);
+      let vr = null;
+      try { vr = await notifyGet('action=verifyteacher&code=' + encodeURIComponent(id)); } catch (eV) { vr = { offline: true }; }
+      btn.disabled = false;
+      if (!vr || !vr.ok || !vr.verified) {
+        show(vr && vr.offline ? t('admSpOffline') : t('admSpBadCode', { c: id }), false);
+        return;
+      }
       const clsArr = classes.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6);
-      notifyGet('action=setspecial&token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id) +
-                '&classes=' + encodeURIComponent(clsArr.join(','))).then((r2) => {
-        if (r2 && r2.ok) {
-          show(clsArr.length ? t('admSpecialSaved', { id: id, c: clsArr.join(', ') }) : t('admSpecialCleared', { id: id }), true);
-          appLog('info', 'special teacher saved: ' + id + ' → ' + (clsArr.join(', ') || '(none)'));
-          try { $('spAdmList').innerHTML = notifSpecialListHtml(r2.items); } catch (eL) {}
-          try { specialRefresh(); } catch (eS) {}   /* this phone may BE that teacher */
-        } else {
-          show(t('admSpecialErr'), false);
-        }
-      }).catch(() => show(t('admSpecialErr'), false));
+      const cur = (r && r.ok && Array.isArray(r.items)) ? r.items.find((it) => String(it.id || '') === String(id)) : null;
+      const curCls = (cur && Array.isArray(cur.classes)) ? cur.classes.join(', ') : '';
+      const cfHtml =
+        '<div id="spAdmConfirm" style="border:1px solid var(--bd2);border-radius:12px;padding:12px;margin-top:8px;background:var(--b3)">' +
+          '<div style="font-weight:800;margin-bottom:6px">' + escapeHtml(t('admSpConfirmHd')) + '</div>' +
+          '<div style="margin-bottom:4px;font-weight:700">' + escapeHtml(t('admSpIs', { c: id, n: String(vr.name || '') })) + '</div>' +
+          '<div style="margin-bottom:4px;opacity:.85">' + escapeHtml(t('admSpCur', { c: curCls || (LANG === 'ar' ? 'بدون' : 'none') })) + '</div>' +
+          '<div style="margin-bottom:4px;opacity:.85">' + escapeHtml(t('admSpNew', { c: clsArr.join(', ') || (LANG === 'ar' ? 'إزالة التعيين' : 'remove designation') })) + '</div>' +
+          '<div style="color:var(--or);font-size:11.5px;margin-bottom:8px">' + escapeHtml(t('admSpWarn')) + '</div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button class="btn2 primary" id="spAdmYes" type="button" style="flex:1"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('admSpYes')) + '</button>' +
+            '<button class="btn2" id="spAdmNo" type="button" style="flex:1">' + escapeHtml(t('admSpNo')) + '</button>' +
+          '</div>' +
+        '</div>';
+      try {
+        const anchor = $('spAdmStat');
+        if (anchor) anchor.insertAdjacentHTML('afterend', cfHtml);
+        else $('notifOut').insertAdjacentHTML('beforeend', cfHtml);
+      } catch (eCf) { show(t('admSpecialErr'), false); return; }
+      const yesBtn = $('spAdmYes');
+      const noBtn = $('spAdmNo');
+      if (noBtn) noBtn.addEventListener('click', () => {
+        const cf = $('spAdmConfirm');
+        if (cf) cf.remove();
+        show(t('admSpCancelled'), true);
+      });
+      if (yesBtn) yesBtn.addEventListener('click', () => {
+        const cf = $('spAdmConfirm');
+        if (cf) cf.remove();
+        btn.disabled = true;
+        show(t('admSpSaving'), true);
+        notifyGet('action=setspecial&token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id) +
+                  '&classes=' + encodeURIComponent(clsArr.join(','))).then((r2) => {
+          btn.disabled = false;
+          if (r2 && r2.ok) {
+            show(clsArr.length ? t('admSpecialSaved', { id: id, c: clsArr.join(', ') }) : t('admSpecialCleared', { id: id }), true);
+            appLog('info', 'special teacher saved (confirmed): ' + id + ' (' + String(vr.name || '') + ') → ' + (clsArr.join(', ') || '(none)'));
+            try { $('spAdmList').innerHTML = notifSpecialListHtml(r2.items); } catch (eL) {}
+            try { specialRefresh(); } catch (eS) {}   /* this phone may BE that teacher */
+          } else {
+            show(t('admSpecialErr'), false);
+          }
+        }).catch(() => { btn.disabled = false; show(t('admSpecialErr'), false); });
+      });
     });
   }).catch(() => {
     out.innerHTML = '<b>' + escapeHtml(t('admSpecialHd')) + '</b><div style="color:var(--rd)">' + escapeHtml(t('admSpecialErr')) + '</div>';
@@ -9283,6 +9853,8 @@ function notifApplyTexts() {
   try { $('calRemoveLbl').textContent = t('calRemoveBtn'); } catch (eC3) {}
   try { $('calRemoveNote').textContent = t('calRemoveNote'); } catch (eC4) {}
   try { $('gcalLbl').textContent = t('gcalBtn'); } catch (eGc0) {}
+  /* v2.7.0 — the calendar-sync resync banner label */
+  try { $('calSyncBannerLbl').textContent = t('calSyncBannerGo'); } catch (eSb) {}
   try { $('diagRefreshLbl').textContent = t('diagRefreshLbl'); } catch (eDr) {}
   $('notifTestLbl').textContent = t('notifTestLbl');
   $('notifDiagLbl').textContent = t('notifDiagLbl');

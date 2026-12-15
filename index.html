@@ -872,6 +872,40 @@
     max-height:none;border-radius:0;border:none;box-shadow:none;
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
   .ms-ov.fullscr .ms-hd{padding-bottom:2px}
+  /* v2.7.0 — CALENDAR SYNC WIZARD: next-next steps with drawn screenshots */
+  .wiz-count{font-size:11px;font-weight:800;color:var(--t2);margin-top:8px;letter-spacing:.4px;text-align:center}
+  .wiz-body{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .wiz-ttl{font-size:14.5px;font-weight:800;color:var(--t0)}
+  .wiz-txt{font-size:12.5px;line-height:1.75;color:var(--t1)}
+  .wiz-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 2px}
+  .wiz-dot{width:7px;height:7px;border-radius:99px;background:var(--bd2)}
+  .wiz-dot.on{background:var(--bl);width:18px}
+  /* the drawn screenshot frames — look like real app screenshots, scale
+     with the card, cost zero bytes of images, work fully offline */
+  .mk{border:1px solid var(--bd2);border-radius:14px;overflow:hidden;background:var(--b2);
+    box-shadow:var(--sh2);max-width:320px;margin:0 auto}
+  .mk-top{font-size:10px;font-weight:800;color:var(--t2);background:var(--b3);
+    padding:7px 10px;text-align:center;letter-spacing:.5px}
+  .mk-body{padding:14px 12px;display:flex;flex-direction:column;gap:7px;min-height:150px;justify-content:center}
+  .mk-btn{border:1px solid var(--bd2);border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;
+    color:var(--t1);text-align:center;background:var(--b3)}
+  .mk-btn.mk-hi{background:var(--bl);border-color:var(--bl);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+  .mk-note{font-size:11.5px;color:var(--t1);text-align:center;line-height:1.7}
+  .mk-note.mk-warncol{color:var(--or);font-weight:800;font-size:12.5px}
+  .mk-chips{display:flex;gap:6px;justify-content:center}
+  .mk-chip{border:1px solid var(--bd2);border-radius:99px;padding:4px 12px;font-size:11px;color:var(--t2);background:var(--b3)}
+  .mk-chip.mk-hi{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:800}
+  .mk-gtitle{font-size:13.5px;font-weight:800;color:var(--t0);text-align:center}
+  .mk-acc{display:flex;align-items:center;gap:9px;border:1px solid var(--bd2);border-radius:10px;
+    padding:9px 11px;font-size:12px;color:var(--t1);background:var(--b1)}
+  .mk-acc.mk-hi{border-color:var(--bl);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+  .mk-av{width:24px;height:24px;flex:0 0 24px;border-radius:99px;background:#7c3aed;color:#fff;
+    display:grid;place-items:center;font-size:11px;font-weight:800}
+  .mk-av2{background:#0ea5e9}
+  .mk-av3{background:var(--b3);color:var(--t1);border:1px solid var(--bd2)}
+  .mk-brand{font-size:24px;text-align:center}
+  .mk-ok{width:44px;height:44px;border-radius:99px;background:var(--gn);color:#fff;display:grid;
+    place-items:center;font-size:22px;font-weight:900;margin:2px auto}
   .ms-day{margin-top:8px}
   .ms-day:first-child{margin-top:2px}
   .ms-day-hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--t1);margin-bottom:4px}
@@ -2058,6 +2092,12 @@
               <div id="calUpdTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
               <button class="btn2" id="calUpdBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="calUpdLbl">Update calendar alarms</span></button>
             </div>
+            <!-- v2.7.0 — calendar SYNC resync banner: the timetable changed
+                 since the last helper sync → tell the teacher to re-sync -->
+            <div id="calSyncBanner" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--or)">
+              <div id="calSyncTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
+              <button class="btn2 primary" id="calSyncBannerGo" type="button"><svg class="ic"><use href="#i-cal"/></svg> <span id="calSyncBannerLbl">Re-sync now</span></button>
+            </div>
             <button class="btn2 primary" id="icsBtn" type="button" style="margin-top:10px;width:100%"><svg class="ic"><use href="#i-download"/></svg> <span id="icsLbl">Add my classes — one small file</span></button>
             <div class="set-note" id="calRulesNote" style="margin-top:4px;font-weight:700"></div>
             <button class="btn2" id="gcalBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-cal"/></svg> <span id="gcalLbl">Calendar settings &amp; alarms</span></button>
@@ -2242,7 +2282,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.6.3';
+  window.__HTML_VER = '2.7.0';
 </script>
 <script src="/app.js?v=55"></script>
 </body>
