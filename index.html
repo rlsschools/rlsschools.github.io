@@ -906,6 +906,23 @@
   .mk-brand{font-size:24px;text-align:center}
   .mk-ok{width:44px;height:44px;border-radius:99px;background:var(--gn);color:#fff;display:grid;
     place-items:center;font-size:22px;font-weight:900;margin:2px auto}
+  .mk-strong{font-weight:800;color:var(--t0);font-size:12.5px}
+  .mk-scope{display:flex;align-items:center;gap:9px;border:1px solid var(--bd2);border-radius:10px;
+    padding:9px 11px;font-size:11.5px;color:var(--t1);background:var(--b1);line-height:1.6;text-align:right}
+  /* v2.7.1 — the sync REVIEW card (replaces the blank tab): prefs summary
+     + one big real anchor that opens the helper in a new tab */
+  .rev-body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px}
+  .rev-badge{width:46px;height:46px;border-radius:99px;display:grid;place-items:center;
+    font-size:22px;font-weight:900;margin:2px auto 0}
+  .rev-ok{background:var(--gn);color:#fff}
+  .rev-bad{background:var(--or);color:#fff}
+  .rev-hd{margin:0;text-align:center;font-size:15.5px;color:var(--t0)}
+  .rev-prefs{border:1px solid var(--bd2);border-radius:12px;background:var(--b3);padding:10px 12px;
+    display:flex;flex-direction:column;gap:7px}
+  .rev-row{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--t1)}
+  .rev-row b{font-weight:800;color:var(--t0)}
+  .rev-go{width:100%;justify-content:center;display:flex;align-items:center;gap:8px;
+    text-decoration:none;min-height:52px;font-size:14.5px}
   .ms-day{margin-top:8px}
   .ms-day:first-child{margin-top:2px}
   .ms-day-hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--t1);margin-bottom:4px}
@@ -2282,7 +2299,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.7.0';
+  window.__HTML_VER = '2.7.1';
 </script>
 <script src="/app.js?v=55"></script>
 </body>

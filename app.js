@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.7.0';
+const APP_VERSION   = '2.7.1';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -668,7 +668,7 @@ const T = {
     calLegacyHd: 'Old method — the alarms file (.ics)',
     calLegacyRemove: 'Remove the old alarms file',
     calLegacyNote: 'Only for phones that imported the .ics file before the sync existed.',
-    /* v2.7.0 — the sync wizard (screenshot steps) */
+    /* v2.7.0/1 — the sync wizard (screenshot steps, EVERY Google screen) */
     wizTitle: 'Sync your timetable to Google Calendar',
     wizStep: 'Step {n} of {m}',
     wizBack: 'Back',
@@ -676,20 +676,39 @@ const T = {
     wizFinish: 'Got it',
     wizDont: "Don't show again",
     wizDontDone: "Won't show again",
+    wizGuide: 'Show me the steps (screenshots)',
     wz1T: 'Open the schedule → “Class alarms & settings”',
     wz1X: 'The calendar sync lives inside the alarms screen of your schedule.',
     wz2T: 'Pick your reminder minutes, then tap “Sync calendar now”',
     wz2X: 'Your choice is sent with every sync and applied to every class event.',
-    wz3T: 'Choose YOUR Google account',
-    wz3X: 'The classes land in the account you pick here — make sure it is yours.',
-    wz4T: 'If Google shows “app not verified”',
-    wz4X: 'Tap Advanced → “Go to the sync page”. It is your school\'s own app — nothing else can use it without your code.',
-    wz5T: 'The school sync page — press the purple button',
-    wz5X: 'It shows your account and your reminder pref, then builds every class as a weekly event.',
-    wz6T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
-    wz6X: 'Every class is there, with your reminder minutes, until the end of the term.',
-    wz7T: 'When the timetable changes — re-sync',
-    wz7X: 'The app shows a banner and this guide again. One tap re-syncs everything to the new timetable.',
+    wz3T: 'The review card — press “Open the Google page”',
+    wz3X: 'The app shows your prefs (reminder, weeks) and one big blue button. It opens the school sync page in a NEW tab — if you ever see a blank tab, this button is the safe way back.',
+    wz4T: 'Google asks: choose an account',
+    wz4X: 'Pick YOUR Google account (the one where you want the classes). Make sure it is yours — the classes land there.',
+    wz5T: 'If Google says “app not verified”',
+    wz5X: 'This is normal for a school app. Tap «Advanced» → «Go to the sync page (unsafe)». Your school built this app; nothing runs without your code. If you do NOT see this screen, skip to the next step.',
+    wz6T: 'The permission screen — press «Allow» (السماح)',
+    wz6X: 'Google lists what the app can do: see and edit THE CALENDARS IT CREATED (that is the “RLS Smart Timetable” calendar), and see your account email. Nothing else. Press «Allow» to accept.',
+    wz7T: 'The school sync page — press the purple button',
+    wz7X: 'It shows your account and your reminder pref, then builds every class as a weekly event.',
+    wz8T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
+    wz8X: 'Every class is there, with your reminder minutes, until the end of the term.',
+    wz9T: 'When the timetable changes — re-sync',
+    wz9X: 'The app shows a banner and this guide again. One tap re-syncs everything to the new timetable.',
+    /* v2.7.1 — the review card (never a blank page) */
+    revHd: 'Ready — one tap opens Google',
+    revRem: 'Reminder: {n} min before every class',
+    revWeeks: 'Duration: {n} weeks · from {d}',
+    revCal: 'Classes go into the “RLS Smart Timetable” calendar',
+    revGo: 'Open the Google page & continue',
+    revWarn: 'Next screens are Google’s: choose account → (maybe) “app not verified” → press Allow.',
+    revWarn2: 'The page opens in a new tab. The blue button is a real link — it can never open blank.',
+    revNoBackendHd: 'The school app is not updated yet',
+    revNoBackend: 'The main school app does not hand out sync links yet (the calendar-sync action is missing). Ask the admin to add it — until then this screen replaces the sync.',
+    revClose: 'Close',
+    revErrHd: 'Could not get the sync link',
+    revErr: 'Check the internet and try again. If it keeps failing, ask the admin to check the main app.',
+    revRetry: 'Try again',
     /* v2.7.0 — admin: confirm the teacher BEFORE saving a code designation */
     admSpChecking: 'Checking the code…',
     admSpBadCode: 'Code {c} not found in the teacher list — check it before saving',
@@ -1407,7 +1426,7 @@ const T = {
     calLegacyHd: 'الطريقة القديمة — ملف التنبيهات (ICS)',
     calLegacyRemove: 'إزالة ملف التنبيهات القديم',
     calLegacyNote: 'للهواتف التي استوردت ملف ICS قبل وجود المزامنة فقط.',
-    /* v2.7.0 — دليل المزامنة (خطوات بالصور) */
+    /* v2.7.0/1 — دليل المزامنة (خطوات بالصور، كل شاشات Google بالتفصيل) */
     wizTitle: 'كيف تزامن جدولك مع Google Calendar',
     wizStep: 'الخطوة {n} من {m}',
     wizBack: 'السابق',
@@ -1415,20 +1434,39 @@ const T = {
     wizFinish: 'فهمت',
     wizDont: 'لا تظهر مرة أخرى',
     wizDontDone: 'لن تظهر مرة أخرى',
+    wizGuide: 'اشرح لي الخطوات (بالصور)',
     wz1T: 'افتح الجدول ← «منبّهات الحصص والإعدادات»',
     wz1X: 'المزامنة مع التقويم داخل شاشة المنبهات في جدولك.',
     wz2T: 'اختر دقائق التنبيه ثم اضغط «مزامنة التقويم الآن»',
     wz2X: 'اختيارك يُرسل مع كل مزامنة ويُطبق على كل حصصك.',
-    wz3T: 'اختر حساب Google الخاص بك',
-    wz3X: 'تُضاف الحصص للحساب الذي تختاره هنا — تأكد أنه حسابك أنت.',
-    wz4T: 'إذا ظهرت شاشة «التطبيق غير موثّق»',
-    wz4X: 'اضغط «متقدّم» ثم «الانتقال إلى صفحة المزامنة» — هذا تطبيق مدرستك ولا يستخدمه أحد بدون كودك.',
-    wz5T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
-    wz5X: 'تعرض حسابك ودقائق التنبيه ثم تضيف كل حصة كمواعيد أسبوعية.',
-    wz6T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
-    wz6X: 'كل حصة موجودة بتنبيهك حتى نهاية الفصل.',
-    wz7T: 'عند تغيّر الجدول — أعد المزامنة',
-    wz7X: 'سيظهر تنبيه وهذا الدليل مرة أخرى. ضغطة واحدة تعيد مزامنة كل الحصص.',
+    wz3T: 'بطاقة المراجعة — اضغط «فتح صفحة Google»',
+    wz3X: 'يعرض لك التطبيق إعداداتك (التنبيه والمدة) وزرًا أزرقًا كبيرًا يفتح صفحة مزامنة المدرسة في تبويب جديد — إن رأيت صفحة فارغة يومًا، هذا الزر هو الطريقة الصحيحة دائمًا.',
+    wz4T: 'Google يسأل: اختر حسابًا',
+    wz4X: 'اختر حساب Google الخاص بك (الحساب الذي تريد أن تُضاف إليه الحصص) — تأكد أنه حسابك أنت.',
+    wz5T: 'إذا قالت Google «التطبيق غير موثّق»',
+    wz5X: 'هذا طبيعي مع تطبيق المدرسة. اضغط «متقدّم» ← «الانتقال إلى صفحة المزامنة (غير آمن)». تطبيق مدرستك لا يعمل بدون كودك. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
+    wz6T: 'شاشة الأذونات — اضغط «السماح»',
+    wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل التقويمات التي أنشأها هذا التطبيق فقط (هذا هو تقويم «RLS Smart Timetable») ورؤية بريد حسابك الإلكتروني — لا شيء آخر. اضغط «السماح» للموافقة.',
+    wz7T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
+    wz7X: 'تعرض حسابك ودقائق التنبيه ثم تضيف كل حصة كمواعيد أسبوعية.',
+    wz8T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
+    wz8X: 'كل حصة موجودة بتنبيهك حتى نهاية الفصل.',
+    wz9T: 'عند تغيّر الجدول — أعد المزامنة',
+    wz9X: 'سيظهر تنبيه وهذا الدليل مرة أخرى. ضغطة واحدة تعيد مزامنة كل الحصص.',
+    /* v2.7.1 — بطاقة المراجعة (لا صفحة فارغة أبدًا) */
+    revHd: 'جاهز — ضغطة واحدة تفتح Google',
+    revRem: 'التنبيه: {n} دقيقة قبل كل حصة',
+    revWeeks: 'المدة: {n} أسبوعًا · من {d}',
+    revCal: 'تُضاف الحصص إلى تقويم «RLS Smart Timetable»',
+    revGo: 'فتح صفحة Google ومواصلة المزامنة',
+    revWarn: 'الشاشات التالية من Google: اختيار الحساب ← (ربما) «التطبيق غير موثّق» ← اضغط «السماح».',
+    revWarn2: 'تُفتح الصفحة في تبويب جديد. الزر الأزرق رابط حقيقي — لا يمكن أن يفتح صفحة فارغة أبدًا.',
+    revNoBackendHd: 'تطبيق المدرسة الرئيسي غير محدّث بعد',
+    revNoBackend: 'التطبيق الرئيسي لا يُصدر روابط المزامنة بعد (إجراء المزامنة غير موجود). اطلب من الإدارة إضافته — حتى ذلك الحين تُعرض هذه الشاشة بدل المزامنة.',
+    revClose: 'إغلاق',
+    revErrHd: 'تعذر الحصول على رابط المزامنة',
+    revErr: 'تحقق من الاتصال وأعد المحاولة. إن استمرت المشكلة اطلب من الإدارة فحص التطبيق الرئيسي.',
+    revRetry: 'إعادة المحاولة',
     /* v2.7.0 — الإدارة: تأكيد المعلم قبل حفظ أي كود */
     admSpChecking: 'جارٍ التحقق من الكود…',
     admSpBadCode: 'الكود {c} غير موجود في كشف المعلمين — تأكد منه قبل الحفظ',
@@ -7018,7 +7056,11 @@ function calSyncStale() {
   if (!fp) return false;
   return String(st.fp) !== fp || String(st.id || '') !== String((ttCacheGet() || {}).id || '');
 }
-/* ── the wizard ("don't show me again") state ── */
+/* ── the wizard ("don't show me again") state ──
+ * v2.7.1: "don't show again" is tied to the timetable FINGERPRINT that
+ * was current when it was pressed — a changed timetable (new fingerprint)
+ * re-enables the automatic guide, because that teacher now NEEDS to
+ * re-sync. The guide can always be reopened manually. */
 function calSyncWizState() {
   try {
     const v = JSON.parse(localStorage.getItem(LS_CAL_SYNC_WIZ) || 'null');
@@ -7027,7 +7069,14 @@ function calSyncWizState() {
   return {};
 }
 function calSyncWizDismiss() {
-  try { localStorage.setItem(LS_CAL_SYNC_WIZ, JSON.stringify({ dismissed: 1, ts: Date.now() })); } catch (e) {}
+  const rec = { dismissed: 1, fp: String(calSyncFp() || ''), ts: Date.now() };
+  try { localStorage.setItem(LS_CAL_SYNC_WIZ, JSON.stringify(rec)); } catch (e) {}
+  return rec;
+}
+function calSyncWizSilenced() {
+  const w = calSyncWizState();
+  if (!w || !w.dismissed) return false;
+  return String(w.fp || '') === String(calSyncFp() || '');   /* same timetable = silenced */
 }
 function calSyncWizSeenToday() {
   try { return sessionStorage.getItem('rls_calsync_wiz_seen') === new Date().toDateString(); } catch (e) { return false; }
@@ -7040,57 +7089,112 @@ function calSyncTodayIso() {
     const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 }
-/* THE SYNC — one tap: get the personal link from the main app, open the
- * helper with the prefs baked into the URL, remember what was synced */
+/* THE SYNC — one tap: get the personal link from the main app, then show
+ * the in-app REVIEW card with a real anchor that opens the helper.
+ * v2.7.1: no more about:blank tab — the old flow opened a blank tab
+ * first and navigated it later (looked like a BLACK PAGE when the main
+ * app was slow or missing the action). Now everything happens in the
+ * app: a review card paints the prefs, and a REAL anchor tap (a genuine
+ * user gesture) opens the helper — browsers never block it, and it can
+ * never be blank. Errors land on the same card, in plain words. */
 async function calSyncOpen(fromBtn) {
   const code = notifTeacherId();
   if (!code && !notifCurrentName()) { teacherCodeDialog(() => calSyncOpen(fromBtn)); return; }
   if (!ttAlarmSessions().length) { toast(t('calSyncNone'), 'warn'); return; }
   const btn = fromBtn || null;
   if (btn) { try { btn.disabled = true; btn.style.opacity = '.6'; } catch (eB) {} }
-  /* open the tab INSIDE the user gesture so browsers never block it,
-   * then navigate it once the main app answers (async fetch would
-   * otherwise trip the popup blocker) */
-  let w = null;
-  try { w = window.open('about:blank', '_blank'); } catch (eW) { w = null; }
   const prefs = calSyncPrefs();
   const fp = calSyncFp();
+  let r = null, err = '';
   try {
-    const r = await notifyGet('action=calsynclink&code=' + encodeURIComponent(code) +
+    r = await notifyGet('action=calsynclink&code=' + encodeURIComponent(code) +
       '&reminder=' + prefs.reminder + '&weeks=' + prefs.weeks);
-    if (r && r.ok && r.url && /^https:\/\/script\.google\.com\//.test(String(r.url))) {
-      const u = new URL(String(r.url));
-      u.searchParams.set('reminder', String(prefs.reminder));
-      u.searchParams.set('semesterWeeks', String(prefs.weeks));
-      u.searchParams.set('semesterStart', calSyncTodayIso());
-      if (fp) u.searchParams.set('version', fp);
-      calSyncSet({
-        fp: fp, id: (ttCacheGet() || {}).id || code, ts: Date.now(),
-        reminder: prefs.reminder, weeks: prefs.weeks, removed: 0,
-        link: { base: u.origin + u.pathname, teacherId: u.searchParams.get('teacherId') || '', token: u.searchParams.get('token') || '' }
-      });
-      const full = u.toString();
-      if (w) { try { w.location.href = full; } catch (eN) { try { w.opener = null; w.location = full; } catch (eN2) {} } }
-      else { try { window.open(full, '_blank'); } catch (eW2) { try { location.assign(full); } catch (eW3) {} } }
-      toast(t('calSyncOpened'), 'ok');
-      appLog('info', 'calendar sync opened: reminder=' + prefs.reminder + 'min · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
-      try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
-    } else if (r && (r.oldBackend || String(r.error || '').indexOf('Unknown action') !== -1)) {
-      if (w) { try { w.close(); } catch (eC) {} }
-      toast(t('calSyncNoBackend'), 'warn');
-      appLog('warn', 'calendar sync: main app has no calsynclink action yet');
-    } else {
-      if (w) { try { w.close(); } catch (eC) {} }
-      toast(t('calSyncErr'), 'er');
-      appLog('warn', 'calendar sync: link refused — ' + ((r && r.error) || 'no url'));
-    }
-  } catch (e) {
-    if (w) { try { w.close(); } catch (eC) {} }
-    toast(t('calSyncErr'), 'er');
-    appLog('err', 'calendar sync failed: ' + (e && e.message));
-  } finally {
-    if (btn) { try { btn.disabled = false; btn.style.opacity = ''; } catch (eB2) {} }
+  } catch (e) { err = (e && e.message) || 'network'; }
+  if (btn) { try { btn.disabled = false; btn.style.opacity = ''; } catch (eB2) {} }
+  const ok = r && r.ok && r.url && /^https:\/\/script\.google\.com\//.test(String(r.url)) &&
+             String(r.url).indexOf('teacherId=') !== -1 && String(r.url).indexOf('token=') !== -1;
+  if (!ok) {
+    const oldBackend = (r && (r.oldBackend || String(r.error || '').indexOf('Unknown action') !== -1));
+    calSyncReviewCard(null, oldBackend ? 'nobackend' : 'err', err, prefs);
+    appLog('warn', 'calendar sync: no link — ' + (oldBackend ? 'main app lacks calsynclink' : (err || (r && r.error) || 'refused')));
+    return;
   }
+  const u = new URL(String(r.url));
+  u.searchParams.set('reminder', String(prefs.reminder));
+  u.searchParams.set('semesterWeeks', String(prefs.weeks));
+  u.searchParams.set('semesterStart', calSyncTodayIso());
+  if (fp) u.searchParams.set('version', fp);
+  calSyncSet({
+    fp: fp, id: (ttCacheGet() || {}).id || code, ts: Date.now(),
+    reminder: prefs.reminder, weeks: prefs.weeks, removed: 0,
+    link: { base: u.origin + u.pathname, teacherId: u.searchParams.get('teacherId') || '', token: u.searchParams.get('token') || '' }
+  });
+  try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+  calSyncReviewCard(u.toString(), 'ok', '', prefs);
+  appLog('info', 'calendar sync link ready: reminder=' + prefs.reminder + 'min · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
+}
+/* the review card — what the teacher sees instead of a blank tab:
+ * the prefs they are about to send + ONE BIG anchor (real tap = real
+ * gesture = the helper page opens in a new tab, never blocked, never
+ * blank) + the exact warning about the Google screens ahead */
+function calSyncReviewCard(url, kind, errMsg, prefs) {
+  try { const old = $('calRevOv'); if (old) old.remove(); } catch (e0) {}
+  const ov = document.createElement('div');
+  ov.id = 'calRevOv';
+  ov.className = 'ms-ov';
+  const g = LANG === 'ar';
+  const dFmt = new Date().toLocaleDateString(g ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
+  let inner;
+  if (kind === 'ok' && url) {
+    inner =
+      '<div class="rev-badge rev-ok">✓</div>' +
+      '<h3 class="rev-hd">' + escapeHtml(t('revHd')) + '</h3>' +
+      '<div class="rev-prefs">' +
+        '<div class="rev-row"><span>⏰</span><b>' + escapeHtml(t('revRem', { n: String(prefs.reminder) })) + '</b></div>' +
+        '<div class="rev-row"><span>🗓️</span><b>' + escapeHtml(t('revWeeks', { n: String(prefs.weeks), d: dFmt })) + '</b></div>' +
+        '<div class="rev-row"><span>📅</span><b>' + escapeHtml(t('revCal')) + '</b></div>' +
+      '</div>' +
+      '<a id="revGo" class="btn2 primary rev-go" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
+        '<svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('revGo')) + '</a>' +
+      '<div class="set-note" style="margin-top:8px;font-weight:700">⚠️ ' + escapeHtml(t('revWarn')) + '</div>' +
+      '<div class="set-note">' + escapeHtml(t('revWarn2')) + '</div>';
+  } else if (kind === 'nobackend') {
+    inner =
+      '<div class="rev-badge rev-bad">!</div>' +
+      '<h3 class="rev-hd">' + escapeHtml(t('revNoBackendHd')) + '</h3>' +
+      '<div class="set-note" style="font-weight:600">' + escapeHtml(t('revNoBackend')) + '</div>' +
+      '<div class="set-note" dir="ltr" style="opacity:.75">action=calsynclink</div>' +
+      '<button class="btn2" id="revClose" type="button" style="width:100%;margin-top:10px">' + escapeHtml(t('revClose')) + '</button>';
+  } else {
+    inner =
+      '<div class="rev-badge rev-bad">!</div>' +
+      '<h3 class="rev-hd">' + escapeHtml(t('revErrHd')) + '</h3>' +
+      '<div class="set-note" style="font-weight:600">' + escapeHtml(t('revErr')) + '</div>' +
+      (errMsg ? '<div class="set-note" dir="ltr" style="opacity:.6">' + escapeHtml(String(errMsg).slice(0, 120)) + '</div>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+        '<button id="revRetry" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(t('revRetry')) + '</button>' +
+        '<button id="revClose" class="btn2" type="button" style="flex:1">' + escapeHtml(t('revClose')) + '</button>' +
+      '</div>';
+  }
+  ov.innerHTML = '<div class="ms-card"><div class="ms-hd">' +
+      '<svg class="ic"><use href="#i-cal"/></svg>' +
+      '<b style="flex:1">' + escapeHtml(t('calSyncHd')) + '</b>' +
+      '<button id="revX" class="bclose" type="button">✕</button>' +
+    '</div><div class="rev-body">' + inner + '</div></div>';
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('revX').addEventListener('click', close);
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) close(); });
+  const rc = $('revClose');
+  if (rc) rc.addEventListener('click', close);
+  const rr = $('revRetry');
+  if (rr) rr.addEventListener('click', () => { close(); try { calSyncOpen(null); } catch (eRt) {} });
+  const go = $('revGo');
+  if (go) go.addEventListener('click', () => {
+    toast(t('calSyncOpened'), 'ok');
+    try { appLog('info', 'calendar sync: helper page opened from review card'); } catch (eL) {}
+    setTimeout(close, 400);
+  });
 }
 /* REMOVE COMPLETELY — the helper's remove page: deletes EVERY tagged
  * event from the teacher's calendar and unregisters the link (the page
@@ -7181,15 +7285,24 @@ function gcRemChipsRender() {
  * changed since), the teacher gets a small step-by-step guide: each step
  * is a drawn SCREENSHOT of exactly what they will see (CSS mockups —
  * crisp on every screen, offline, no image payload), with Next/Back,
- * step dots, a "start syncing now" button and "don't show me again". */
+ * step dots, a "start syncing now" button and "don't show me again".
+ * v2.7.1 — EVERY Google screen is in the guide now: the in-app review
+ * card, the account chooser, the "app not verified" screen (Advanced →
+ * Go to), the PERMISSION screen listing the calendar access (السماح /
+ * Allow) — exact screens, exact buttons, zero confusion. The guide can
+ * also be reopened anytime from the sync box (دليل الخطوات مصورًا), and
+ * "don't show again" only silences the CURRENT timetable — a changed
+ * timetable brings the guide back automatically. */
 const CAL_SYNC_STEPS = [
   { k: 'wz1', mk: 'sched' },
   { k: 'wz2', mk: 'sync' },
-  { k: 'wz3', mk: 'account' },
-  { k: 'wz4', mk: 'warn' },
-  { k: 'wz5', mk: 'confirm' },
-  { k: 'wz6', mk: 'done' },
-  { k: 'wz7', mk: 'banner' }
+  { k: 'wz3', mk: 'review' },
+  { k: 'wz4', mk: 'account' },
+  { k: 'wz5', mk: 'warn' },
+  { k: 'wz6', mk: 'allow' },
+  { k: 'wz7', mk: 'confirm' },
+  { k: 'wz8', mk: 'done' },
+  { k: 'wz9', mk: 'banner' }
 ];
 let calSyncWizIdx = 0;
 function calSyncWizardMock(kind) {
@@ -7201,17 +7314,29 @@ function calSyncWizardMock(kind) {
     sync: '<div class="mk-note">' + (g ? 'آخر مزامنة: ١٢ ديسمبر' : 'Last sync: Dec 12') + '</div>' +
           '<div class="mk-chips"><span class="mk-chip">5</span><span class="mk-chip mk-hi">10</span><span class="mk-chip">15</span></div>' +
           '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة التقويم الآن' : 'Sync calendar now') + '</div>',
-    account: '<div class="mk-gtitle">اختر حسابًا</div>' +
+    review: '<div class="mk-note mk-strong">✓ ' + (g ? 'التنبيه: 10 دقائق قبل كل حصة' : 'Reminder: 10 min before each class') + '</div>' +
+            '<div class="mk-note mk-strong">🗓️ ' + (g ? 'المدة: 16 أسبوعًا' : 'Duration: 16 weeks') + '</div>' +
+            '<div class="mk-note">' + (g ? 'تُضاف الحصص إلى تقويم RLS Smart Timetable' : 'Classes go into the RLS Smart Timetable calendar') + '</div>' +
+            '<div class="mk-btn mk-hi">🚀 ' + (g ? 'فتح صفحة Google ومواصلة المزامنة' : 'Open the Google page & continue') + '</div>',
+    account: '<div class="mk-gtitle">' + (g ? 'اختر حسابًا' : 'Choose an account') + '</div>' +
+             '<div class="mk-note">' + (g ? 'للمتابعة إلى «RLS Smart Timetable»' : 'to continue to RLS Smart Timetable') + '</div>' +
              '<div class="mk-acc"><span class="mk-av">A</span> <span dir="ltr">teacher@gmail.com</span></div>' +
              '<div class="mk-acc mk-hi"><span class="mk-av mk-av2">S</span> <span dir="ltr">school.teacher@gmail.com</span></div>' +
              '<div class="mk-acc"><span class="mk-av mk-av3">＋</span> ' + (g ? 'إضافة حساب آخر' : 'Add another account') + '</div>',
     warn: '<div class="mk-gtitle">⚠️ ' + (g ? 'Google لم يوثّق هذا التطبيق' : 'Google has not verified this app') + '</div>' +
-          '<div class="mk-note">' + (g ? 'اضغط «متقدّم» ثم «الانتقال إلى صفحة المزامنة» — هذا تطبيق مدرستك.' : 'Tap Advanced → Go to the sync page — this is your school\'s app.') + '</div>' +
+          '<div class="mk-note">' + (g ? 'إذا لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.' : 'If you do not see this screen, skip this step.') + '</div>' +
           '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>' +
+          '<div class="mk-btn">' + (g ? 'متقدّم ←' : 'Advanced →') + '</div>' +
           '<div class="mk-btn mk-hi">' + (g ? 'الانتقال إلى صفحة المزامنة (غير آمن)' : 'Go to the sync page (unsafe)') + '</div>',
+    allow: '<div class="mk-gtitle">' + (g ? 'يطلب RLS Smart Timetable وصولًا إضافيًا إلى حسابك' : 'RLS Smart Timetable wants additional access to your account') + '</div>' +
+           '<div class="mk-scope"><span class="mk-av mk-av2">📅</span> ' + (g ? 'رؤية وتعديل التقويمات التي أنشأها هذا التطبيق' : 'See, edit, share, and delete the calendars you create with this app') + '</div>' +
+           '<div class="mk-scope"><span class="mk-av">✉️</span> ' + (g ? 'رؤية عنوان بريد الإلكتروني الأساسي لحسابك' : 'See your primary Google Account email address') + '</div>' +
+           '<div class="mk-note">' + (g ? 'هذا التقويم الذي ينشئه التطبيق لحصصك فقط' : 'Only the calendar this app creates for your classes') + '</div>' +
+           '<div class="mk-btn mk-hi">' + (g ? 'السماح' : 'Allow') + '</div>' +
+           '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>',
     confirm: '<div class="mk-brand">📅</div><div class="mk-gtitle">' + (g ? 'مزامنة جدولك مع Google Calendar' : 'Sync your timetable to Google Calendar') + '</div>' +
              '<div class="mk-note"><b dir="ltr">school.teacher@gmail.com</b></div>' +
-             '<div class="mk-note">✓ ' + (g ? 'تنبيه قبل كل حصة · حتى نهاية الفصل' : 'Reminder before each class · until term end') + '</div>' +
+             '<div class="mk-note">⏰ ' + (g ? 'تنبيه 10 دقائق · مدة 16 أسبوعًا' : '10 min reminder · 16 weeks') + '</div>' +
              '<div class="mk-btn mk-hi">' + (g ? 'تأكيد ومزامنة التقويم ←' : 'Confirm & sync calendar →') + '</div>',
     done: '<div class="mk-ok">✓</div><div class="mk-gtitle">' + (g ? 'تمت المزامنة بنجاح' : 'Synced successfully') + '</div>' +
           '<div class="mk-note">' + (g ? 'سلاسل الحصص أضيفت إلى تقويم «RLS Smart Timetable»' : 'Class series added to the "RLS Smart Timetable" calendar') + '</div>',
@@ -7285,12 +7410,12 @@ function calSyncWizard() {
 }
 /* the auto-shower: called when the SCHEDULE opens — shows the wizard at
  * most once a day, only when there is something to tell (never synced,
- * or the timetable changed and a re-sync is due), until "don't show
- * again" is pressed */
+ * or the timetable changed and a re-sync is due). "Don't show again"
+ * silences only the CURRENT timetable — a changed timetable re-enables
+ * the guide. Manual reopen is always available (calSyncWizardOpen). */
 function calSyncWizardMaybe() {
   try {
-    const w = calSyncWizState();
-    if (w.dismissed) return;
+    if (calSyncWizSilenced()) return;
     if (calSyncWizSeenToday()) return;
     if (!ttAlarmSessions().length) return;
     const st = calSyncGet();
@@ -7300,6 +7425,15 @@ function calSyncWizardMaybe() {
       try { calSyncWizard(); } catch (eWz) {}
     }, 500);
   } catch (e) {}
+}
+/* v2.7.1: the guide button — reopen the steps ANYTIME, even after
+ * "don't show again" (dismissed guides never lock the manual entry) */
+function calSyncWizardOpen() {
+  try {
+    const old = $('wizOv');
+    if (old) old.remove();
+  } catch (e0) {}
+  try { calSyncWizard(); } catch (eWz) {}
 }
 const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   /* RRULE BYDAY codes, Sunday-first */
 /* ── the alarm sessions, built from the SAVED timetable (what the teacher
@@ -7619,6 +7753,8 @@ function gcalModal() {
             '<div class="chips" id="gcRemChips" style="margin-top:8px"></div>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote')) + '</div>' +
             '<button id="gcSyncNow" class="btn2 primary" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
+            /* v2.7.1 — the guide is REOPENABLE anytime (never lost again) */
+            '<button id="gcWiz" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('wizGuide')) + '</button>' +
             '<button id="gcSyncRm" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
           '</div>' +
@@ -7706,6 +7842,9 @@ function gcalModal() {
    * full remove (two-tap arm → the helper's remove page), chips saved */
   const syncNowBtn = $('gcSyncNow');
   if (syncNowBtn) syncNowBtn.addEventListener('click', () => { try { calSyncOpen(syncNowBtn); } catch (eSy) {} });
+  /* v2.7.1 — دليل الخطوات مصورًا: the screenshot guide, reopenable */
+  const wizBtn = $('gcWiz');
+  if (wizBtn) wizBtn.addEventListener('click', () => { try { calSyncWizardOpen(); } catch (eWz2) {} });
   const syncRmBtn = $('gcSyncRm');
   if (syncRmBtn) {
     let rmArmT = null;
@@ -8793,7 +8932,11 @@ function myScheduleModal(full) {
         '<button id="msViewList" class="vbtn" type="button" title="' + escapeHtml(t('schedViewList')) + '" aria-label="' + escapeHtml(t('schedViewList')) + '">☰</button>' +
         '<button id="msViewGrid" class="vbtn" type="button" title="' + escapeHtml(t('schedViewGrid')) + '" aria-label="' + escapeHtml(t('schedViewGrid')) + '">▦</button>' +
       '</span>' +
-      (full ? '<button id="msFull" class="bclose" type="button" title="' + escapeHtml(t('schedCardBtn')) + '" aria-label="' + escapeHtml(t('schedCardBtn')) + '">⛶</button>' : '') +
+      /* v2.7.1 — الجدول العام lives in the FULL-TABLE header too: 📖 opens
+       * the grade timings on top of the full-screen schedule (before it,
+       * the button only existed in the card footer) */
+      (full ? '<button id="msTpl" class="bclose" type="button" title="' + escapeHtml(t('tplBtn')) + '" aria-label="' + escapeHtml(t('tplBtn')) + '">📖</button>' +
+              '<button id="msFull" class="bclose" type="button" title="' + escapeHtml(t('schedCardBtn')) + '" aria-label="' + escapeHtml(t('schedCardBtn')) + '">⛶</button>' : '') +
       '<button id="msClose" class="bclose" type="button">✕</button>' +
     '</div>' +
     '<div id="msList" class="ms-list"><div class="empty">' + escapeHtml(t('myClLoading')) + '</div></div>' +
