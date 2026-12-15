@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.6.0';
+const APP_VERSION   = '2.6.2';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -575,6 +575,8 @@ const T = {
     /* v2.3.1 — schedule view switch + templates timeline */
     schedViewList: 'List view',
     schedViewGrid: 'Table view — days as rows, session numbers in columns',
+    schedFull: 'Full-screen schedule',
+    schedFiles: 'Send files',
     tplPeriod: 'Period',
     tplBreak: 'break',
     tplPrayer: 'divided prayer break',
@@ -1252,6 +1254,8 @@ const T = {
     /* v2.3.1 — schedule view switch + templates timeline */
     schedViewList: 'عرض قائمة',
     schedViewGrid: 'عرض جدولي — الأيام صفوف وأرقام الحصص أعمدة',
+    schedFull: 'جدول بملء الشاشة',
+    schedFiles: 'إرسال ملفات',
     tplPeriod: 'الحصة',
     tplBreak: 'فسحة',
     tplPrayer: 'فسحة صلاة مقسومة',
@@ -7638,18 +7642,108 @@ function nnSessionWindow(s, dayNum) {
   if (!dur) dur = 45;
   return { start: start, end: start + dur, dur: dur };
 }
+/* ── v2.6.1 — TODAY-FIRST WEEK ────────────────────────────────────────
+ * The schedule is a forward-looking plan: it starts at TODAY (its
+ * current session marked NOW, the next one NEXT) and walks day by day
+ * into the rest of the school week. Days that already passed this week
+ * are NOT shown in the day cards or the per-day grid — the classic
+ * weekly table still shows the whole week, so nothing is hidden from
+ * anyone who wants the full paper view.
+ * The cut: a day's next occurrence (dayOff) is kept while it does not
+ * fall after the school week's last day — e.g. week Sun–Thu, today
+ * Wednesday keeps Wed, Thu and drops Sun–Tue; on Saturday everything
+ * is still ahead, so the whole week shows. */
+function ttTodayFirstDays(days) {
+  const todayNum = new Date().getDay();
+  const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+  const all = (days || []).slice().sort((a, b) => dayOff(a) - dayOff(b));
+  if (!all.length) return all;
+  const lastNum = Math.max.apply(null, all.map((d) => Number(d.dayNum) || 0));
+  const cut = ((lastNum - todayNum) + 7) % 7;
+  return all.filter((d) => dayOff(d) <= cut);
+}
+/* ── v2.6.1 — WHAT'S NEXT (one slim line, not a panel) ────────────────
+ * Sits right under the saved-copy line and answers the question the old
+ * hero used to answer, in the exact words the school asked for:
+ *   • classes still coming today → "Next: Math G7B · 2:51 PM"
+ *   • the last session of the day has finished → "Done for today —
+ *     next tomorrow 8:00 AM" / "— next Wednesday …" / "— next week
+ *     (Sunday) 8:00 AM" (the next-week wording appears whenever the
+ *     gap to the next school day crosses the weekend, Fri/Sat)
+ *   • the whole week is finished → "next week (Sunday) …" too.
+ * The full detail stays in the day cards right below; this line only
+ * points. */
+function ttNextStatusLine(days) {
+  const today = new Date();
+  const todayNum = today.getDay();
+  const nowMin = today.getHours() * 60 + today.getMinutes();
+  const ar = LANG === 'ar';
+  const names = TT_DAY_NAMES[ar ? 'ar' : 'en'];
+  const kept = ttTodayFirstDays(days || []);
+  if (!kept.length) return '';
+  const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+  let best = null;
+  kept.forEach((d) => {
+    const off = dayOff(d);
+    (d.sessions || []).forEach((s) => {
+      const st = _ttMin(s.time);
+      if (st < 0) return;
+      if (off === 0 && st <= nowMin) return;   /* today: only starts still ahead */
+      if (!best || off < best.off || (off === best.off && st < best.st)) best = { off: off, st: st, s: s, dayNum: Number(d.dayNum) || 0 };
+    });
+  });
+  if (!best) {
+    /* everything left of this school week is over → next week's first day */
+    const firstNum = Math.min.apply(null, kept.map((d) => Number(d.dayNum) || 0));
+    const off = ((firstNum - todayNum) + 7) % 7 || 7;
+    best = { off: off, st: -1, s: null, dayNum: firstNum };
+  }
+  const tm = best.st >= 0 ? fmtTime12(_min2hhmm_(best.st)) : '';
+  /* does the gap cross the weekend (Fri/Sat)? → the next school day is
+     next week, and the line says so */
+  let nextWeek = false;
+  for (let k = 1; k < best.off; k++) { const wd = (todayNum + k) % 7; if (wd === 5 || wd === 6) { nextWeek = true; break; } }
+  const dayName = escapeHtml(names[best.dayNum] || '');
+  const subjOf = best.s ? ((LANG === 'ar') ? (best.s.subjectAr || best.s.subject || '') : (best.s.subject || best.s.subjectAr || '')) : '';
+  const clsOf = best.s ? String(best.s['class'] || '') : '';
+  let txt = '';
+  let isDone = best.off > 0;
+  if (best.off === 0) {
+    /* still coming today */
+    const bits = [subjOf, clsOf].filter(Boolean).join(' ');
+    txt = (ar ? 'القادمة: ' : 'Next: ') + (bits ? escapeHtml(bits) + ' · ' : '') + tm;
+  } else {
+    /* today's sessions are over (or today is a rest day) */
+    const head = (function () {
+      const hasToday = kept.some((d) => (Number(d.dayNum) || 0) === todayNum);
+      return ar ? (hasToday ? 'انتهت حصص اليوم — ' : 'لا حصص اليوم — ')
+                : (hasToday ? 'Done for today — ' : 'No sessions today — ');
+    })();
+    const when = best.off === 1
+      ? (ar ? 'القادمة غدًا ' + tm : 'next tomorrow ' + tm)
+      : nextWeek
+        ? (ar ? 'الأسبوع القادم (' + dayName + ') ' + tm : 'next week (' + dayName + ') ' + tm)
+        : (ar ? 'القادمة ' + dayName + ' ' + tm : 'next ' + dayName + ' ' + tm);
+    txt = head + when;
+  }
+  if (!txt) return '';
+  return '<div class="tt-next' + (isDone ? ' is-done' : '') + '">' +
+    '<svg class="ic"><use href="#i-clock"/></svg>' + txt + '</div>';
+}
 function myScheduleHtml(days, opts) {
   opts = opts || {};
   const todayNum = new Date().getDay();
   const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-  /* v1.5.3: order days by their NEXT OCCURRENCE from today — today first,
-   * then tomorrow, then the following days of the school week. The old
-   * comparator sorted by raw day number, so on a Wednesday the list ran
-   * Wed → Sun → Mon → Tue → Thu (jumping to Sunday right after today).
-   * Now it runs Wed → Thu → Sun → Mon → Tue — a real calendar sequence. */
+  /* v2.6.1: TODAY-FIRST, past days dropped — the list starts at today
+   * (its running class marked NOW, its next class NEXT) and walks the
+   * rest of the school week: today → next day → next … Yesterday and
+   * the days before it no longer fill the top of the screen; the
+   * classic weekly table still shows the whole week for anyone who
+   * wants it. */
+  const ordered = ttTodayFirstDays(days);
+  /* days ahead of today (0 = today) — drives the date label of each card */
   const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
-  const ordered = days.slice().sort((a, b) => dayOff(a) - dayOff(b));
   const out = ordered.map((d) => {
     const dayNum = Number(d.dayNum) || 0;
     const isToday = dayNum === todayNum;
@@ -7660,6 +7754,15 @@ function myScheduleHtml(days, opts) {
     const dt = new Date(base0.getTime() + dayOff(d) * 86400000);
     const ddate = dt.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
     const sessions = (d.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
+    /* v2.6.1 — period numbers: one number per distinct start time of the
+     * day (1, 2, 3 …), shared by parallel sessions at the same minute —
+     * the same numbering the per-day grid card prints in its header */
+    const slotNo = {};
+    let slotN = 0;
+    sessions.forEach((s) => {
+      const k = String(s.time || '');
+      if (k && !(k in slotNo)) slotNo[k] = ++slotN;
+    });
     /* today: mark the class happening NOW and the NEXT one to start —
      * v2.3.0: real class lengths (calmeta + the cancelled-break shift),
      * not a fixed 45-minute guess */
@@ -7688,6 +7791,11 @@ function myScheduleHtml(days, opts) {
       const isNext = !isNow && !!nextSet[i];
       const badge = isNow ? '<span class="now">' + escapeHtml(t('myClNow')) + '</span>'
                   : isNext ? '<span class="next">' + escapeHtml(t('myClNext')) + '</span>' : '';
+      /* v2.6.1 — the session NUMBER on every row: sessions that share a
+       * start time share one number (the period), matching the numbered
+       * header of the per-day grid cards */
+      const no = slotNo[String(s.time || '')] || '';
+      const pnum = no ? '<span class="pnum">' + no + '</span>' : '';
       /* v2.0.0 — special-teacher DUTY row: under the class line, the class
        * teacher's name + phone — one tap to CALL, one tap to COPY */
       let dutyHtml = '';
@@ -7705,6 +7813,7 @@ function myScheduleHtml(days, opts) {
       }
       return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + '">' +
              '<span class="tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
+             pnum +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
              badge +
              (_clsBadge_(s['class'])) +
@@ -7719,8 +7828,11 @@ function myScheduleHtml(days, opts) {
   }).join('');
   /* v2.6.0: the NOW & NEXT hero is gone — the day cards ARE the schedule,
    * today's running class is marked NOW in place, and opening (or the
-   * ⏱ NOW chip) slides straight to it (schedJumpToNow). */
-  return ttSavedLine(opts) + out;
+   * ⏱ NOW chip) slides straight to it (schedJumpToNow).
+   * v2.6.1: one slim "what's next" line under the saved-copy line —
+   * classes coming today, or "done for today — next tomorrow / next
+   * week (Sunday)" after the last session ends. */
+  return ttSavedLine(opts) + ttNextStatusLine(days) + out;
 }
 /* ── v2.3.1 — TWO SCHEDULE VIEWS ────────────────────────────────────
  * 'list' (default): the day cards above — one card per day.
@@ -7730,6 +7842,20 @@ function myScheduleHtml(days, opts) {
  *          phone and both surfaces (home modal + settings card) follow
  *          it; the list stays the default for everyone. */
 const LS_SCHED_VIEW = 'rls_pwa_schedview_v1';
+/* ── v2.6.2 — FULL-SCREEN SCHEDULE MODE ─────────────────────────────
+ * Most people open the app FOR the schedule, so the schedule can also
+ * be a full-screen PAGE instead of a small modal card. Saved per phone
+ * ('1' = full): when on, every schedule entry point (home button,
+ * reminder deep link, settings card) opens the full view, and the app
+ * itself boots straight INTO it (once the teacher code is known).
+ * "Send files" and the school portal stay one tap away in its footer. */
+const LS_SCHED_FULL = 'rls_pwa_schedfull_v1';
+function scheduleFullGet() {
+  try { return localStorage.getItem(LS_SCHED_FULL) === '1'; } catch (e) { return false; }
+}
+function scheduleFullSet(v) {
+  try { localStorage.setItem(LS_SCHED_FULL, v ? '1' : '0'); } catch (e) {}
+}
 function scheduleViewGet() {
   try {
     const v = localStorage.getItem(LS_SCHED_VIEW);
@@ -7825,7 +7951,7 @@ function myScheduleGridHtml(days, opts) {
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
         (isDuty && s.duty && s.duty.name
-          ? '<span class="dty">👤 ' + escapeHtml(s.duty.name) +
+          ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' +
             (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
             '</span>'
           : '') +
@@ -7856,7 +7982,11 @@ function myScheduleGridHtml(days, opts) {
   const perDay = weekOrder.some((d) => (d.sessions || []).some((s) => !!s.duty));
   let tableHtml;
   if (perDay) {
-    tableHtml = weekOrder.map((d) => {
+    /* v2.6.1: the per-day cards follow the SAME today-first order as the
+     * list — today on top (NOW marked in place), then the next day, then
+     * the next; days that already passed this week are dropped here too
+     * (the classic weekly table below keeps the whole week). */
+    tableHtml = ttTodayFirstDays(weekOrder).map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
       /* v2.5.0 — the day's next start time: the slot that lights NEXT */
@@ -7927,8 +8057,10 @@ function myScheduleGridHtml(days, opts) {
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }
   /* v2.6.0: hero removed here too — the grid opens ON the running class
-   * (auto-scroll) instead of under a panel that repeated it. */
-  return ttSavedLine(opts) + tableHtml;
+   * (auto-scroll) instead of under a panel that repeated it.
+   * v2.6.1: the same slim "what's next" line — "done for today — next
+   * tomorrow / next week (Sunday)" — sits under the saved-copy line. */
+  return ttSavedLine(opts) + ttNextStatusLine(days) + tableHtml;
 }
 async function fetchMyTimetable() {
   const id = notifTeacherId();
@@ -8046,11 +8178,14 @@ async function notifMyClassesLoad(force) {
  *    dark AND light themes), compact chip grid, 12-hour times. Same data
  *    as the Settings card, plus Refresh and the self-test button (no
  *    admin token — it only ever reaches this phone). ── */
-function myScheduleModal() {
+function myScheduleModal(full) {
+  /* v2.6.2 — no argument = follow the saved schedule mode (full-screen or
+   * card); callers can force one with true/false. */
+  if (typeof full === 'undefined') full = scheduleFullGet();
   if ($('msOv')) return;
   const ov = document.createElement('div');
   ov.id = 'msOv';
-  ov.className = 'ms-ov';
+  ov.className = 'ms-ov' + (full ? ' fullscr' : '');
   const card = document.createElement('div');
   card.className = 'ms-card';
   card.innerHTML =
@@ -8083,6 +8218,17 @@ function myScheduleModal() {
      * (days, period starts, duration, breaks) straight on the schedule */
     '<div class="ms-foot">' +
       '<button id="msTpl" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('tplBtn')) + '</button>' +
+    '</div>' +
+    /* v2.6.2: the MODE row — in full-screen mode "send files" and the
+     * school portal stay one tap away (files: leave the schedule and open
+     * the chooser; portal: opens in a browser tab, schedule stays); the
+     * ⛶ toggle switches between the full-screen page and the old card */
+    '<div class="ms-foot">' +
+      (full
+        ? '<button id="msFiles" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-upload"/></svg> ' + escapeHtml(t('schedFiles')) + '</button>' +
+          '<button id="msPortal" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-globe"/></svg> ' + escapeHtml(t('portalLbl')) + '</button>' +
+          '<button id="msFull" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-monitor"/></svg> ✓ ' + escapeHtml(t('schedFull')) + '</button>'
+        : '<button id="msFull" class="btn2 primary" type="button" style="flex:1"><svg class="ic"><use href="#i-monitor"/></svg> ' + escapeHtml(t('schedFull')) + '</button>') +
     '</div>';
   ov.appendChild(card);
   document.body.appendChild(ov);
@@ -8098,6 +8244,26 @@ function myScheduleModal() {
   $('msTest').addEventListener('click', () => notifTestReminder('msTest'));
   /* v2.3.0: grade timings — one tap from the schedule */
   $('msTpl').addEventListener('click', () => { try { gradeTemplatesModal(); } catch (eTp) {} });
+  /* v2.6.2: the ⛶ schedule-mode toggle — flips the saved mode and reopens
+   * the schedule in the other shape (full page ⇄ card) in the same place */
+  const msFullBtn = $('msFull');
+  if (msFullBtn) msFullBtn.addEventListener('click', () => {
+    try { scheduleFullSet(!full); } catch (eFs) {}
+    try { ov.remove(); } catch (eFr) {}
+    try { myScheduleModal(scheduleFullGet()); } catch (eFo) {}
+  });
+  /* v2.6.2: send files — leave the schedule and open the file chooser in
+   * the same tap (the chooser needs a user gesture; this click is one) */
+  const msFilesBtn = $('msFiles');
+  if (msFilesBtn) msFilesBtn.addEventListener('click', () => {
+    try { ov.remove(); } catch (eFo2) {}
+    try { const pb = $('pickBtn'); if (pb) pb.click(); } catch (ePf) {}
+  });
+  /* v2.6.2: the school portal — opens in a browser tab, the schedule stays */
+  const msPortalBtn = $('msPortal');
+  if (msPortalBtn) msPortalBtn.addEventListener('click', () => {
+    try { openPortal(); } catch (ePo) {}
+  });
   /* v2.2.0: the class-alarms button opens the calendar SETTINGS modal —
    * the user changes what they need there (reminder times, repeat range),
    * then adds the file from inside it */
@@ -9895,6 +10061,19 @@ wire('uploadBtn', 'click', async () => {
   setTimeout(() => { try { calMetaRefresh(); } catch (ePh1) {} }, 3600);
   setTimeout(() => { try { specialRefresh(); } catch (ePh2) {} }, 3800);   /* v1.9.0 */
   setTimeout(() => { try { renderCalUpdBanner(); } catch (ePh2) {} }, 1200);
+  /* v2.6.2: most people open the app FOR the schedule — when the
+     full-screen schedule MODE is on and this phone already knows the
+     teacher code, the app boots straight INTO the schedule. The #schedule
+     reminder deep link still wins when present (it fires earlier); a
+     first visit with no code yet lands on home and asks once, as usual. */
+  setTimeout(() => {
+    try {
+      if (!scheduleFullGet()) return;
+      if ($('msOv')) return;
+      if (!notifTeacherId() && !notifCurrentName()) return;
+      myScheduleModal(true);
+    } catch (eSf) {}
+  }, 900);
   /* v2.1.0: the admin token (and the server URL) are back in their boxes
    * the moment the app opens — admin actions always find them */
   setTimeout(() => { try { notifAdminTokenRestore(); } catch (eTk) {} }, 500);

@@ -860,6 +860,15 @@
   .ms-hd .ic{width:17px;height:17px;color:var(--bl)}
   .ms-hd .bclose{margin-inline-start:auto}
   .ms-list{overflow-y:auto;margin-top:8px;flex:1;min-height:100px;-webkit-overflow-scrolling:touch}
+  /* v2.6.2 — FULL-SCREEN SCHEDULE MODE: the same schedule as a PAGE —
+     no backdrop, no rounded card: the whole viewport (100dvh, safe-area
+     aware). Saved per phone (rls_pwa_schedfull_v1); "send files" and the
+     school portal stay one tap away in the footer row. */
+  .ms-ov.fullscr{padding:0;background:var(--b2);backdrop-filter:none;align-items:stretch}
+  .ms-ov.fullscr .ms-card{width:100%;max-width:none;height:100vh;height:100dvh;
+    max-height:none;border-radius:0;border:none;box-shadow:none;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .ms-ov.fullscr .ms-hd{padding-bottom:2px}
   .ms-day{margin-top:8px}
   .ms-day:first-child{margin-top:2px}
   .ms-day-hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--t1);margin-bottom:4px}
@@ -964,6 +973,25 @@
   .tt-row.is-now{background:rgba(62,207,142,.07)}
   .tt-row.is-next{background:var(--acc-soft)}
   .tt-day.today .tt-row.is-now .tm,.tt-day.today .tt-row.is-next .tm{color:var(--t0)}
+  /* v2.6.1 — the session/period number chip on every schedule row:
+     sessions sharing a start time share one number, the same numbering
+     the per-day grid card prints in its header */
+  .tt-row .pnum{flex-shrink:0;font-size:10px;font-weight:800;color:var(--bl);
+    background:var(--acc-soft);border:1px solid var(--bd2);border-radius:6px;
+    min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+    padding:0 4px;box-sizing:border-box}
+  .tt-row.is-now .pnum{color:var(--gn);background:rgba(62,207,142,.12);
+    border-color:rgba(62,207,142,.4)}
+  .tt-row.is-next .pnum{border-color:rgba(94,139,255,.45)}
+  /* v2.6.1 — the slim WHAT'S NEXT line (one line, not a panel): classes
+     still coming today, or "done for today — next tomorrow / next week
+     (Sunday)" once the last session ends */
+  .tt-next{display:flex;align-items:center;gap:7px;margin:6px 2px 0;padding:7px 11px;
+    border-radius:10px;font-size:11.5px;font-weight:700;color:var(--bl);
+    background:var(--acc-soft);border:1px solid rgba(94,139,255,.35);line-height:1.4}
+  .tt-next .ic{width:13px;height:13px;flex-shrink:0}
+  .tt-next.is-done{color:var(--t1);background:var(--b3);border-color:var(--bd)}
+  .tt-next.is-done .ic{color:var(--t2)}
   .tt-empty{font-size:12.5px;color:var(--t2);padding:10px 12px 12px;text-align:center}
 
   /* ── v2.3.0: NOW & NEXT hero — the first thing on the schedule: the
@@ -1157,22 +1185,38 @@
   /* in a multi-session cell, alternate the tint so stacked cards never
      read as one tall card */
   .tt-cellbox + .tt-cellbox:nth-of-type(even){background:var(--b3)}
+  /* v2.6.1 — UNIFORM CARD SIZE: every session card gets the same height
+     regardless of how long the subject or the teacher's name is —
+     the subject is a fixed 2-line block (clamped), the duty teacher's
+     name a fixed 2-line block (clamped), so short and long names no
+     longer make neighbouring cards different sizes */
   .tt-cellbox .sb{font-size:12.5px;font-weight:650;line-height:1.35;color:var(--t0);
-    white-space:normal;word-break:break-word;text-align:center}
+    white-space:normal;word-break:break-word;text-align:center;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    height:calc(1.35em * 2);-webkit-box-align:center}
   /* v2.4.2 — class chip is FULL WIDTH (was align-self:flex-start = shrink) */
   .tt-cellbox .cl{align-self:stretch;width:auto;box-sizing:border-box;
     text-align:center;font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;
     margin-inline:-10px}   /* v2.5.0 — class band spans the card edge to edge */
-  /* v2.6.0 — duty name wraps (was nowrap+ellipsis: long teacher names
-     clipped mid-word); flex keeps the 👤 + name centered when short */
+  /* v2.6.1 — duty name wraps (was nowrap+ellipsis: long teacher names
+     clipped mid-word); flex keeps the 👤 + name centered when short.
+     The name itself (.dtn) is a FIXED 2-line block: long names clamp
+     with an ellipsis on the second line, short ones center in the same
+     space — every duty card ends up exactly the same height */
   .tt-cellbox .dty{font-size:10.5px;color:var(--t1);line-height:1.3;display:flex;
     align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%;
     white-space:normal;word-break:break-word;text-align:center}
+  .tt-cellbox .dtn{flex:1 1 0;min-width:0;font-weight:600;color:var(--t1);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    height:calc(1.3em * 2);-webkit-box-align:center;word-break:break-word}
   .tt-cellbox .dty b{color:var(--t0);font-weight:650}
   /* v2.4.2 — call button stays FULL CARD WIDTH (the card now = the cell's
-     content width, so this really is card width, not td width) */
+     content width, so this really is card width, not td width)
+     v2.6.1 — SAME WIDTH AS THE CLASS BAND: the call button gets the same
+     negative margins as the class chip, so both span the card edge to
+     edge — no more inset button under a full-bleed chip */
   .tt-cellbox .dtel{display:flex;align-items:center;justify-content:center;gap:6px;
-    width:100%;min-height:34px;padding:5px 10px;border-radius:8px;box-sizing:border-box;
+    width:calc(100% + 20px);margin-inline:-10px;min-height:34px;padding:5px 10px;border-radius:8px;box-sizing:border-box;
     background:var(--acc-soft);border:1px solid rgba(94,139,255,.45);
     color:var(--bl);font-size:12.5px;font-weight:650;line-height:1;text-decoration:none;
     flex-shrink:0;margin-top:3px;align-self:stretch}
@@ -2187,7 +2231,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.6.0';
+  window.__HTML_VER = '2.6.2';
 </script>
 <script src="/app.js?v=55"></script>
 </body>
