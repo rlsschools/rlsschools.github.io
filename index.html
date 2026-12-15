@@ -754,6 +754,9 @@
     background:var(--bl);color:#fff;font:600 14.5px/1 inherit;box-shadow:0 8px 22px rgba(0,0,0,.4)}
   #installPill .ic{width:17px;height:17px}
   #installPill:active{transform:scale(.97)}
+  /* v2.6.3: the pill never floats over the schedule overlay — the
+     full-screen mode is "just the schedule" */
+  body:has(.ms-ov) #installPill{display:none!important}
   /* v1.5.3: iOS install pill — iOS never fires the PWA prompt, so iPhone
      users get their own visible door to the step-by-step dialog */
   #iosInstallPill{position:fixed;bottom:16px;inset-inline-start:16px;z-index:96;display:none;
@@ -1209,6 +1212,14 @@
   .tt-cellbox .dtn{flex:1 1 0;min-width:0;font-weight:600;color:var(--t1);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     height:calc(1.3em * 2);-webkit-box-align:center;word-break:break-word}
+  /* v2.6.3 — IDENTICAL CARD SIZES, no exceptions: a duty box without a
+     phone number shows a dimmed "no number yet" placeholder in place of
+     the call button (same 34px row → same card height), and the
+     teacher's OWN boxes carry an invisible ghost of the contact + call
+     rows so every card in the grid is exactly the same size */
+  .tt-cellbox .dtel-none{color:var(--t2);background:var(--b3);
+    border:1px dashed var(--bd2);font-size:10.5px;cursor:default}
+  .tt-cellbox .dty-ghost{visibility:hidden}
   .tt-cellbox .dty b{color:var(--t0);font-weight:650}
   /* v2.4.2 — call button stays FULL CARD WIDTH (the card now = the cell's
      content width, so this really is card width, not td width)
@@ -2231,7 +2242,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.6.2';
+  window.__HTML_VER = '2.6.3';
 </script>
 <script src="/app.js?v=55"></script>
 </body>

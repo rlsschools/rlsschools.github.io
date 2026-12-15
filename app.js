@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.6.2';
+const APP_VERSION   = '2.6.3';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -565,8 +565,8 @@ const T = {
     nnJumpShort: 'Go to now',
     nnNowMany: '{n} classes running now',
     nnAtOnce: '{n} classes at the same time',
-    tplBtn: 'Grade timings (templates)',
-    tplTitle: 'Grades — general timings',
+    tplBtn: 'General timetable',
+    tplTitle: 'General timetable — grade timings',
     tplLoading: 'Loading the school templates…',
     tplErr: 'Could not load the grade templates',
     tplEngineFail: 'The school server does not have the updated timetable engine yet — the admin must paste the current gas/Timetable.js into the Apps Script project and deploy a new version (Deploy → Manage deployments → New version), then try again.',
@@ -577,6 +577,7 @@ const T = {
     schedViewGrid: 'Table view — days as rows, session numbers in columns',
     schedFull: 'Full-screen schedule',
     schedFiles: 'Send files',
+    schedCardBtn: 'Back to card view',
     tplPeriod: 'Period',
     tplBreak: 'break',
     tplPrayer: 'divided prayer break',
@@ -639,6 +640,9 @@ const T = {
     calEasyNote: 'One tap: the calendar app opens with EVERY class already filled in — all weeks until term end, each with its own reminder time. Press Save / Add-all there once and you are done. No account, no approval, works offline.',
     calAddShort: 'Add ALL to calendar',
     calRemoveShort: 'Remove all',
+    calTestClearBtn: 'Remove test reminder',
+    calTestClearNote: 'Cancels the offline-reminder test and clears every test notification.',
+    calTestClearDone: 'Test reminder removed — notifications cleared',
     calRemoveBtn: 'Remove all my class alarms',
     calRemoveNote: 'Makes a remove-file with the SAME classes — importing it deletes them from your calendar. iPhone tip: if you added them into their own “RLS classes” calendar, just delete that calendar instead.',
     calRemoveDone: 'Remove-file saved — open it (Files → tap the file → Add/Import) and the classes will be deleted from your calendar',
@@ -1244,8 +1248,8 @@ const T = {
     nnJumpShort: 'اذهب إلى الآن',
     nnNowMany: '{n} حصص جارية الآن',
     nnAtOnce: '{n} حصص في نفس الوقت',
-    tplBtn: 'قوالب الصفوف (التوقيتات)',
-    tplTitle: 'الصفوف — التوقيت العام',
+    tplBtn: 'الجدول العام',
+    tplTitle: 'الجدول العام — توقيتات الصفوف',
     tplLoading: 'تُحمَّل قوالب المدرسة…',
     tplErr: 'تعذّر تحميل قوالب الصفوف',
     tplEngineFail: 'خادم المدرسة لا يحتوي على محرك الجدول المحدَّث بعد — يجب تحديث ملف Timetable.gs في Apps Script: الصق gas/Timetable.js المحدَّث ثم Deploy → Manage deployments → Version: New version، ثم أعد المحاولة.',
@@ -1256,6 +1260,7 @@ const T = {
     schedViewGrid: 'عرض جدولي — الأيام صفوف وأرقام الحصص أعمدة',
     schedFull: 'جدول بملء الشاشة',
     schedFiles: 'إرسال ملفات',
+    schedCardBtn: 'عودة إلى البطاقة',
     tplPeriod: 'الحصة',
     tplBreak: 'فسحة',
     tplPrayer: 'فسحة صلاة مقسومة',
@@ -1314,6 +1319,9 @@ const T = {
     calEasyNote: 'بضغطة واحدة: يفتح تطبيق التقويم وكل حصصك جاهزة فيه — كل الأسابيع حتى نهاية الفصل، ولكل حصة وقت تذكيرها. اضغط «حفظ / إضافة الكل» هناك مرة واحدة وينتهي الأمر. بلا حساب، وبلا موافقات، ويعمل بدون إنترنت.',
     calAddShort: 'أضف الكل إلى التقويم',
     calRemoveShort: 'أزل الكل',
+    calTestClearBtn: 'حذف تنبيه التجربة',
+    calTestClearNote: 'يلغي اختبار المنبهات المحلية ويحذف جميع إشعارات التجربة.',
+    calTestClearDone: 'أُزيل تنبيه التجربة — تم تنظيف الإشعارات',
     calRemoveBtn: 'أزل كل منبّهات حصصي',
     calRemoveNote: 'يُنشئ ملف إزالة بنفس الحصص — استورده فتُحذف من التقويم. ملاحظة آيفون: إن أضفتها في تقويم «حصص RLS» الخاص، احذف ذلك التقويم كله بضغطة واحدة.',
     calRemoveDone: 'تم حفظ ملف الإزالة — افتحه (الملفات ← اضغط الملف ← إضافة/استيراد) فتُحذف الحصص من تقويمك',
@@ -6595,7 +6603,11 @@ function schedJumpTarget(box) {
          box.querySelector('.tt-row.is-next') ||
          box.querySelector('td.is-next') ||
          box.querySelector('.tt-day.today') ||
-         box.querySelector('.tt-daycard.today');
+         box.querySelector('.tt-daycard.today') ||
+         /* v2.6.3: today's card may be GONE (its sessions finished — the
+            schedule starts at the next day) → land on the first card */
+         box.querySelector('.tt-row') ||
+         box.querySelector('.tt-daycard');
 }
 function schedJumpToNow(box) {
   if (!box) return false;
@@ -7170,8 +7182,16 @@ function gcalModal() {
           '<div class="gc-or">—</div>' +
           '<button id="gcRemove" class="btn2" type="button" style="width:100%"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calRemoveBtn')) + '</button>' +
           '<div class="set-note">' + escapeHtml(t('calRemoveNote')) + '</div>' +
+          /* v2.6.3 — remove ALL test notifications: cancels the pending
+             offline-reminder test, clears its saved fire time and closes
+             every notification carrying the test tag (incl. triggered) */
+          '<button id="gcTestClear" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calTestClearBtn')) + '</button>' +
+          '<div class="set-note">' + escapeHtml(t('calTestClearNote')) + '</div>' +
           '<div class="set-note" id="gcIcsHint">' + escapeHtml(t(hintKey)) + '</div>'
-        : '<div class="empty">' + escapeHtml(t('gcalNone')) + '</div>'
+        : '<div class="empty">' + escapeHtml(t('gcalNone')) + '</div>' +
+          /* v2.6.3: the test-notify cleanup is reachable even with no
+             alarm sessions yet */
+          '<button id="gcTestClear" class="btn2" type="button" style="width:100%;margin-top:10px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calTestClearBtn')) + '</button>'
       ) +
     '</div>';
   ov.appendChild(card);
@@ -7184,6 +7204,15 @@ function gcalModal() {
   if (updBtn) updBtn.addEventListener('click', () => { try { ttExportIcsUpdate(); } catch (eUd) {} });
   const rmBtn = $('gcRemove');
   if (rmBtn) rmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eRm) {} });
+  /* v2.6.3 — remove ALL test notifications: cancel the pending offline
+   * test, clear its saved fire time and close every test-tagged
+   * notification (the toast confirms even when nothing was armed) */
+  const tclrBtn = $('gcTestClear');
+  if (tclrBtn) tclrBtn.addEventListener('click', () => {
+    try { remTestCancel(); } catch (eTc) {}
+    try { remTestClearStorage(); remTestRender(); } catch (eTs) {}
+    try { toast(t('calTestClearDone'), 'ok'); } catch (eTt) {}
+  });
   if (!n) return;
   /* the reminder-times block — the teacher's three numbers, editable in place */
   const gcShow = (el, txt, ok) => {
@@ -7654,13 +7683,35 @@ function nnSessionWindow(s, dayNum) {
  * Wednesday keeps Wed, Thu and drops Sun–Tue; on Saturday everything
  * is still ahead, so the whole week shows. */
 function ttTodayFirstDays(days) {
-  const todayNum = new Date().getDay();
+  const now = new Date();
+  const todayNum = now.getDay();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
   const all = (days || []).slice().sort((a, b) => dayOff(a) - dayOff(b));
   if (!all.length) return all;
   const lastNum = Math.max.apply(null, all.map((d) => Number(d.dayNum) || 0));
   const cut = ((lastNum - todayNum) + 7) % 7;
-  return all.filter((d) => dayOff(d) <= cut);
+  let kept = all.filter((d) => dayOff(d) <= cut);
+  /* v2.6.3 — TODAY LEAVES THE SCHEDULE TOO once its last session has
+   * finished: the "now" of a finished day is empty, so showing the day
+   * first answers nothing. The schedule then STARTS AT THE NEXT DAY
+   * (tomorrow, or the next school day) while the slim what's-next line
+   * above it still says "done for today — next tomorrow / next week".
+   * A session is finished when its real end (calmeta duration + the
+   * cancelled-break shift, else start + 45) has passed. */
+  const todayDay = kept.find((d) => (Number(d.dayNum) || 0) === todayNum);
+  if (todayDay) {
+    const ss = todayDay.sessions || [];
+    const over = ss.length
+      ? ss.every((s) => {
+          let end = _ttMin(s.time) + 45;
+          try { const w = nnSessionWindow(s, todayNum); if (w && w.end > 0) end = w.end; } catch (eW) {}
+          return end <= nowMin;
+        })
+      : true;                     /* no sessions today → nothing to stay for */
+    if (over) kept = kept.filter((d) => d !== todayDay);
+  }
+  return kept;
 }
 /* ── v2.6.1 — WHAT'S NEXT (one slim line, not a panel) ────────────────
  * Sits right under the saved-copy line and answers the question the old
@@ -7715,7 +7766,10 @@ function ttNextStatusLine(days) {
   } else {
     /* today's sessions are over (or today is a rest day) */
     const head = (function () {
-      const hasToday = kept.some((d) => (Number(d.dayNum) || 0) === todayNum);
+      /* v2.6.3: check the RAW days for today — the kept list drops today's
+         card the moment its last session ends, and "done for today" must
+         still say so (vs "no sessions today" on a rest day) */
+      const hasToday = (days || []).some((d) => (Number(d.dayNum) || 0) === todayNum);
       return ar ? (hasToday ? 'انتهت حصص اليوم — ' : 'لا حصص اليوم — ')
                 : (hasToday ? 'Done for today — ' : 'No sessions today — ');
     })();
@@ -7848,7 +7902,10 @@ const LS_SCHED_VIEW = 'rls_pwa_schedview_v1';
  * ('1' = full): when on, every schedule entry point (home button,
  * reminder deep link, settings card) opens the full view, and the app
  * itself boots straight INTO it (once the teacher code is known).
- * "Send files" and the school portal stay one tap away in its footer. */
+ * v2.6.3 — the full view is MAXIMUM CLEAN: just the schedule, the
+ * list ⇄ table switch, a small ⛶ back-to-card button and the ✕ that
+ * clears the screen — no footer rows at all (files and portal stay on
+ * the main page, card mode keeps its three-button footer). */
 const LS_SCHED_FULL = 'rls_pwa_schedfull_v1';
 function scheduleFullGet() {
   try { return localStorage.getItem(LS_SCHED_FULL) === '1'; } catch (e) { return false; }
@@ -7947,21 +8004,35 @@ function myScheduleGridHtml(days, opts) {
       const boxNow = isToday && w && w.start >= 0 && w.start <= nowMin && nowMin < w.end;
       const boxNext = isToday && nextSt >= 0 && _ttMin(s.time) === nextSt;
       const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
+      /* v2.6.3 — IDENTICAL CARD SIZES, no exceptions: every box carries the
+       * same skeleton — subject block (fixed 2 lines) + class band +
+       * contact row (fixed 2 lines) + call row (34px).
+       *   • duty with a number → the real one-tap call button
+       *   • duty WITHOUT a number → a dimmed "no number yet" placeholder,
+       *     same size, so its card is exactly as tall as the others
+       *   • the teacher's OWN session (no contact at all) → an invisible
+       *     ghost of the same rows, reserving the identical height */
+      const callRow = isDuty && s.duty && s.duty.name
+        ? (ph
+          ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>'
+          : '<span class="dtel dtel-none" aria-hidden="true">' + escapeHtml(t('spNoPhone')) + '</span>')
+        : '';
+      const contactRow = isDuty && s.duty && s.duty.name
+        ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' + callRow + '</span>'
+        : '<span class="dty dty-ghost" aria-hidden="true"><span class="dtn"></span><span class="dtel"></span></span>';
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext && !boxNow ? ' is-next' : '') + '">' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
-        (isDuty && s.duty && s.duty.name
-          ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' +
-            (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>' : '') +
-            '</span>'
-          : '') +
+        contactRow +
         '</div>';
     };
     let inner;
-    if (multi || hasDuty) {
+    /* v2.6.3: in the per-day cards EVERY cell is boxed (own-only cells too)
+     * so the whole day reads as one uniform grid; the classic weekly table
+     * keeps the normal teacher's plain flat cell — no boxes, no noise */
+    if (perDay || multi || hasDuty) {
       inner = list.map(mkBox).join('');
     } else {
-      /* the normal teacher's plain cell — no boxes, no noise */
       const s = list[0];
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
@@ -8189,89 +8260,67 @@ function myScheduleModal(full) {
   const card = document.createElement('div');
   card.className = 'ms-card';
   card.innerHTML =
+    /* v2.6.3 — THE HEADER: card mode keeps the ⏱ NOW chip; full-screen
+       mode is stripped to what the school asked for — the schedule
+       itself, the list ⇄ table switch, a small ⛶ back-to-card button
+       and the ✕ that just clears the screen. NO footer rows at all in
+       full-screen mode. */
     '<div class="ms-hd">' +
       '<svg class="ic"><use href="#i-clock"/></svg>' +
       '<b style="flex:1">' + escapeHtml(t('mySchedTitle')) + '</b>' +
-      /* v2.6.0: the ⏱ NOW chip — one tap slides the list/grid to the class
-         running now (the old hero panel on top is gone) — then the
-         list ⇄ table switch, saved on this phone */
       '<span class="vseg" role="group">' +
-        '<button id="msNow" class="vbtn vbtn-now" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '"><svg class="ic"><use href="#i-focus"/></svg>' + escapeHtml(t('myClNow')) + '</button>' +
+        (full ? '' :
+          '<button id="msNow" class="vbtn vbtn-now" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '"><svg class="ic"><use href="#i-focus"/></svg>' + escapeHtml(t('myClNow')) + '</button>') +
         '<button id="msViewList" class="vbtn" type="button" title="' + escapeHtml(t('schedViewList')) + '" aria-label="' + escapeHtml(t('schedViewList')) + '">☰</button>' +
         '<button id="msViewGrid" class="vbtn" type="button" title="' + escapeHtml(t('schedViewGrid')) + '" aria-label="' + escapeHtml(t('schedViewGrid')) + '">▦</button>' +
       '</span>' +
+      (full ? '<button id="msFull" class="bclose" type="button" title="' + escapeHtml(t('schedCardBtn')) + '" aria-label="' + escapeHtml(t('schedCardBtn')) + '">⛶</button>' : '') +
       '<button id="msClose" class="bclose" type="button">✕</button>' +
     '</div>' +
     '<div id="msList" class="ms-list"><div class="empty">' + escapeHtml(t('myClLoading')) + '</div></div>' +
-    /* v2.2.0: the home button opens the CALENDAR SETTINGS modal — change
-     * the reminder times / the repeat range there, then add. The one-tap
-     * file is inside that modal, so nothing is lost. */
-    '<div class="ms-foot" style="margin-bottom:6px">' +
-      '<button id="msAddAll" class="btn2 primary" type="button" style="flex:1.4"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('msCalSet')) + '</button>' +
-      '<button id="msRemoveAll" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calRemoveShort')) + '</button>' +
-    '</div>' +
-    '<div class="ms-foot">' +
-      '<button id="msRefresh" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-refresh"/></svg> ' + escapeHtml(t('myClRefresh')) + '</button>' +
-      '<button id="msTest" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-flask"/></svg> ' + escapeHtml(t('myClTestLbl')) + '</button>' +
-    '</div>' +
-    /* v2.3.0: the grade-templates button — every grade's general timing
-     * (days, period starts, duration, breaks) straight on the schedule */
-    '<div class="ms-foot">' +
-      '<button id="msTpl" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('tplBtn')) + '</button>' +
-    '</div>' +
-    /* v2.6.2: the MODE row — in full-screen mode "send files" and the
-     * school portal stay one tap away (files: leave the schedule and open
-     * the chooser; portal: opens in a browser tab, schedule stays); the
-     * ⛶ toggle switches between the full-screen page and the old card */
-    '<div class="ms-foot">' +
-      (full
-        ? '<button id="msFiles" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-upload"/></svg> ' + escapeHtml(t('schedFiles')) + '</button>' +
-          '<button id="msPortal" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-globe"/></svg> ' + escapeHtml(t('portalLbl')) + '</button>' +
-          '<button id="msFull" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-monitor"/></svg> ✓ ' + escapeHtml(t('schedFull')) + '</button>'
-        : '<button id="msFull" class="btn2 primary" type="button" style="flex:1"><svg class="ic"><use href="#i-monitor"/></svg> ' + escapeHtml(t('schedFull')) + '</button>') +
-    '</div>';
+    (full ? '' :
+      /* v2.6.3 — the CARD-ONLY footer: exactly THREE buttons —
+       * "class alarms" (opens the calendar/reminder settings modal, which
+       * also holds the remove-test action and the remove-all file), the
+       * grade timings renamed "الجدول العام", and the ⛶ full-screen
+       * switch. Refresh is gone (opening the schedule already refreshes
+       * in the background); the test button lives in the settings card. */
+      '<div class="ms-foot" style="margin-top:10px">' +
+        '<button id="msAddAll" class="btn2 primary" type="button" style="flex:1.3"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('msCalSet')) + '</button>' +
+        '<button id="msTpl" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('tplBtn')) + '</button>' +
+        '<button id="msFull" class="btn2" type="button" style="flex:1"><svg class="ic"><use href="#i-monitor"/></svg> ' + escapeHtml(t('schedFull')) + '</button>' +
+      '</div>');
   ov.appendChild(card);
   document.body.appendChild(ov);
   $('msClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
-  /* v2.6.0: the NOW chip — slide the schedule to the class running now */
-  $('msNow').addEventListener('click', () => { try { schedJumpToNow($('msList')); } catch (eNw) {} });
+  /* v2.6.0/3: the ⏱ NOW chip (card mode only) — slide the schedule to the
+   * class running now; in full mode the schedule auto-jumps on open and
+   * lands on the first card when today is already over */
+  const msNowBtn = $('msNow');
+  if (msNowBtn) msNowBtn.addEventListener('click', () => { try { schedJumpToNow($('msList')); } catch (eNw) {} });
   /* v2.3.1: the view switch — repaints with the saved preference */
   $('msViewList').addEventListener('click', () => scheduleViewSet('list'));
   $('msViewGrid').addEventListener('click', () => scheduleViewSet('grid'));
   schedViewButtonsSync();
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
-  $('msRefresh').addEventListener('click', () => loadMyScheduleBox(true));
-  $('msTest').addEventListener('click', () => notifTestReminder('msTest'));
-  /* v2.3.0: grade timings — one tap from the schedule */
-  $('msTpl').addEventListener('click', () => { try { gradeTemplatesModal(); } catch (eTp) {} });
-  /* v2.6.2: the ⛶ schedule-mode toggle — flips the saved mode and reopens
-   * the schedule in the other shape (full page ⇄ card) in the same place */
+  /* v2.6.2/3: the ⛶ schedule-mode toggle — in the header (full mode) or
+   * the card footer; flips the saved mode and reopens in the other shape */
   const msFullBtn = $('msFull');
   if (msFullBtn) msFullBtn.addEventListener('click', () => {
     try { scheduleFullSet(!full); } catch (eFs) {}
     try { ov.remove(); } catch (eFr) {}
     try { myScheduleModal(scheduleFullGet()); } catch (eFo) {}
   });
-  /* v2.6.2: send files — leave the schedule and open the file chooser in
-   * the same tap (the chooser needs a user gesture; this click is one) */
-  const msFilesBtn = $('msFiles');
-  if (msFilesBtn) msFilesBtn.addEventListener('click', () => {
-    try { ov.remove(); } catch (eFo2) {}
-    try { const pb = $('pickBtn'); if (pb) pb.click(); } catch (ePf) {}
-  });
-  /* v2.6.2: the school portal — opens in a browser tab, the schedule stays */
-  const msPortalBtn = $('msPortal');
-  if (msPortalBtn) msPortalBtn.addEventListener('click', () => {
-    try { openPortal(); } catch (ePo) {}
-  });
-  /* v2.2.0: the class-alarms button opens the calendar SETTINGS modal —
-   * the user changes what they need there (reminder times, repeat range),
-   * then adds the file from inside it */
-  $('msAddAll').addEventListener('click', () => {
+  /* v2.6.3: card-mode footer, first button — the class-alarms SETTINGS
+   * modal (reminder times, the calendar file, remove-all, remove-test) */
+  const msAddAllBtn = $('msAddAll');
+  if (msAddAllBtn) msAddAllBtn.addEventListener('click', () => {
     try { ov.remove(); } catch (e0) {}     /* one modal at a time */
     try { gcalModal(); } catch (eAa) {}
   });
-  $('msRemoveAll').addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eRa) {} });
+  /* v2.6.3: card-mode footer, second button — الجدول العام (grade timings) */
+  const msTplBtn = $('msTpl');
+  if (msTplBtn) msTplBtn.addEventListener('click', () => { try { gradeTemplatesModal(); } catch (eTp) {} });
   loadMyScheduleBox(true);
 }
 /* home-screen button — one tap from the main view; asks for the teacher
