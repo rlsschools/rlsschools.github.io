@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v67';
+const CACHE_NAME    = 'rls-pwa-shell-v68';
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
@@ -276,9 +276,10 @@ self.addEventListener('notificationclick', (event) => {
       return;
     }
     /* plain tap — v2.3.0: a tapped class reminder opens the app ON THE
-     * SCHEDULE: an open window is focused and told to show the NOW & NEXT
-     * view (rls-open-schedule), no window → /#schedule opens fresh, and
-     * the app's deep-link handler puts the current class on the screen.
+     * SCHEDULE: an open window is focused and told to show the schedule
+     * (rls-open-schedule), no window → /#schedule opens fresh, and the
+     * app's deep-link handler opens the schedule and slides it to the
+     * class running NOW (else the next one, else today).
      * tel: numbers in the body are still long-press-copyable. */
     await swLog('info', 'notification tapped (' + tag + ') → open app on schedule');
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

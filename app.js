@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.5.1';
+const APP_VERSION   = '2.6.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -6574,28 +6574,29 @@ document.addEventListener('click', (eSpCopy) => {
   eSpCopy.preventDefault();
   copyPhone(bSp.getAttribute('data-spcopy') || '');
 });
-/* v2.5.0 — GO TO NOW (the hero button): slides the schedule to the
- * class running now — its row in the list view or its cell in the
- * table view (horizontal scroll included) — so the full slot:
- * parallel classes, contacts, phones, is one tap away. The hero is
- * re-rendered at every paint, so the button rides on this delegated
- * listener instead of a per-render binding. */
-document.addEventListener('click', (eNnJ) => {
-  const bJ = eNnJ.target && eNnJ.target.closest ? eNnJ.target.closest('[data-nnjump]') : null;
-  if (!bJ) return;
-  eNnJ.preventDefault();
-  try { nnJumpToNow(bJ); } catch (eJx) {}
-});
-function nnJumpToNow(btn) {
-  const box = btn.closest('.ms-list') || btn.closest('#myClList') || btn.closest('.set-mod-bd') || btn.parentElement;
-  if (!box) return;
-  const target = box.querySelector('.tt-row.is-now') ||
-                 box.querySelector('td.is-now') ||
-                 box.querySelector('.tt-row.is-next') ||
-                 box.querySelector('td.is-next') ||
-                 box.querySelector('.tt-day.today') ||
-                 box.querySelector('.tt-daycard.today');
-  if (!target) return;
+/* v2.6.0 — GO TO NOW, rebuilt. The old NOW & NEXT hero sat ON TOP of the
+ * schedule and repeated everything the rows below already show — for
+ * teachers and special teachers it was one more thing to scroll past, so
+ * it is GONE. What stays is the jump itself, in three places:
+ *   1. the ⏱ NOW chip beside the view toggle (home modal + settings card),
+ *   2. opening the schedule — it ALWAYS lands on the correct position:
+ *      the class running now, else the next one, else today's row/card,
+ *   3. a tapped class reminder (the #schedule deep link opens the modal,
+ *      then this slides it to the current class).
+ * The scroll reaches the row in the list view or the cell in the grid —
+ * horizontal scroll included — and flashes the target so the eye lands. */
+function schedJumpTarget(box) {
+  return box.querySelector('.tt-row.is-now') ||
+         box.querySelector('td.is-now') ||
+         box.querySelector('.tt-row.is-next') ||
+         box.querySelector('td.is-next') ||
+         box.querySelector('.tt-day.today') ||
+         box.querySelector('.tt-daycard.today');
+}
+function schedJumpToNow(box) {
+  if (!box) return false;
+  const target = schedJumpTarget(box);
+  if (!target) return false;
   try { target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); }
   catch (eS) { try { target.scrollIntoView(true); } catch (eS2) {} }
   try {
@@ -6604,6 +6605,18 @@ function nnJumpToNow(btn) {
     target.classList.add('nn-flash');
   } catch (eF) {}
   setTimeout(() => { try { target.classList.remove('nn-flash'); } catch (eT) {} }, 2600);
+  return true;
+}
+/* jump the schedule surface the user can actually SEE right now — the
+ * home modal first, else the settings card (offsetParent is null while
+ * its settings modal is closed, so a background repaint never yanks the
+ * page). Used after a list ⇄ grid switch. */
+function schedJumpToNowVisible() {
+  const ms = $('msList');
+  if (ms && $('msOv')) return schedJumpToNow(ms);
+  const cl = $('myClList');
+  if (cl && cl.offsetParent !== null) return schedJumpToNow(cl);
+  return false;
 }
 /* term end — mirrors the school ICS engine (semesterStartDate + semesterWeeks;
  * sane fallback: {weeks} weeks from today, never 1970, never in the past) */
@@ -7601,14 +7614,17 @@ function ttSavedLine(opts) {
   return '<div class="tt-meta ' + (opts.offline ? 'off' : 'saved') + '">' +
          '<svg class="ic"><use href="#i-save"/></svg>' + escapeHtml(txt) + '</div>';
 }
-/* ── v2.3.0 — NOW & NEXT ──────────────────────────────────────────────
- * The FIRST thing on the schedule: the class happening RIGHT NOW, then
- * the coming ones, then the count — "4 sessions today · 3 left". Built
- * for everyone, and mostly so a SPECIAL teacher is never lost: the full
- * normal day list still sits right below, nothing is taken away.
- * Durations come from the school's rules (calmeta) when they are there,
- * with the cancelled-break shift already applied by the server, so the
- * "ends in X min" is the real class length, not a guess. */
+/* ── v2.3.0 — the NOW / NEXT engine ───────────────────────────────────
+ * v2.6.0: the NOW & NEXT hero panel that used to sit on top of the
+ * schedule is GONE — the day cards and the grid already carry everything
+ * it repeated (subject, class, time, the special teacher's contact and
+ * call chip), and "open the schedule → land on the current class" is now
+ * the scroll jump (schedJumpToNow), not another panel to read.
+ * What remains here is the ENGINE the two views share: nnSessionWindow
+ * turns a session into its real start/end window — durations come from
+ * the school's rules (calmeta) with the cancelled-break shift already
+ * applied, so "which class is running NOW" is the true class length,
+ * not a fixed 45-minute guess. */
 function nnSessionWindow(s, dayNum) {
   const start = _ttMin(s.time);
   if (start < 0) return null;
@@ -7621,123 +7637,6 @@ function nnSessionWindow(s, dayNum) {
   }
   if (!dur) dur = 45;
   return { start: start, end: start + dur, dur: dur };
-}
-function nnNextUpcoming(ordered) {
-  /* the first session on a FOLLOWING day (today's own leftovers are
-   * handled by the caller) — walks the ordered days, today = dayOff 0 */
-  for (let i = 1; i < ordered.length; i++) {
-    const d = ordered[i];
-    const ss = (d.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
-    if (ss.length) return { dayNum: Number(d.dayNum) || 0, s: ss[0], dayOff: i };
-  }
-  return null;
-}
-function nnHeroHtml(ordered, todayNum) {
-  const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
-  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-  if (!ordered.length) return '';                 /* no timetable yet → no hero */
-  const todayD = ordered.find((d) => (Number(d.dayNum) || 0) === todayNum);
-  const todaySessions = todayD ? (todayD.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time)) : [];
-  const wins = todaySessions.map((s) => ({ s: s, w: nnSessionWindow(s, todayNum) })).filter((x) => x && x.w);
-  const active = wins.filter((x) => x.w.start <= nowMin && nowMin < x.w.end);
-  const upcoming = wins.filter((x) => x.w.start > nowMin);
-  const left = upcoming.length;
-  const cntLine = escapeHtml(t('nnCount', { n: String(todaySessions.length), m: String(left) }));
-  const nowCls = active.length ? ' is-now' : upcoming.length ? '' : ' is-done';
-  let rows = '';
-  const subjOf = (s) => (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-  /* v2.5.1 — the special teacher's contact rides on EVERY hero row
-   * (now AND coming): the class teacher's name + a one-tap call
-   * chip — the same contact the list row and the grid cell already
-   * carry, so the hero alone answers "who do I call about this
-   * class?" in both the list view and the grid view. */
-  const dutyCt = (s) => {
-    if (!s.duty) return '';
-    const ph = String(s.duty.phone || '').replace(/[^+\d]/g, '');
-    const nm = String(s.duty.name || '').trim();
-    if (!ph && !nm) return '';
-    return '<span class="nn-ct">' +
-      (nm ? '<span class="nn-ctn">👤 ' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(nm) + '</b></span>' : '') +
-      (ph ? '<a href="tel:' + escapeHtml(ph) + '" class="nn-tel" dir="ltr">📞 ' + escapeHtml(String(s.duty.phone)) + '</a>' : '') +
-      '</span>';
-  };
-  const rowHtml = (labelCls, labelTxt, s, w, metaTxt) =>
-    '<div class="nn-row ' + labelCls + '">' +
-      '<span class="nn-lb">' + escapeHtml(labelTxt) + '</span>' +
-      '<span class="nn-tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
-      '<span class="nn-sb">' + escapeHtml(subjOf(s)) + '</span>' +
-      (s['class'] ? '<span class="nn-cl">' + escapeHtml(s['class']) + '</span>' : '') +
-      dutyCt(s) +
-      (metaTxt ? '<span class="nn-meta">' + escapeHtml(metaTxt) + '</span>' : '') +
-    '</div>';
-  /* v2.5.0 — PARALLEL SESSIONS: a special teacher can have 2-3 classes
-   * at the SAME minute; every one of them is NOW, and every coming
-   * group (next, then) carries ALL its classes too — one row per
-   * class, never only the first. Sessions starting at the same minute
-   * form one group. */
-  const groupsOf = (list) => {
-    const g = [];
-    list.forEach((x) => {
-      if (!g.length || g[g.length - 1].st !== x.w.start) g.push({ st: x.w.start, list: [] });
-      g[g.length - 1].list.push(x);
-    });
-    return g;
-  };
-  if (active.length) {
-    if (active.length > 1) {
-      rows += '<div class="nn-grp">' + escapeHtml(t('nnNowMany', { n: String(active.length) })) + '</div>';
-    }
-    active.forEach((a) => {
-      rows += rowHtml('nn-now', t('myClNow'), a.s, a.w, t('nnEndsIn', { n: String(Math.max(0, a.w.end - nowMin)) }));
-    });
-    /* a cancelled/normal break sitting between NOW and the next group */
-    const endsAt = Math.max.apply(null, active.map((a) => a.w.end));
-    if (upcoming.length && upcoming[0].w.start > endsAt) {
-      rows += '<div class="nn-brk">' + escapeHtml(t('nnBreak')) +
-              ' · ' + escapeHtml(t('nnNextAt', { t: fmtTime12(upcoming[0].s.time) })) + '</div>';
-    }
-  }
-  /* the coming groups after the now block — the NEXT group and one
-   * THEN group, every class in each group on its own row */
-  const upGroups = groupsOf(upcoming);
-  for (let gi = 0; gi < Math.min(2, upGroups.length); gi++) {
-    const g = upGroups[gi];
-    if (g.list.length > 1) {
-      rows += '<div class="nn-grp">' + escapeHtml(t('nnAtOnce', { n: String(g.list.length) })) + '</div>';
-    }
-    const labelTxt = (gi === 0) ? t('myClNext') : t('nnComing');
-    g.list.forEach((x) => {
-      rows += rowHtml('nn-next', labelTxt, x.s, x.w, t('nnStartsIn', { n: String(x.w.start - nowMin) }));
-    });
-  }
-    if (!active.length && !upcoming.length) {
-      /* the day is over (or has no classes) — point at the NEXT day */
-      const nx = nnNextUpcoming(ordered);
-      if (nx) {
-        const isTomorrow = ((todayNum + 1) % 7) === nx.dayNum;
-        const dayNm = isTomorrow ? t('nnTomorrow') : (names[nx.dayNum] || '');
-      rows += '<div class="nn-done">' + escapeHtml(t('nnDone')) + '</div>' +
-              '<div class="nn-row nn-next"><span class="nn-lb">' + escapeHtml(t('nnNextDay')) + '</span>' +
-              '<span class="nn-tm">' + escapeHtml(fmtTime12(nx.s.time)) + '</span>' +
-              '<span class="nn-sb">' + escapeHtml(subjOf(nx.s)) + '</span>' +
-              (nx.s['class'] ? '<span class="nn-cl">' + escapeHtml(nx.s['class']) + '</span>' : '') +
-              dutyCt(nx.s) +
-              '<span class="nn-meta">' + escapeHtml(dayNm) + '</span></div>';
-    } else {
-      rows += '<div class="nn-done">' + escapeHtml(t('nnDoneWeek')) + '</div>';
-    }
-  }
-  if (!rows) return '';
-  /* v2.5.0 — GO TO NOW: one tap slides the schedule below to the
-   * running class — its row in the list view or its cell in the
-   * table view — so the full slot (parallel classes + phones) is
-   * one tap away. */
-  return '<div class="nn-hero' + nowCls + '">' +
-         '<div class="nn-hd"><svg class="ic"><use href="#i-clock"/></svg><b>' + escapeHtml(t('nnTitle')) + '</b>' +
-         '<span class="nn-cnt">' + cntLine + '</span>' +
-         '<button class="nn-jump" data-nnjump="1" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '">' +
-           '<svg class="ic"><use href="#i-focus"/></svg><span>' + escapeHtml(t('nnJumpShort')) + '</span></button></div>' +
-         '<div class="nn-rows">' + rows + '</div></div>';
 }
 function myScheduleHtml(days, opts) {
   opts = opts || {};
@@ -7818,10 +7717,10 @@ function myScheduleHtml(days, opts) {
            '<span class="cnt">' + sessions.length + '</span></div>' +
            '<div class="tt-rows">' + (rows || '<div class="tt-empty">' + escapeHtml(t('myClNone')) + '</div>') + '</div></div>';
   }).join('');
-  /* v2.3.0: the NOW & NEXT hero first — the current class and the coming
-   * ones with the count; the full day cards follow unchanged below */
-  const heroHtml = nnHeroHtml(ordered, todayNum);
-  return heroHtml + ttSavedLine(opts) + out;
+  /* v2.6.0: the NOW & NEXT hero is gone — the day cards ARE the schedule,
+   * today's running class is marked NOW in place, and opening (or the
+   * ⏱ NOW chip) slides straight to it (schedJumpToNow). */
+  return ttSavedLine(opts) + out;
 }
 /* ── v2.3.1 — TWO SCHEDULE VIEWS ────────────────────────────────────
  * 'list' (default): the day cards above — one card per day.
@@ -7842,6 +7741,10 @@ function scheduleViewSet(v) {
   try { localStorage.setItem(LS_SCHED_VIEW, (v === 'grid') ? 'grid' : 'list'); } catch (e) {}
   try { ttRepaintScheduleBoxes(); } catch (e0) {}
   try { schedViewButtonsSync(); } catch (e1) {}
+  /* v2.6.0: a list ⇄ grid switch lands on the same place — the class
+   * running now (or the next one, else today) — in the surface the
+   * teacher is actually looking at. */
+  setTimeout(() => { try { schedJumpToNowVisible(); } catch (eJ2) {} }, 80);
 }
 /* one wrapper so EVERY paint point follows the saved preference */
 function scheduleHtmlFor(days, opts) {
@@ -8023,8 +7926,9 @@ function myScheduleGridHtml(days, opts) {
     }).join('');
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }
-  const heroHtml = nnHeroHtml(todayFirst, todayNum);
-  return heroHtml + ttSavedLine(opts) + tableHtml;
+  /* v2.6.0: hero removed here too — the grid opens ON the running class
+   * (auto-scroll) instead of under a panel that repeated it. */
+  return ttSavedLine(opts) + tableHtml;
 }
 async function fetchMyTimetable() {
   const id = notifTeacherId();
@@ -8040,7 +7944,21 @@ async function fetchMyTimetable() {
  *      saved copy is replaced (and re-saved with a new timestamp).
  *   3) on failure the saved copy stays visible with an
  *      "offline — showing your saved timetable" note instead of an error. */
-async function ttLoadInto(box, force) {
+/* v2.6.0 — after a paint, slide the freshly shown schedule to the class
+ * running now (else the next one, else today). Fires ONCE per open: the
+ * cache-first paint jumps, and the background refresh that repaints with
+ * fresh school data does NOT yank the teacher back to the top. */
+function ttJumpAfterPaint(box) {
+  if (!box || box.dataset.jumped === '1') return;
+  setTimeout(() => {
+    let ok = false;
+    try { ok = schedJumpToNow(box); } catch (eJ) {}
+    if (ok) box.dataset.jumped = '1';
+  }, 60);
+}
+async function ttLoadInto(box, force, opts) {
+  opts = opts || {};
+  const wantJump = opts.jump === true;
   if (!box) return;
   const id = notifTeacherId();
   const nm = notifCurrentName();
@@ -8055,6 +7973,7 @@ async function ttLoadInto(box, force) {
     /* v2.0.0: the DUTY classes ride in the shown schedule */
     box.innerHTML = scheduleHtmlFor(ttDaysWithDuty(cache.days), { savedTs: cache.ts });
     box.dataset.done = '1';
+    if (wantJump) ttJumpAfterPaint(box);   /* v2.6.0: open → land on NOW */
   } else {
     box.innerHTML = '<div class="empty">' + escapeHtml(t('myClLoading')) + '</div>';
   }
@@ -8089,6 +8008,7 @@ async function ttLoadInto(box, force) {
         try { calMetaRefresh(); } catch (eDS2) {}
         box.innerHTML = scheduleHtmlFor(dutyDays, { savedTs: Date.now() });
         box.dataset.done = '1';
+        if (wantJump) ttJumpAfterPaint(box);   /* v2.6.0: special teacher's duty-only schedule lands on NOW */
       } else if (!cacheMine) {
         box.innerHTML = '<div class="empty">' + escapeHtml(t('myClNone') + ((r && r.note) ? ' — ' + r.note : '')) + '</div>';
       }
@@ -8103,6 +8023,7 @@ async function ttLoadInto(box, force) {
     /* v2.0.0: the DUTY classes ride in the shown schedule */
     box.innerHTML = scheduleHtmlFor(ttDaysWithDuty(days), { savedTs: Date.now() });
     box.dataset.done = '1';
+    if (wantJump) ttJumpAfterPaint(box);   /* v2.6.0: first fresh paint (no saved copy) lands on NOW */
   } catch (e) {
     if (!cacheMine) {
       box.innerHTML = '<div class="empty">' + escapeHtml(t('myClErr') + ((e && e.message) ? ' — ' + e.message : '')) + '</div>';
@@ -8115,7 +8036,10 @@ async function ttLoadInto(box, force) {
   }
 }
 async function notifMyClassesLoad(force) {
-  await ttLoadInto($('myClList'), !!force);
+  /* v2.6.0: the settings card jumps to NOW only on an explicit load
+   * (refresh tap, teacher code just saved) — the boot-time load must not
+   * yank the page while the teacher is somewhere else. */
+  await ttLoadInto($('myClList'), !!force, { jump: !!force });
 }
 /* ── v1.4.1: “My schedule” on the HOME screen — one tap, no settings.
  *    v1.4.2: fully theme-aware (uses the app's CSS variables — works in
@@ -8133,8 +8057,11 @@ function myScheduleModal() {
     '<div class="ms-hd">' +
       '<svg class="ic"><use href="#i-clock"/></svg>' +
       '<b style="flex:1">' + escapeHtml(t('mySchedTitle')) + '</b>' +
-      /* v2.3.1: list ⇄ table switch — the choice is saved on this phone */
+      /* v2.6.0: the ⏱ NOW chip — one tap slides the list/grid to the class
+         running now (the old hero panel on top is gone) — then the
+         list ⇄ table switch, saved on this phone */
       '<span class="vseg" role="group">' +
+        '<button id="msNow" class="vbtn vbtn-now" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '"><svg class="ic"><use href="#i-focus"/></svg>' + escapeHtml(t('myClNow')) + '</button>' +
         '<button id="msViewList" class="vbtn" type="button" title="' + escapeHtml(t('schedViewList')) + '" aria-label="' + escapeHtml(t('schedViewList')) + '">☰</button>' +
         '<button id="msViewGrid" class="vbtn" type="button" title="' + escapeHtml(t('schedViewGrid')) + '" aria-label="' + escapeHtml(t('schedViewGrid')) + '">▦</button>' +
       '</span>' +
@@ -8160,6 +8087,8 @@ function myScheduleModal() {
   ov.appendChild(card);
   document.body.appendChild(ov);
   $('msClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+  /* v2.6.0: the NOW chip — slide the schedule to the class running now */
+  $('msNow').addEventListener('click', () => { try { schedJumpToNow($('msList')); } catch (eNw) {} });
   /* v2.3.1: the view switch — repaints with the saved preference */
   $('msViewList').addEventListener('click', () => scheduleViewSet('list'));
   $('msViewGrid').addEventListener('click', () => scheduleViewSet('grid'));
@@ -8188,7 +8117,9 @@ wire('mySchedBtn', 'click', () => {
 /* v1.5: the modal now uses the SAME cache-first loader as the settings
  * card — opens instantly from the saved copy, refreshes in background. */
 async function loadMyScheduleBox(force) {
-  await ttLoadInto($('msList'), !!force);
+  /* v2.6.0: opening the schedule ALWAYS lands on the correct position —
+   * the class running now, else the next one, else today. */
+  await ttLoadInto($('msList'), !!force, { jump: true });
 }
 /* ── v2.3.0 — GRADE TEMPLATES ("grade timings") ───────────────────────
  * One button on the schedule opens a modal with EVERY grade's general
@@ -8379,7 +8310,10 @@ function gradeTemplatesHtml(data) {
  * The pushes carry https://rlsschools.github.io/#schedule and the
  * service worker opens /#schedule when no window was open. This opener
  * asks for the teacher code once (same as the home "My schedule"
- * button), then puts the NOW & NEXT view on the screen. */
+ * button), then opens the schedule — and v2.6.0 makes the tap actually
+ * DELIVER: the modal paints and slides straight to the class running
+ * now (else the next one, else today), so the tap lands on the lesson
+ * the reminder was about, never at the top of a long list. */
 function openMyScheduleFromLink() {
   const open = () => { try { myScheduleModal(); } catch (e) {} };
   if (!notifTeacherId() && !notifCurrentName()) {
@@ -8443,9 +8377,22 @@ wire('myClRefresh', 'click', () => { notifMyClassesLoad(true); try { specialRefr
 /* v2.3.1: the settings card carries the same list ⇄ table switch */
 wire('myClViewList', 'click', () => scheduleViewSet('list'));
 wire('myClViewGrid', 'click', () => scheduleViewSet('grid'));
+/* v2.6.0: the settings card's NOW chip — same jump as the home modal's */
+wire('myClNow', 'click', () => { try { schedJumpToNow($('myClList')); } catch (eNw2) {} });
 [['msViewList', 'schedViewList'], ['msViewGrid', 'schedViewGrid'],
  ['myClViewList', 'schedViewList'], ['myClViewGrid', 'schedViewGrid']].forEach(([id, k]) => {
   const b = $(id); if (b) { try { b.title = t(k); b.setAttribute('aria-label', t(k)); } catch (eVt) {} }
+});
+/* v2.6.0: the NOW chips follow the language too — label + tooltip. The
+ * modal chip is rebuilt on every open with the live language, so only its
+ * tooltip needs refreshing here; the settings card's label span updates
+ * in place. */
+[['msNow'], ['myClNow']].forEach(([id]) => {
+  const b = $(id);
+  if (!b) return;
+  const lbl = b.querySelector('span');
+  try { if (lbl) lbl.textContent = t('myClNow'); } catch (eNl) {}
+  try { b.title = t('nnJump'); b.setAttribute('aria-label', t('nnJump')); } catch (eNa) {}
 });
 try { schedViewButtonsSync(); } catch (eSv) {}
 /* v2.3.0: grade timings — same modal as the schedule's button */
@@ -9130,6 +9077,12 @@ function notifApplyTexts() {
   $('myClRefreshLbl').textContent = t('myClRefresh');
   $('myClTestLbl').textContent = t('myClTestLbl');
   $('myClNote').textContent = t('myClNote');
+  /* v2.6.0: the NOW chip on the settings card follows the language */
+  try {
+    $('myClNowLbl').textContent = t('myClNow');
+    $('myClNow').title = t('nnJump');
+    $('myClNow').setAttribute('aria-label', t('nnJump'));
+  } catch (eNwL) {}
   /* v1.5.2: offline-reminder self-test labels + state line */
   try { $('remTestHd').textContent = t('remTestHd'); } catch (eRT0) {}
   try { $('remTestInLbl').textContent = t('remTestInLbl'); } catch (eRT1) {}
