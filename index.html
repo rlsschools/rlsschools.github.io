@@ -902,8 +902,9 @@
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
   .ms-ov.fullscr .ms-hd{padding-bottom:2px}
   /* v2.7.0 — CALENDAR SYNC WIZARD: next-next steps with drawn screenshots */
-  /* v2.13 — three guides in one dialog: sync · install · remove (tabs) */
-  .wiz-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;
+  /* v2.13 — three guides in one dialog: sync · install · remove (tabs)
+   * v2.14 — FOUR guides now (sync · install · remove · detach) → 2×2 */
+  .wiz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;
     background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:5px}
   .wiz-tab{min-height:36px;border:1px solid transparent;background:transparent;color:var(--t1);
     font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;cursor:pointer;transition:.15s;padding:4px}
@@ -1080,6 +1081,22 @@
   .tt-row.is-now .pnum{color:var(--gn);background:rgba(62,207,142,.12);
     border-color:rgba(62,207,142,.4)}
   .tt-row.is-next .pnum{border-color:rgba(94,139,255,.45)}
+  /* v2.14 — THE BREAK, MENTIONED WHERE IT HAPPENS: a small dashed chip
+     between the two sessions it separates (list row + grid cell chip) */
+  .tt-break{display:flex;align-items:center;gap:6px;margin-block:5px;margin-inline-start:30px;margin-inline-end:14px;padding:4px 10px;
+    background:var(--acc-soft);border:1px dashed rgba(94,139,255,.45);
+    border-radius:99px;font-size:11px;font-weight:800;color:var(--bl);
+    width:fit-content;max-width:calc(100% - 44px);line-height:1.35}
+  .tt-break.prayer{background:rgba(62,207,142,.09);border-color:rgba(62,207,142,.5);color:var(--gn)}
+  .tt-break .bkn{white-space:nowrap}
+  .tt-break .bktm{font-size:10.5px;font-weight:700;color:var(--t2);white-space:nowrap}
+  .tt-break .bkmin{font-size:10px;font-weight:700;color:var(--t2);white-space:nowrap}
+  .tt-cellbox .bk,td .bk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;
+    box-sizing:border-box;font-size:9px;font-weight:800;color:var(--bl);
+    background:var(--acc-soft);border:1px dashed rgba(94,139,255,.45);
+    border-radius:8px;padding:2px 7px;margin:0 0 4px}
+  .bk.prayer{color:var(--gn);background:rgba(62,207,142,.09);border-color:rgba(62,207,142,.5)}
+  .bk .bktm{font-size:8.5px;font-weight:700;color:var(--t2)}
   /* v2.6.1 — the slim WHAT'S NEXT line (one line, not a panel): classes
      still coming today, or "done for today — next tomorrow / next week
      (Sunday)" once the last session ends */
@@ -2357,9 +2374,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.13.0';
+  window.__HTML_VER = '2.14.0';
 </script>
-<script src="/app.js?v=56"></script>
+<script src="/app.js?v=57"></script>
 </body>
 </html>
 

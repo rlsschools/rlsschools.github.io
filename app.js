@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.13.0';
+const APP_VERSION   = '2.14.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -726,6 +726,10 @@ const T = {
     wizTabSync: 'Sync',
     wizTabInstall: 'Install app',
     wizTabRemove: 'Remove sync',
+    /* v2.14 — the DETACH-ACCOUNT guide (switch / detach the Google email,
+     * revoke the app's access, then remove the synced events) */
+    wizTabDetach: 'Detach account',
+    wizRealDetach: "The school's own detach screenshots — follow them to switch or fully detach your Google account, then press Next.",
     wizStepTtl: 'Screenshot {n}',
     wizRealSync: "This screenshot is the school's own guide for this step — follow it exactly, then press Next.",
     wizRealInstall: "The school's own install screenshots — do the same on your phone, then press Next.",
@@ -748,6 +752,15 @@ const T = {
     rw3X: 'The school page deletes EVERY event the app created and the “RLS Smart Timetable” calendar itself. Nothing of the app stays in your account.',
     rw4T: 'Unlinked — your calendar is clean',
     rw4X: 'Re-sync anytime with one tap from the app; a fresh “RLS Smart Timetable” calendar is created again.',
+    /* v2.14 — the DETACH-ACCOUNT guide steps */
+    dw1T: 'Open the sync card and tap “Use a different Google account”',
+    dw1X: 'Open the schedule → “Class alarms & settings” → the calendar sync section. The account button opens Google\'s own account picker first — the classes always land in the account you pick, never the last signed-in one.',
+    dw2T: 'Google asks: choose an account',
+    dw2X: 'Pick YOUR school account. Stuck on the wrong email was the cause of the Drive error “عذرًا، يتعذر فتح الملف في الوقت الحالي” — choosing the right account here fixes it for good. “Add another account” signs in an email the phone does not know yet.',
+    dw3T: 'To detach completely — remove the app\'s access at Google',
+    dw3X: 'Open myaccount.google.com/permissions in your browser, choose “RLS Smart Timetable”, then press REMOVE ACCESS. That detaches this Google account from the app. (The sync card also has a “Detach & revoke Google access” button that opens the same page.)',
+    dw4T: 'Then remove the synced events — “Remove sync completely”',
+    dw4X: 'Revoking access stops the app, but the events already created stay. Back in the app, tap “Remove sync completely”: every class event is deleted, the “RLS Smart Timetable” calendar itself is deleted, and this phone\'s record is cleared. After that you can re-sync with any account.',
     /* v2.7.1 — the review card (never a blank page) */
     revHd: 'Ready — one tap opens Google',
     revRem: 'Reminder: {n} min before every class',
@@ -1537,6 +1550,9 @@ const T = {
     wizTabSync: 'المزامنة',
     wizTabInstall: 'تثبيت التطبيق',
     wizTabRemove: 'إزالة المزامنة',
+    /* v2.14 — دليل فصل الحساب (تبديل بريد Google / إلغاء الوصول / إزالة المواعيد) */
+    wizTabDetach: 'فصل الحساب',
+    wizRealDetach: 'صور فصل الحساب من المدرسة — اتبعها لتبديل حسابك أو فصله بالكامل ثم اضغط «التالي».',
     wizStepTtl: 'الصورة {n}',
     wizRealSync: 'هذه الصورة من دليل المدرسة لهذه الخطوة — نفّذها كما هي تمامًا ثم اضغط «التالي».',
     wizRealInstall: 'صور التثبيت من المدرسة — نفّذ الخطوات نفسها على هاتفك ثم اضغط «التالي».',
@@ -1559,6 +1575,15 @@ const T = {
     rw3X: 'صفحة المدرسة تحذف كل موعد أضافه التطبيق وتحذف تقويم «RLS Smart Timetable» نفسه. لا يبقى أي أثر للتطبيق في حسابك.',
     rw4T: 'انتهى الربط — تقويمك نظيف',
     rw4X: 'أعد المزامنة وقتما تشاء بضغطة واحدة من التطبيق؛ يُنشأ تقويم «RLS Smart Timetable» من جديد.',
+    /* v2.14 — خطوات دليل فصل الحساب */
+    dw1T: 'افتح بطاقة المزامنة واضغط «استخدام حساب Google آخر»',
+    dw1X: 'افتح الجدول ← «منبّهات الحصص والإعدادات» ← قسم مزامنة التقويم. زر الحساب يفتح مُختار حسابات Google أولًا — الحصص تذهب دائمًا إلى الحساب الذي تختاره، لا إلى آخر حساب مسجّل.',
+    dw2T: 'يطلب Google: اختيار حساب',
+    dw2X: 'اختر حسابك المدرسي. التعليق على بريد خطأ كان سبب رسالة Drive «عذرًا، يتعذر فتح الملف في الوقت الحالي» — اختيار الحساب الصحيح هنا يحلها نهائيًا. «إضافة حساب آخر» تسجّل دخول بريد لا يعرفه الهاتف بعد.',
+    dw3T: 'للفصل الكامل — ألغِ وصول التطبيق من Google',
+    dw3X: 'افتح myaccount.google.com/permissions في المتصفح، اختر «RLS Smart Timetable» ثم اضغط REMOVE ACCESS (إزالة الوصول). بهذا يُفصل هذا الحساب عن التطبيق. (بطاقة المزامنة فيها أيضًا زر «فصل الحساب وإلغاء وصول Google» يفتح الصفحة نفسها.)',
+    dw4T: 'ثم أزل المواعيد المتزامنة — «إزالة المزامنة بالكامل»',
+    dw4X: 'إلغاء الوصول يوقف التطبيق لكن المواعيد المنشأة تبقى. ارجع للتطبيق واضغط «إزالة المزامنة بالكامل»: تُحذف كل مواعيد الحصص، ويُحذف تقويم «RLS Smart Timetable» نفسه، ويُنظّف سجل هذا الهاتف. بعدها يمكنك المزامنة بأي حساب.',
     /* v2.7.1 — بطاقة المراجعة (لا صفحة فارغة أبدًا) */
     revHd: 'جاهز — ضغطة واحدة تفتح Google',
     revRem: 'التنبيه: {n} دقيقة قبل كل حصة',
@@ -6924,15 +6949,32 @@ document.addEventListener('click', (eSpCopy) => {
  * horizontal scroll included — and flashes the target so the eye lands. */
 function schedJumpTarget(box, days) {
   const inBox = (sel) => box.querySelector(sel);
-  const nowEl = inBox('.tt-row.is-now') || inBox('td.is-now');
+  /* v2.14 — LAND ON THE SESSION ITSELF, NOT THE DAY. The old fallback
+   * scrolled to the day's whole row / card (a <tr> or a .tt-daycard), so
+   * the view parked on the middle of the day — the day-name column or the
+   * card's bar — instead of the running / next / first session cell. Now:
+   *   1. the running session (list row, grid cellbox, grid td)
+   *   2. the next session of the target day
+   *   3. the target day's FIRST session cell (skip the day-name cell and
+   *      the empty cells of the paper-style grid)
+   *   4. only then the day container as a last resort */
+  const nowEl = inBox('.tt-row.is-now') || inBox('.tt-cellbox.is-now') || inBox('td.is-now');
   if (nowEl) return nowEl;
-  /* v2.13 — THE RIGHT DAY, COMPUTED, NOT GUESSED. The old fixed order
-   * could land on the wrong day (the next day's card while today was
-   * still running, or today's row after its classes were over). The
-   * target now matches the state the NOW chip shows: today while a
-   * class is still running or coming today, else the NEXT day that has
-   * sessions (rolling over to next week) — in the list, the per-day
-   * grid cards AND the classic weekly table alike. */
+  const sessionCellIn = (host) => {
+    if (!host) return null;
+    const nx = host.querySelector('.tt-cellbox.is-next') || host.querySelector('td.is-next');
+    if (nx) return nx;
+    const cells = host.querySelectorAll('td, .tt-cellbox');
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (c.classList.contains('dayname')) continue;    /* the day-name column */
+      if (c.classList.contains('tt-cellbox') && c.parentElement && c.parentElement !== host &&
+          c.parentElement.classList.contains('tt-cellbox')) continue;
+      if (!(c.textContent || '').trim()) continue;      /* the empty grid cells */
+      return c;
+    }
+    return null;
+  };
   const target = schedTargetDayNum(days || ttShownDays());
   if (target !== null && target !== undefined) {
     const nx = inBox('.tt-row.is-next') || inBox('td.is-next');
@@ -6941,9 +6983,11 @@ function schedJumpTarget(box, days) {
       if (host && String(host.getAttribute('data-daynum')) === String(target)) return nx;
     }
     const dayEl = inBox('[data-daynum="' + String(target) + '"]');
+    const cell = sessionCellIn(dayEl);
+    if (cell) return cell;
     if (dayEl) return dayEl;
   }
-  return inBox('.tt-row.is-next') || inBox('td.is-next') ||
+  return inBox('.tt-row.is-next') || inBox('.tt-cellbox.is-next') || inBox('td.is-next') ||
          inBox('.tt-day.today') ||
          inBox('.tt-daycard.today') ||
          inBox('.tt-day') ||
@@ -7749,13 +7793,25 @@ const CAL_REMOVE_STEPS = [
   { k: 'rw3', mk: 'rem-confirm' },
   { k: 'rw4', mk: 'rem-done' }
 ];
+/* v2.14 — the DETACH-ACCOUNT guide: switch the Google email (Google's own
+ * account picker), revoke the app's access from Google's permissions page,
+ * then remove the synced events (the remove-sync cleanup). The «عذرًا،
+ * يتعذر فتح الملف في الوقت الحالي» Drive error came from the WRONG account
+ * — this guide is its permanent cure. */
+const CAL_DETACH_STEPS = [
+  { k: 'dw1', mk: 'det-open' },
+  { k: 'dw2', mk: 'account' },
+  { k: 'dw3', mk: 'det-perms' },
+  { k: 'dw4', mk: 'det-done' }
+];
 function calGuideSteps(type) {
   if (type === 'install') return CAL_INSTALL_STEPS;
   if (type === 'remove') return CAL_REMOVE_STEPS;
+  if (type === 'detach') return CAL_DETACH_STEPS;
   return CAL_SYNC_STEPS;
 }
 let calWizType = 'sync';
-const calWizIdx = { sync: 0, install: 0, remove: 0 };
+const calWizIdx = { sync: 0, install: 0, remove: 0, detach: 0 };
 /* ── v2.13 — GUIDE SCREENSHOTS, PER GUIDE, ANY NUMBER ─────────────
  * Every guide reads its OWN folder next to index.html — completely
  * separate from the /shots store screenshots (those are the PWA install
@@ -7774,7 +7830,8 @@ const calWizIdx = { sync: 0, install: 0, remove: 0 };
 const CAL_GUIDE_DEFS = {
   sync:    { dirs: ['guide/sync/', 'screenshots/'] },
   install: { dirs: ['guide/install/', 'guide/cancel/'] },
-  remove:  { dirs: ['guide/remove/'] }
+  remove:  { dirs: ['guide/remove/'] },
+  detach:  { dirs: ['guide/detach/'] }
 };
 const CAL_SHOT_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
 const CAL_SHOT_MAX = 60;
@@ -7904,15 +7961,29 @@ function calSyncWizardMock(kind) {
              '<div class="mk-note">' + (g ? 'تُحذف كل مواعيد الحصص المضافة بواسطة التطبيق' : 'Every event the app added is deleted') + '</div>' +
              '<div class="mk-btn mk-hi">' + (g ? 'تأكيد وحذف كل المواعيد ←' : 'Confirm & delete everything →') + '</div>',
     'rem-done': '<div class="mk-ok">✓</div><div class="mk-gtitle">' + (g ? 'تمت الإزالة بالكامل' : 'Fully removed') + '</div>' +
-             '<div class="mk-note">' + (g ? 'تقويمك نظيف — يمكنك إعادة المزامنة وقتما تشاء' : 'Your calendar is clean — re-sync anytime') + '</div>'
+             '<div class="mk-note">' + (g ? 'تقويمك نظيف — يمكنك إعادة المزامنة وقتما تشاء' : 'Your calendar is clean — re-sync anytime') + '</div>',
+    /* v2.14 — DETACH-ACCOUNT guide mocks (switch / revoke / clean events) */
+    'det-open': '<div class="mk-note">' + (g ? 'في بطاقة مزامنة التقويم:' : 'In the calendar sync card:') + '</div>' +
+             '<div class="mk-btn mk-hi">🔑 ' + (g ? 'استخدام حساب Google آخر' : 'Use a different Google account') + '</div>' +
+             '<div class="mk-note">' + (g ? 'الحصص تذهب دائمًا إلى الحساب الذي تختاره' : 'The classes always land in the account you pick') + '</div>',
+    'det-perms': '<div class="mk-gtitle">🔐 ' + (g ? 'أذونات التطبيقات في حسابك' : 'Third-party access in your account') + '</div>' +
+             '<div class="mk-note"><span dir="ltr">myaccount.google.com/permissions</span></div>' +
+             '<div class="mk-note">📅 RLS Smart Timetable</div>' +
+             '<div class="mk-btn mk-hi">' + (g ? 'إزالة الوصول (REMOVE ACCESS)' : 'REMOVE ACCESS') + '</div>' +
+             '<div class="mk-note">' + (g ? 'بهذا يُفصل الحساب عن التطبيق نهائيًا' : 'This detaches the account from the app') + '</div>',
+    'det-done': '<div class="mk-ok">✓</div><div class="mk-gtitle">' + (g ? 'الحساب مفصول والمواعيد أُزيلت' : 'Account detached & events removed') + '</div>' +
+             '<div class="mk-note">🗑️ ' + (g ? 'اضغط «إزالة المزامنة بالكامل» في التطبيق لحذف كل المواعيد والتقويم' : 'Tap “Remove sync completely” in the app to delete every event and the calendar') + '</div>'
   };
   return '<div class="mk"><div class="mk-top">Google · ' + (LANG === 'ar' ? 'RLS' : 'RLS Uploader') + '</div><div class="mk-body">' + L[kind] + '</div></div>';
 }
-/* v2.13 — ONE wizard, THREE guides: المزامنة (sync) · التثبيت (install,
- * with the "Continue without installing" popup) · الإزالة (remove).
+/* v2.14 — ONE wizard, FOUR guides: المزامنة (sync) · التثبيت (install,
+ * with the "Continue without installing" popup) · الإزالة (remove) ·
+ * فصل الحساب (detach: switch the Google email / revoke access / clean the
+ * synced events).
  * Each guide carries its own built-in fallback steps and shows as many
  * real screenshots as the school drops into its folder (any number —
- * guide/sync/, guide/install/ (or guide/cancel/), guide/remove/).
+ * guide/sync/, guide/install/ (or guide/cancel/), guide/remove/,
+ * guide/detach/).
  * The auto-shower opens the SYNC guide; the tabs switch anytime. */
 function calSyncWizard(type) {
   if (typeof type === 'string' && CAL_GUIDE_DEFS[type]) calWizType = type;
@@ -7933,6 +8004,7 @@ function calSyncWizard(type) {
       '<button class="wiz-tab" data-t="sync" type="button">' + escapeHtml(t('wizTabSync')) + '</button>' +
       '<button class="wiz-tab" data-t="install" type="button">' + escapeHtml(t('wizTabInstall')) + '</button>' +
       '<button class="wiz-tab" data-t="remove" type="button">' + escapeHtml(t('wizTabRemove')) + '</button>' +
+      '<button class="wiz-tab" data-t="detach" type="button">' + escapeHtml(t('wizTabDetach')) + '</button>' +
     '</div>' +
     '<div class="wiz-count" id="wizCount"></div>' +
     '<div class="wiz-body">' +
@@ -7967,8 +8039,8 @@ function calSyncWizard(type) {
     if (calWizIdx[calWizType] < 0) calWizIdx[calWizType] = 0;
     const idx = calWizIdx[calWizType];
     const s = steps[idx];
-    const tabLbl = calWizType === 'install' ? t('wizTabInstall') : calWizType === 'remove' ? t('wizTabRemove') : t('wizTabSync');
-    const realTxt = calWizType === 'install' ? t('wizRealInstall') : calWizType === 'remove' ? t('wizRealRemove') : t('wizRealSync');
+    const tabLbl = calWizType === 'install' ? t('wizTabInstall') : calWizType === 'remove' ? t('wizTabRemove') : calWizType === 'detach' ? t('wizTabDetach') : t('wizTabSync');
+    const realTxt = calWizType === 'install' ? t('wizRealInstall') : calWizType === 'remove' ? t('wizRealRemove') : calWizType === 'detach' ? t('wizRealDetach') : t('wizRealSync');
     const shot = $('wizShot');
     if (shot) {
       const real = s && s.real;
@@ -9154,6 +9226,67 @@ function ttSlotNumbers(sessions) {
   });
   return map;
 }
+/* ── v2.14 — THE BREAK, MENTIONED WHERE IT HAPPENS ────────────────────
+ * The school's session engine marks every session that FOLLOWS a break
+ * (afterBreak · breakName · postBreakNote). The break itself sits between
+ * the previous session's end and that session's start, so the schedule
+ * now shows a small break chip EXACTLY there — before the session that
+ * comes after it — in the list view (a slim dashed row) and in both grids
+ * (a tiny chip at the top of the following session's cell). The window is
+ * computed from the same live engine (real durations, cancelled-break
+ * shifts, duty sessions from other grades), so the times can never drift
+ * from what NOW/NEXT say.
+ *   daySessions — the day's FULL session list sorted by start time (the
+ *                 same object references, so indexOf finds the slot)     */
+function ttBreakOf(s, dayNum) {
+  if (!s) return null;
+  let src = null;
+  try { src = calMatchForSession(s, Number(dayNum) || 0); } catch (e) { src = null; }
+  if (!src || src.afterBreak === undefined) src = s;
+  return (src && src.afterBreak) ? src : null;
+}
+function ttBreakInfo(daySessions, s, dayNum) {
+  const src = ttBreakOf(s, dayNum);
+  if (!src) return null;
+  const nw = nnSessionWindow(s, Number(dayNum) || 0);      /* timing of the DISPLAYED session */
+  if (!nw) return null;
+  const arr = Array.isArray(daySessions) ? daySessions : [];
+  const idx = arr.indexOf(s);
+  let bs = null;
+  for (let j = (idx >= 0 ? idx : arr.length) - 1; j >= 0; j--) {
+    const pw = nnSessionWindow(arr[j], Number(dayNum) || 0);
+    if (pw && pw.end <= nw.start) { bs = pw.end; break; }  /* the latest end that fits before it */
+  }
+  const name = String(src.breakName || '').trim();
+  const prayer = /صلاة|prayer/i.test(name) || /صلاة|prayer/i.test(String(src.postBreakNote || ''));
+  return { name: name, prayer: prayer, start: bs, end: nw.start,
+           mins: (bs != null && nw.start > bs) ? (nw.start - bs) : 0,
+           note: String(src.postBreakNote || '').trim() };
+}
+function ttBreakLabel(b) {
+  const ar = LANG === 'ar';
+  return b.name || (ar ? (b.prayer ? 'فسحة الصلاة' : 'فسحة') : (b.prayer ? 'Prayer break' : 'Break'));
+}
+function ttBreakWinHtml(b) {
+  if (b.start == null || !(b.mins > 0)) return '';
+  return '<span class="bktm" dir="ltr">' + escapeHtml(fmtTime12(_min2hhmm_(b.start))) +
+    ' – ' + escapeHtml(fmtTime12(_min2hhmm_(b.end))) + '</span>' +
+    '<span class="bkmin">' + escapeHtml(LANG === 'ar' ? (b.mins + ' د') : (b.mins + ' min')) + '</span>';
+}
+/* the LIST row: a slim dashed line between the two sessions */
+function ttBreakRowHtml(b) {
+  const ic = b.prayer ? '🕌' : '☕';
+  return '<div class="tt-break' + (b.prayer ? ' prayer' : '') + '">' + ic +
+    '<span class="bkn">' + escapeHtml(ttBreakLabel(b)) + '</span>' +
+    ttBreakWinHtml(b) + '</div>';
+}
+/* the GRID chip: tiny, at the top of the following session's cell */
+function ttBreakChipHtml(b) {
+  const ic = b.prayer ? '🕌' : '☕';
+  return '<span class="bk' + (b.prayer ? ' prayer' : '') + '">' + ic +
+    '<span class="bkn">' + escapeHtml(ttBreakLabel(b)) + '</span>' +
+    ttBreakWinHtml(b) + '</span>';
+}
 function myScheduleHtml(days, opts) {
   opts = opts || {};
   ttRegisterClasses(days);
@@ -9188,6 +9321,10 @@ function myScheduleHtml(days, opts) {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       const isNow = !!live.now[i];
       const isNext = !isNow && !!live.next[i];
+      /* v2.14 — THE BREAK between the previous session and this one, shown
+       * as its own slim dashed line BEFORE the session that follows it */
+      const brk = ttBreakInfo(sessions, s, dayNum);
+      const brkRow = brk ? ttBreakRowHtml(brk) : '';
       const badge = isNow ? '<span class="now">' + escapeHtml(t('myClNow')) + '</span>'
                   : isNext ? '<span class="next">' + escapeHtml(t('myClNext')) + '</span>' : '';
       /* v2.6.1/v2.13 — the session NUMBER on every row = the school's own
@@ -9215,7 +9352,8 @@ function myScheduleHtml(days, opts) {
        * the chip, so a class can be spotted while scanning the day */
       const info = _clsColorInfo_(s['class']);
       const rowStyle = info ? ' style="--ch:' + info.h + ';--cl:' + info.l + '%"' : '';
-      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + '"' + rowStyle + '>' +
+      return brkRow +
+             '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + '"' + rowStyle + '>' +
              tmHtml +
              pnum +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
@@ -9470,7 +9608,7 @@ function myScheduleGridHtml(days, opts) {
   /* ── shared cell painter ── parallel / duty slots: one bordered box per
    * session (duty dashed purple with a one-tap 📞), own lesson sorts
    * FIRST, duty after; a plain own-only cell stays flat. */
-  const cellHtml = (rawList, dayNum, isToday) => {
+  const cellHtml = (rawList, dayNum, isToday, daySessions) => {
     const list = (rawList || []).slice()
       .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
     if (!list.length) return '<td></td>';
@@ -9499,7 +9637,11 @@ function myScheduleGridHtml(days, opts) {
       const contactRow = isDuty && s.duty && s.duty.name
         ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' + callRow + '</span>'
         : '<span class="dty dty-ghost" aria-hidden="true"><span class="dtn"></span><span class="dtel"></span></span>';
+      /* v2.14 — the break chip rides INSIDE the box of the session that
+       * follows it — the grid mentions the break where it happens */
+      const brk = ttBreakInfo(daySessions || list, s, dayNum);
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + '">' +
+        (brk ? ttBreakChipHtml(brk) : '') +
         '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
@@ -9515,7 +9657,9 @@ function myScheduleGridHtml(days, opts) {
     } else {
       const s = list[0];
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-      inner = '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+      const brk = ttBreakInfo(daySessions || list, s, dayNum);
+      inner = (brk ? ttBreakChipHtml(brk) : '') +
+        '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class']));
     }
@@ -9542,14 +9686,14 @@ function myScheduleGridHtml(days, opts) {
         : meta.rel === 'tomorrow' ? '<span class="dtdy dtmrw">' + escapeHtml(t('myClTomorrow')) + '</span>'
         : meta.rel === 'nextweek' ? '<span class="dtdy dnw">' + escapeHtml(t('myClNextWeek')) + '</span>' : '';
       const slots = [];
-      (d.sessions || []).slice()
-        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty))
-        .forEach((s) => {
-          const k = String(s.time || '');
-          if (!k) return;
-          if (!slots.length || slots[slots.length - 1].t !== k) slots.push({ t: k, list: [] });
-          slots[slots.length - 1].list.push(s);
-        });
+      const daySorted = (d.sessions || []).slice()
+        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
+      daySorted.forEach((s) => {
+        const k = String(s.time || '');
+        if (!k) return;
+        if (!slots.length || slots[slots.length - 1].t !== k) slots.push({ t: k, list: [] });
+        slots[slots.length - 1].list.push(s);
+      });
       const dayName = escapeHtml(names[dayNum] || d.day || '');
       if (!slots.length) {
         return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
@@ -9575,7 +9719,7 @@ function myScheduleGridHtml(days, opts) {
         '</div>' +
         '<div class="tt-daywrap"><table class="tt-grid tt-grid-day">' +
           '<tr>' + slots.map((g, i) => hdCell(daySlotNo[g.t] || (i + 1), g.t, endOfSlot(g))).join('') + '</tr>' +
-          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>' +
+          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday, daySorted)).join('') + '</tr>' +
         '</table></div></div>';
     }).join('');
   } else {
@@ -9612,7 +9756,9 @@ function myScheduleGridHtml(days, opts) {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
       const byTime = {};
-      (d.sessions || []).forEach((s) => {
+      const daySorted = (d.sessions || []).slice()
+        .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
+      daySorted.forEach((s) => {
         const k = String(s.time || '');
         if (!k) return;
         if (!byTime[k]) byTime[k] = [];
@@ -9620,7 +9766,7 @@ function myScheduleGridHtml(days, opts) {
       });
       return '<tr' + (isToday ? ' class="today"' : '') + ' data-daynum="' + dayNum + '"><td class="dayname">' +
         escapeHtml(names[dayNum] || d.day || '') + '</td>' +
-        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday)).join('') + '</tr>';
+        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday, daySorted)).join('') + '</tr>';
     }).join('');
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }

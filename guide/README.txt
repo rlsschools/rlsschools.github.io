@@ -7,6 +7,8 @@ Each folder = ONE guide inside the app (Settings → Class alarms → "Show me t
   guide/sync/      → the SYNC guide  (دليل المزامنة — ربط الجدول بـ Google Calendar)
   guide/install/   → the INSTALL guide (دليل التثبيت — نافذة «تثبيت / المتابعة بدون تثبيت»)
   guide/remove/    → the REMOVE guide (دليل الإزالة — فصل الربط وحذف كل المواعيد)
+  guide/detach/    → the DETACH-ACCOUNT guide (دليل فصل الحساب — تبديل بريد Google /
+                     إلغاء وصول التطبيق من myaccount.google.com/permissions / إزالة المواعيد المتزامنة)
 
 HOW TO ADD YOUR SCREENSHOTS — كيف تضيف صورك
 --------------------------------------------
