@@ -688,7 +688,7 @@ const T = {
     wz5T: 'If Google says “app not verified”',
     wz5X: 'This is normal for a school app. Tap «Advanced» → «Go to the sync page (unsafe)». Your school built this app; nothing runs without your code. If you do NOT see this screen, skip to the next step.',
     wz6T: 'The permission screen — press «Allow» (السماح)',
-    wz6X: 'Google lists what the app can do: see, edit, share, and permanently delete calendars in Google Calendar, and see your account email. The app itself only ever touches the “RLS Smart Timetable” calendar it creates — it changes nothing in your other calendars. Press «Allow» to accept.',
+    wz6X: 'Google lists what the app can do: see, edit, create, and permanently delete THE CALENDARS IT CREATED using the app (that is the “RLS Smart Timetable” calendar), and see your account email. Nothing else — your other calendars are out of reach. Press «Allow» to accept.',
     wz7T: 'The school sync page — press the purple button',
     wz7X: 'It shows your account and your reminder pref, then builds every class as a weekly event.',
     wz8T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
@@ -1446,7 +1446,7 @@ const T = {
     wz5T: 'إذا قالت Google «التطبيق غير موثّق»',
     wz5X: 'هذا طبيعي مع تطبيق المدرسة. اضغط «متقدّم» ← «الانتقال إلى صفحة المزامنة (غير آمن)». تطبيق مدرستك لا يعمل بدون كودك. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
     wz6T: 'شاشة الأذونات — اضغط «السماح»',
-    wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل التقويمات في Google Calendar ورؤية بريد حسابك الإلكتروني. التطبيق نفسه لا يلمس إلا تقويم «RLS Smart Timetable» الذي ينشئه بنفسه — لا يقوم بأي تغيير في تقويماتك الأخرى. اضغط «السماح» للموافقة.',
+    wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها هذا التطبيق فقط (هذا هو تقويم «RLS Smart Timetable») ورؤية بريد حسابك الإلكتروني — لا شيء آخر، وبقية تقويماتك خارج نطاق وصوله. اضغط «السماح» للموافقة.',
     wz7T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
     wz7X: 'تعرض حسابك ودقائق التنبيه ثم تضيف كل حصة كمواعيد أسبوعية.',
     wz8T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
@@ -7329,9 +7329,9 @@ function calSyncWizardMock(kind) {
           '<div class="mk-btn">' + (g ? 'متقدّم ←' : 'Advanced →') + '</div>' +
           '<div class="mk-btn mk-hi">' + (g ? 'الانتقال إلى صفحة المزامنة (غير آمن)' : 'Go to the sync page (unsafe)') + '</div>',
     allow: '<div class="mk-gtitle">' + (g ? 'يطلب RLS Smart Timetable وصولًا إضافيًا إلى حسابك' : 'RLS Smart Timetable wants additional access to your account') + '</div>' +
-           '<div class="mk-scope"><span class="mk-av mk-av2">📅</span> ' + (g ? 'رؤية وتعديل ومشاركة وحذف جميع تقويمات Google Calendar' : 'See, edit, share, and permanently delete all the calendars you can access using Google Calendar') + '</div>' +
+           '<div class="mk-scope"><span class="mk-av mk-av2">📅</span> ' + (g ? 'رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها التطبيق' : 'See, edit, create, and permanently delete the Google calendars you create using the app') + '</div>' +
            '<div class="mk-scope"><span class="mk-av">✉️</span> ' + (g ? 'رؤية عنوان بريد الإلكتروني الأساسي لحسابك' : 'See your primary Google Account email address') + '</div>' +
-           '<div class="mk-note">' + (g ? 'التطبيق لا يلمس إلا تقويم «RLS Smart Timetable» الذي ينشئه — لا تقويماتك الأخرى' : 'The app only touches the “RLS Smart Timetable” calendar it creates — not your other calendars') + '</div>' +
+           '<div class="mk-note">' + (g ? 'هذا هو تقويم «RLS Smart Timetable» الذي ينشئه التطبيق لحصصك فقط — لا تقويماتك الأخرى' : 'Only the “RLS Smart Timetable” calendar this app creates for your classes — not your other calendars') + '</div>' +
            '<div class="mk-btn mk-hi">' + (g ? 'السماح' : 'Allow') + '</div>' +
            '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>',
     confirm: '<div class="mk-brand">📅</div><div class="mk-gtitle">' + (g ? 'مزامنة جدولك مع Google Calendar' : 'Sync your timetable to Google Calendar') + '</div>' +
