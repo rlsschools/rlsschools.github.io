@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.7.1';
+const APP_VERSION   = '2.10.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -665,6 +665,14 @@ const T = {
     calSyncStaleLine: 'Your timetable changed since the last sync — re-sync so Google Calendar matches',
     calSyncBanner: 'Your timetable changed — re-sync your Google Calendar',
     calSyncBannerGo: 'Re-sync now',
+    /* v2.10 — account switch / detach (no more being stuck on one email) */
+    calSyncSwitchAcct: 'Use a different Google account',
+    calSyncAddAcct: 'Add another Google account',
+    calSyncAcctNote: 'Stuck on the wrong email? Switch the Google account before syncing — the classes land in the account you pick.',
+    calSyncAcctOpened: 'Opening Google account chooser — pick the account, then confirm the sync',
+    calSyncRevoke: 'Detach & revoke Google access',
+    calSyncRevokeOpened: 'Opening Google permissions — remove the app there to fully detach this account',
+    calSyncRevokeNone: 'Sync once first, then this appears',
     calLegacyHd: 'Old method — the alarms file (.ics)',
     calLegacyRemove: 'Remove the old alarms file',
     calLegacyNote: 'Only for phones that imported the .ics file before the sync existed.',
@@ -1423,6 +1431,14 @@ const T = {
     calSyncStaleLine: 'جدولك تغيّر بعد آخر مزامنة — أعد المزامنة ليطابق تقويم Google الجدول الجديد',
     calSyncBanner: 'جدولك تغيّر — أعد مزامنة تقويم Google',
     calSyncBannerGo: 'إعادة المزامنة الآن',
+    /* v2.10 — تبديل الحساب / الفصل (لا مزيد من العلق على بريد واحد) */
+    calSyncSwitchAcct: 'استخدام حساب Google آخر',
+    calSyncAddAcct: 'إضافة حساب Google آخر',
+    calSyncAcctNote: 'عالق على بريد خطأ؟ بدّل حساب Google قبل المزامنة — الحصص تذهب إلى الحساب الذي تختاره.',
+    calSyncAcctOpened: 'فتح مُختار حساب Google — اختر الحساب ثم أكّد المزامنة',
+    calSyncRevoke: 'فصل الحساب وإلغاء وصول Google',
+    calSyncRevokeOpened: 'فتح أذونات Google — احذف التطبيق من هناك لفصل هذا الحساب نهائيًا',
+    calSyncRevokeNone: 'زامن أولًا ثم سيظهر هذا الزر',
     calLegacyHd: 'الطريقة القديمة — ملف التنبيهات (ICS)',
     calLegacyRemove: 'إزالة ملف التنبيهات القديم',
     calLegacyNote: 'للهواتف التي استوردت ملف ICS قبل وجود المزامنة فقط.',
@@ -7089,6 +7105,48 @@ function calSyncTodayIso() {
     const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 }
+/* ── v2.10 — ACCOUNT SWITCHING (attach / detach the Google email) ──
+ * Google Apps Script web apps silently reuse the last signed-in Google
+ * account, so teachers got stuck with one email. AccountChooser forces
+ * Google's account picker; AddSession lets them attach another account.
+ * Both come back to the same helper page so nothing is skipped. */
+function calSyncAccountChooserUrl(targetUrl, add) {
+  const t2 = String(targetUrl || '');
+  if (!t2) return '';
+  return 'https://accounts.google.com/' + (add ? 'AddSession' : 'AccountChooser') +
+    '?continue=' + encodeURIComponent(t2);
+}
+function calSyncHelperUrl() {
+  const st = calSyncGet();
+  if (!st || !st.link || !st.link.base) return '';
+  try {
+    const u = new URL(st.link.base);
+    u.searchParams.set('teacherId', String(st.link.teacherId || ''));
+    u.searchParams.set('token', String(st.link.token || ''));
+    const prefs = calSyncPrefs();
+    u.searchParams.set('reminder', String(prefs.reminder));
+    u.searchParams.set('semesterWeeks', String(prefs.weeks));
+    u.searchParams.set('semesterStart', calSyncTodayIso());
+    const fp = calSyncFp();
+    if (fp) u.searchParams.set('version', fp);
+    return u.toString();
+  } catch (e) { return ''; }
+}
+function calSyncSwitchAccount(add) {
+  const base = calSyncHelperUrl();
+  if (!base) { toast(t('calSyncRemoveNone'), 'warn'); return; }
+  const u = calSyncAccountChooserUrl(base, !!add);
+  try { window.open(u, '_blank', 'noopener'); } catch (e) {}
+  toast(t('calSyncAcctOpened'), 'ok');
+  try { appLog('info', 'calendar sync: account chooser opened (' + (add ? 'add' : 'switch') + ')'); } catch (e2) {}
+}
+function calSyncRevoke() {
+  const st = calSyncGet();
+  if (!st || !st.link || !st.link.base) { toast(t('calSyncRevokeNone'), 'warn'); return; }
+  try { window.open('https://myaccount.google.com/permissions', '_blank', 'noopener'); } catch (e) {}
+  toast(t('calSyncRevokeOpened'), 'ok');
+  try { appLog('info', 'calendar sync: Google permissions page opened'); } catch (e2) {}
+}
 /* THE SYNC — one tap: get the personal link from the main app, then show
  * the in-app REVIEW card with a real anchor that opens the helper.
  * v2.7.1: no more about:blank tab — the old flow opened a blank tab
@@ -7156,6 +7214,11 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
       '</div>' +
       '<a id="revGo" class="btn2 primary rev-go" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
         '<svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('revGo')) + '</a>' +
+      '<div class="set-note" style="margin-top:10px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">' +
+        '<a id="revSwitch" class="btn2" href="' + escapeHtml(calSyncAccountChooserUrl(url, false)) + '" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none;text-align:center;margin-top:0">' + escapeHtml(t('calSyncSwitchAcct')) + '</a>' +
+        '<a id="revAddAcct" class="btn2" href="' + escapeHtml(calSyncAccountChooserUrl(url, true)) + '" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none;text-align:center;margin-top:0">' + escapeHtml(t('calSyncAddAcct')) + '</a>' +
+      '</div>' +
       '<div class="set-note" style="margin-top:8px;font-weight:700">⚠️ ' + escapeHtml(t('revWarn')) + '</div>' +
       '<div class="set-note">' + escapeHtml(t('revWarn2')) + '</div>';
   } else if (kind === 'nobackend') {
@@ -7194,6 +7257,16 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
     toast(t('calSyncOpened'), 'ok');
     try { appLog('info', 'calendar sync: helper page opened from review card'); } catch (eL) {}
     setTimeout(close, 400);
+  });
+  const sw = $('revSwitch');
+  if (sw) sw.addEventListener('click', () => {
+    toast(t('calSyncAcctOpened'), 'ok');
+    try { appLog('info', 'calendar sync: account chooser opened from review card'); } catch (eL2) {}
+  });
+  const aa = $('revAddAcct');
+  if (aa) aa.addEventListener('click', () => {
+    toast(t('calSyncAcctOpened'), 'ok');
+    try { appLog('info', 'calendar sync: add-account chooser opened from review card'); } catch (eL3) {}
   });
 }
 /* REMOVE COMPLETELY — the helper's remove page: deletes EVERY tagged
@@ -7260,6 +7333,10 @@ function renderCalSyncStatus() {
   if (sl) sl.style.display = calSyncStale() ? 'block' : 'none';
   const rm = $('gcSyncRm');
   if (rm) rm.style.display = calSyncRemoveLink() ? '' : 'none';
+  const sw = $('gcSyncSwitch');
+  if (sw) sw.style.display = calSyncRemoveLink() ? '' : 'none';
+  const rv = $('gcSyncRevoke');
+  if (rv) rv.style.display = calSyncRemoveLink() ? '' : 'none';
   try { gcRemChipsRender(); } catch (eC) {}
 }
 /* the reminder-minutes chips — the teacher's pref SENT with every sync */
@@ -7753,10 +7830,14 @@ function gcalModal() {
             '<div class="chips" id="gcRemChips" style="margin-top:8px"></div>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote')) + '</div>' +
             '<button id="gcSyncNow" class="btn2 primary" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
+            /* v2.10 — account switch / detach: no longer stuck on one Google email */
+            '<button id="gcSyncSwitch" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-key"/></svg> ' + escapeHtml(t('calSyncSwitchAcct')) + '</button>' +
+            '<button id="gcSyncRevoke" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRevoke')) + '</button>' +
             /* v2.7.1 — the guide is REOPENABLE anytime (never lost again) */
             '<button id="gcWiz" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('wizGuide')) + '</button>' +
             '<button id="gcSyncRm" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
+            '<div class="set-note" style="margin-top:4px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
           '</div>' +
           '<div class="gc-set">' +
             '<div class="gc-set-hd">' + escapeHtml(t('calSetRemHd')) + '</div>' +
@@ -7868,6 +7949,11 @@ function gcalModal() {
       }, 4000);
     });
   }
+  /* v2.10 — switch Google account / revoke access */
+  const syncSwitchBtn = $('gcSyncSwitch');
+  if (syncSwitchBtn) syncSwitchBtn.addEventListener('click', () => { try { calSyncSwitchAccount(false); } catch (eSw) {} });
+  const syncRevokeBtn = $('gcSyncRevoke');
+  if (syncRevokeBtn) syncRevokeBtn.addEventListener('click', () => { try { calSyncRevoke(); } catch (eRv) {} });
   const legRmBtn = $('gcLegacyRm');
   if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
   try { renderCalSyncStatus(); } catch (eRs) {}
