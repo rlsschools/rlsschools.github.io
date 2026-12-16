@@ -10,25 +10,6 @@
 <meta name="apple-mobile-web-app-title" content="RLS Upload">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="RLS Uploader — the RLS Schools app for teachers: send files to the school Drive, get class reminders, view your weekly timetable offline, and sync it to Google Calendar.">
-<script>
-/* v2.12 — RTL/LANGUAGE BEFORE FIRST PAINT: Arabic users must never see
- * an English LTR flash. This runs before any CSS/layout: it reads the
- * saved language and sets <html dir> + <lang> right away (default ar,
- * exactly like the app). The tab title follows the language too. */
-(function () {
-  try {
-    var _l = localStorage.getItem('rls_pwa_lang_v1');
-    if (_l !== 'ar' && _l !== 'en') _l = 'ar';
-    var h = document.documentElement;
-    h.setAttribute('dir', _l === 'ar' ? 'rtl' : 'ltr');
-    h.setAttribute('lang', _l);
-    document.title = 'RLS Uploader';
-  } catch (e) {
-    document.documentElement.setAttribute('dir', 'rtl');
-    document.documentElement.setAttribute('lang', 'ar');
-  }
-})();
-</script>
 <!-- ═══════════════════════════════════════════════════════════
      DOMAIN / OAUTH VERIFICATION — paste your Search Console tag here
      (Google Auth Platform brand verification checks THIS homepage):
@@ -96,8 +77,8 @@
     border-bottom:1px solid var(--bd);
     position:sticky;top:0;z-index:10;
   }
-  .hd-top{display:flex;align-items:flex-start;gap:12px}
-  .hd-titles{flex:1;min-width:0}
+  .hd-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .hd-titles{flex:1 1 170px;min-width:0}
   .hd h1{font-size:19px;font-weight:700;letter-spacing:-.01em;
     display:flex;align-items:center;gap:10px;line-height:1.25}
   .logo-mark{
@@ -108,15 +89,23 @@
   }
   .logo-mark{background:none;box-shadow:none;overflow:hidden}
   .logo-mark img{width:100%;height:100%;display:block;border-radius:inherit}
-  .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450}
+  /* v2.13 — THE HEADER TEXT TAKES THE SCREEN. The subtitle and the
+   * destination line (Print · name / Send files to the school Drive
+   * folders / the folder name) now wrap up to TWO lines and use every
+   * pixel of free width, while the action buttons shrink on narrow
+   * screens — switching between Print request and Send-to-school-folders
+   * can no longer trim the words mid-way. */
+  .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* v2.3.4 — the folder pill is gone: the active folder reads as a quiet
      small line under the subtitle instead of an inline-flex chip */
   .hd .folder{
-    display:block;font-size:11.5px;color:var(--t1);font-weight:600;margin-top:6px;
-    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:11.5px;color:var(--t1);font-weight:600;margin-top:6px;
+    max-width:100%;white-space:normal;word-break:break-word;
   }
   .hd .folder .ic{width:12px;height:12px;flex-shrink:0;vertical-align:-2px}
-  .hd-actions{display:flex;gap:7px;flex-shrink:0}
+  .hd-actions{display:flex;gap:7px;flex-shrink:0;align-items:center}
   .icon-btn{
     width:38px;height:38px;border-radius:var(--r-sm);border:1px solid var(--bd);
     background:var(--b2);color:var(--t0);
@@ -128,6 +117,22 @@
   .icon-btn:active{transform:scale(.93);background:var(--b3)}
   .icon-btn .ic{width:18px;height:18px}
   .icon-btn.lang{letter-spacing:.02em}
+  /* v2.13 — narrow phones: the buttons make room for the text. The pair
+   * button becomes icon-only, the icons shrink a touch; the print and
+   * send-to-school-folders texts keep the width they need. */
+  @media (max-width:430px){
+    .hd{padding:12px 14px 10px}
+    .hd-top{gap:8px}
+    .hd-actions{gap:5px}
+    .icon-btn{width:34px;height:34px;border-radius:9px}
+    .icon-btn .ic{width:16px;height:16px}
+    #pairBtn{width:34px;padding:0}
+    #pairBtnLbl{display:none}
+  }
+  @media (max-width:360px){
+    .hd-actions{gap:4px}
+    .icon-btn{width:31px;height:31px}
+  }
 
   /* ── svg icon system ── */
   .ic{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;
@@ -872,6 +877,11 @@
   .dlg-actions{display:flex;gap:8px;margin-top:12px}
   .dlg-actions .btn2{flex:1}
   .dlg-body{font-size:13px;line-height:1.65;color:var(--t1);white-space:pre-line}
+  /* v2.13 — the name-confirmation step of the teacher-code dialog: the
+   * name the school's sheet returned, big and unmistakable, before the
+   * code + phone are saved (anti-overwrite guard) */
+  .tc-name{font-size:22px;font-weight:850;color:var(--t0);text-align:center;
+    margin-top:14px;line-height:1.3;word-break:break-word}
 
   /* ── v1.4.2: “My schedule” modal + compact chip grid (theme-aware) ── */
   .ms-ov{position:fixed;inset:0;background:rgba(4,5,8,.62);backdrop-filter:blur(3px);
@@ -892,6 +902,12 @@
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
   .ms-ov.fullscr .ms-hd{padding-bottom:2px}
   /* v2.7.0 — CALENDAR SYNC WIZARD: next-next steps with drawn screenshots */
+  /* v2.13 — three guides in one dialog: sync · install · remove (tabs) */
+  .wiz-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;
+    background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:5px}
+  .wiz-tab{min-height:36px;border:1px solid transparent;background:transparent;color:var(--t1);
+    font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;cursor:pointer;transition:.15s;padding:4px}
+  .wiz-tab.on{background:var(--acc-soft);border-color:rgba(94,139,255,.45);color:var(--t0)}
   .wiz-count{font-size:11px;font-weight:800;color:var(--t2);margin-top:8px;letter-spacing:.4px;text-align:center}
   .wiz-body{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .wiz-ttl{font-size:14.5px;font-weight:800;color:var(--t0)}
@@ -899,8 +915,9 @@
   .wiz-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 2px}
   .wiz-dot{width:7px;height:7px;border-radius:99px;background:var(--bd2)}
   .wiz-dot.on{background:var(--bl);width:18px}
-  /* v2.12 — real screenshots dropped into /screenshots/1.jpg … replace the
-     drawn mock for that step; tap opens the full-size image */
+  /* v2.13 — real screenshots dropped into guide/sync/1.jpg, guide/install/1.jpg,
+     guide/remove/1.jpg … replace the drawn mock for that step; tap opens the
+     full-size image */
   .wiz-real{display:flex;justify-content:center;margin:0 auto;max-width:100%;text-decoration:none}
   .wiz-real img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;
     border:1px solid var(--bd2);border-radius:14px;background:var(--b2);
@@ -2340,9 +2357,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.12.0';
+  window.__HTML_VER = '2.13.0';
 </script>
-<script src="/app.js?v=55"></script>
+<script src="/app.js?v=56"></script>
 </body>
 </html>
 

@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v77';
+const CACHE_NAME    = 'rls-pwa-shell-v78';
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
@@ -150,17 +150,13 @@ async function swCheckDue(why) {
         vibrate: [280, 120, 280],
         data: { phone: r.phone || '', tag: 'rls-class-' + r.ts }
       };
-      /* v2.12 — the labels arrive with each reminder (rem-sync payload) in
-       * the app's language, so the buttons are Arabic when the app is
-       * Arabic and English when it is English. The English strings are
-       * only the never-opened fallback. */
       if (r.phone) {
         opts.actions = [
-          { action: 'call', title: r.call ? '📞 ' + r.call : '📞 Call' },
-          { action: 'copy', title: r.copy ? '⧉ ' + r.copy : '⧉ Copy' }
+          { action: 'call', title: '📞 Call' },
+          { action: 'copy', title: '⧉ Copy' }
         ];
       }
-      await self.registration.showNotification(r.title || r.defTitle || 'Class reminder', opts);
+      await self.registration.showNotification(r.title || 'Class reminder', opts);
       await swLog('info', 'reminder shown by worker (' + why + ') ts=' + r.ts + ' late=' + Math.round((now - r.ts) / 1000) + 's');
     } catch (e) { await swLog('err', 'showNotification failed: ' + (e && e.message)); }
   }
