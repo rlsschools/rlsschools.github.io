@@ -240,8 +240,10 @@ function fmtTs(ts) {
   if (!ts) return '';
   try {
     const d = new Date(ts);
+    /* v2.12 — 12-hour with ص/م in Arabic and AM/PM in English, like every
+     * other time in the app (en-GB used to print 24-hour here) */
     return d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) +
-      ' ' + d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+      ' ' + d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
   } catch (e) { return ''; }
 }
 function renderAllLists() {
@@ -596,6 +598,9 @@ const T = {
     notifStateHttp: 'Preview mode — no push here',
     /* v1.5.1 — settings top bar + phone-side offline reminders */
     setTopTitle: 'Settings',
+    /* v2.12 — header button tooltips + language name (was English-only) */
+    themeBtnT: 'Theme',
+    langBtnT: 'Language',
     remTrig: '{n} class reminder(s) armed — the browser alarm, this app and the phone’s background worker all fire them at class time, with or without internet. For an alarm that rings even with the app fully closed, add them to your phone calendar (button below).',
     remOpen: '{n} class reminder(s) armed — they fire while the app is open or running in the background, with or without internet. For an alarm that rings even with the app fully closed, add them to your phone calendar (button below).',
     remOff: 'Phone reminders are off — they are armed automatically once notifications are allowed',
@@ -721,6 +726,59 @@ const T = {
     revErrHd: 'Could not get the sync link',
     revErr: 'Check the internet and try again. If it keeps failing, ask the admin to check the main app.',
     revRetry: 'Try again',
+    /* v2.12 — ONE-TAP UNLINK: one clear dialog in the app, then the
+     * removal runs on Google with no second confirmation page */
+    rmHd: 'Remove the sync & unlink?',
+    rmIntro: 'Everything this app added to your Google Calendar is removed, and the link between your code and your account ends — in one step.',
+    rmRow1: 'All class series this app added are deleted from the “RLS Smart Timetable” calendar.',
+    rmRow2: 'The removal is recorded in the school app.',
+    rmRow3: 'Your own personal events are never touched.',
+    rmWarn: 'This cannot be undone.',
+    rmDelCal: 'Also delete the “RLS Smart Timetable” calendar completely',
+    rmGo: 'Remove & unlink',
+    rmKeep: 'Keep everything (cancel)',
+    rmOpened: 'Removing — the Google page opened and deletes everything right away',
+    rmNote: 'Only refreshing your timetable? Don’t remove — go back and press “Sync calendar now”.',
+    rmNone: 'No sync link on this phone yet — sync first',
+    /* v2.12 — SEE MY CLASSES ON MY PHONE (device guide: Android / iPhone) */
+    devHd: 'See my classes on my phone',
+    devPickT: 'Which phone do you have?',
+    devAndroidT: 'Android',
+    devIosT: 'iPhone (iOS)',
+    devAndroidX: 'Nothing to install — the Google Calendar app on your Android shows the classes by themselves. 1) Open the Google Calendar app. 2) Make sure you are on the SAME Google account you synced with (menu ☰ → settings → the account). 3) The “RLS Smart Timetable” calendar with every class is already there. 4) If it is hidden: ☰ → Settings → show the calendar. Reminders pop up by themselves too.',
+    devIosX: 'The iPhone needs ONE free app: Apple’s own Calendar cannot show a synced Google calendar properly. 1) Open the App Store. 2) Search “Google Calendar” and install it. 3) Open it and sign in with the SAME Google account you synced with. 4) Every class appears with your reminder minutes. Allow notifications when the app asks.',
+    devIosNote: 'Tip: also install this app on your Home Screen (Safari → Share → Add to Home Screen) so push notifications work on iPhone.',
+    devShotNote: 'Screenshots: put your own images in the shots folder (guide-android-1.jpg … / guide-iphone-1.jpg …) and they appear here.',
+    /* v2.12 — pushes match the calendar + the 07:00 digest, in the open */
+    remPushNote: 'These minutes now drive ALL your reminders everywhere — Google Calendar, this phone’s alarms, and the school’s push notifications. Change them anytime.',
+    digestNote: 'Every school morning at {d} a message arrives with ALL your classes for that day.',
+    remPrefsSavedPush: 'Saved ✓ — your push notifications now fire at the same minutes as your calendar alarms',
+    remPrefsSaveFail: 'Could not save to the school server — the minutes are saved on this phone and will retry by themselves',
+    /* v2.12 — NAME-FIRST identity: the name shows BEFORE anything saves */
+    tcStep: 'Step {n} of 2',
+    tcStep1Title: 'Enter your teacher code',
+    tcStep2Title: 'Is this you?',
+    tcYouAre: 'You are:',
+    tcConfirmNote: 'Your name comes from the school sheet. Nothing is saved before you confirm below.',
+    tcConfirmSave: 'Yes — confirm & save',
+    tcStartOver: 'Wrong — start over',
+    tcNameMissing: 'The school sheet has no name for this code — ask the admin to fix it first',
+    tcOfflineName: 'No internet right now — the name will be checked on the next open',
+    /* v2.12 — the full-screen schedule gets the calendar too */
+    msFullCal: 'Calendar & alarms',
+    /* v2.12 — admin week-status lines (translated, EN/AR) */
+    wsStatWeek: 'Week {w}',
+    wsStatEngine: 'engine {s}',
+    wsStatNoTick: '⚠ wsTick trigger NOT installed — run setupWeekScheduleTriggers once',
+    wsStatActive: 'active week: {a} · next: {n}',
+    wsStatSubs: 'subscribed: {s} · digest {d} · reminder −{m} min',
+    wsStatThisWeek: 'this week {w}: {a} scheduled · next week {n2}: {b}',
+    wsStatCounts: 'failed {f} · sent {s} · canceled {c}',
+    wsStatBuilding: 'state: {s} ({c}/{t} teachers) · built {d}',
+    wsStatState: 'state: {s}',
+    /* v2.12 — off-day list fallbacks */
+    admOffPast: 'past',
+    admOffDay: 'off day',
     /* v2.7.0 — admin: confirm the teacher BEFORE saving a code designation */
     admSpChecking: 'Checking the code…',
     admSpBadCode: 'Code {c} not found in the teacher list — check it before saving',
@@ -952,6 +1010,7 @@ const T = {
     dlStarting: 'Downloading {n} file(s)… check your Downloads folder',
     dlTooMany: 'Select up to 12 files to download at once',
     instApp: 'Install app',
+    instAppIos: 'Install on iPhone',
     instA2hs: 'Install: use your browser menu → "Add to Home screen".',
     nothingDone: 'Nothing to clear',
     srvTestLbl: 'Test the PCs',
@@ -1094,6 +1153,7 @@ const T = {
     dlStarting: 'جارٍ تنزيل {n} ملف/ملفات… تحقق من مجلد التنزيلات',
     dlTooMany: 'حدد 12 ملفًا كحد أقصى للتنزيل دفعة واحدة',
     instApp: 'تثبيت التطبيق',
+    instAppIos: 'التثبيت على الآيفون',
     instA2hs: 'التثبيت: من قائمة المتصفح ← "إضافة إلى الشاشة الرئيسية".',
     nothingDone: 'لا يوجد ما يُمسح',
     srvTestLbl: 'اختبار الأجهزة',
@@ -1370,6 +1430,9 @@ const T = {
     notifStateHttp: 'وضع المعاينة — لا إشعارات هنا',
     /* v1.5.1 — شريط الإعدادات + تذكيرات الهاتف دون إنترنت */
     setTopTitle: 'الإعدادات',
+    /* v2.12 — تلميحات أزرار الرأس + اسم اللغة */
+    themeBtnT: 'المظهر',
+    langBtnT: 'اللغة',
     remTrig: '{n} تذكير حصة مُبرمَج — منبّه المتصفح والتطبيق وعامل الخلفية كلها تطلقه وقت الحصة بإنترنت أو بدونه. وللمنبّه الذي يرنّ حتى والتطبيق مغلق تمامًا أضِفها إلى تقويم هاتفك (الزر بالأسفل).',
     remOpen: '{n} تذكير حصة مُبرمَج — يصل أثناء فتح التطبيق أو بقائه في الخلفية، بإنترنت أو بدونه. وللمنبّه الذي يرنّ حتى والتطبيق مغلق تمامًا أضِفها إلى تقويم هاتفك (الزر بالأسفل).',
     remOff: 'تذكيرات الهاتف مغلقة — تُبرمَج تلقائيًا فور السماح بالإشعارات',
@@ -1491,6 +1554,59 @@ const T = {
     revErrHd: 'تعذر الحصول على رابط المزامنة',
     revErr: 'تحقق من الاتصال وأعد المحاولة. إن استمرت المشكلة اطلب من الإدارة فحص التطبيق الرئيسي.',
     revRetry: 'إعادة المحاولة',
+    /* v2.12 — الإزالة بضغطة واحدة: نافذة تأكيد واحدة واضحة داخل التطبيق،
+     * ثم يُنفَّذ الحذف على Google مباشرة بلا صفحة تأكيد ثانية */
+    rmHd: 'إزالة المزامنة وفصل الربط؟',
+    rmIntro: 'كل ما أضافه هذا التطبيق إلى تقويم Google الخاص بك يُحذف، وينتهي ربط كودك بحسابك — خطوة واحدة.',
+    rmRow1: 'حذف كل سلاسل الحصص التي أضافها هذا التطبيق من تقويم «RLS Smart Timetable».',
+    rmRow2: 'تسجيل العملية في تطبيق المدرسة.',
+    rmRow3: 'مواعيدك الشخصية الخاصة لا تُمس أبدًا.',
+    rmWarn: 'هذا الإجراء لا يمكن التراجع عنه.',
+    rmDelCal: 'احذف أيضًا تقويم «RLS Smart Timetable» بالكامل',
+    rmGo: 'إزالة وفصل الربط',
+    rmKeep: 'إبقاء كل شيء (إلغاء)',
+    rmOpened: 'جارٍ الإزالة — فُتحت صفحة Google وتحذف كل المواعيد فورًا',
+    rmNote: 'تريد فقط تحديث الجدول؟ لا تحذف شيئًا — ارجع واضغط «مزامنة التقويم الآن».',
+    rmNone: 'لا يوجد رابط مزامنة على هذا الهاتف بعد — زامن أولًا',
+    /* v2.12 — أرى حصصي على هاتفي (دليل الأجهزة: أندرويد / آيفون) */
+    devHd: 'أرى حصصي على هاتفي',
+    devPickT: 'هاتفك ماذا يكون؟',
+    devAndroidT: 'أندرويد',
+    devIosT: 'آيفون (iOS)',
+    devAndroidX: 'لا شيء لتثبيته — تطبيق Google Calendar الموجود أصلًا في أندرويد يعرض الحصص تلقائيًا. 1) افتح تطبيق Google Calendar. 2) تأكد أنك على نفس حساب Google الذي زامنت به (القائمة ☰ ← الإعدادات ← الحساب). 3) ستجد تقويم «RLS Smart Timetable» وكل حصصك موجودة فيه بالفعل. 4) إن كان مخفيًا: ☰ ← الإعدادات ← أظهر التقويم. التنبيهات تظهر تلقائيًا أيضًا.',
+    devIosX: 'الآيفون يحتاج تطبيقًا مجانيًا واحدًا: تقويم Apple الأصلي لا يعرض تقويم Google المُزامن كما يجب. 1) افتح App Store. 2) ابحث عن «Google Calendar» وثبّته. 3) افتحه وسجّل الدخول بنفس حساب Google الذي زامنت به. 4) تظهر كل حصة بدقائق التنبيه التي اخترتها. اسمح بالإشعارات عندما يطلب التطبيق.',
+    devIosNote: 'نصيحة: ثبّت هذا التطبيق أيضًا على الشاشة الرئيسية (Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية) حتى تعمل الإشعارات على الآيفون.',
+    devShotNote: 'الصور: ضع صورك الخاصة في مجلد shots (guide-android-1.jpg … / guide-iphone-1.jpg …) وستظهر هنا.',
+    /* v2.12 — الإشعارات تطابق التقويم + ملخص الساعة 7:00 */
+    remPushNote: 'هذه الدقائق الآن تتحكم في كل تنبيهاتك في كل مكان — تقويم Google، منبهات هذا الهاتف، وإشعارات المدرسة الفورية. عدّلها وقتما تشاء.',
+    digestNote: 'كل صباح دراسي في الساعة {d} تصلك رسالة بكل حصصك في ذلك اليوم.',
+    remPrefsSavedPush: 'تم الحفظ ✓ — إشعاراتك الفورية الآن تعمل بنفس دقائق تنبيهات التقويم',
+    remPrefsSaveFail: 'تعذر الحفظ على خادم المدرسة — الدقائق محفوظة على هذا الهاتف وستُحفظ تلقائيًا لاحقًا',
+    /* v2.12 — الاسم أولًا: يظهر الاسم قبل حفظ أي شيء */
+    tcStep: 'الخطوة {n} من 2',
+    tcStep1Title: 'أدخل كود المعلم',
+    tcStep2Title: 'هل أنت هذا؟',
+    tcYouAre: 'أنت:',
+    tcConfirmNote: 'الاسم يأتي من كشف المدرسة. لا يُحفظ أي شيء قبل أن تؤكد بالأسفل.',
+    tcConfirmSave: 'نعم — تأكيد وحفظ',
+    tcStartOver: 'ليس أنا — ابدأ من جديد',
+    tcNameMissing: 'لا يوجد اسم لهذا الكود في كشف المدرسة — اطلب من الإدارة إصلاحه أولًا',
+    tcOfflineName: 'لا يوجد اتصال الآن — سيُفحص الاسم عند أقرب فتح للتطبيق',
+    /* v2.12 — جدول ملء الشاشة له التقويم أيضًا */
+    msFullCal: 'التقويم والمنبهات',
+    /* v2.12 — أسطر حالة محرك الأسبوع للإدارة (مترجمة) */
+    wsStatWeek: 'الأسبوع {w}',
+    wsStatEngine: 'المحرك {s}',
+    wsStatNoTick: '⚠ مشغّل wsTick غير مُثبَّت — شغّل setupWeekScheduleTriggers مرة واحدة',
+    wsStatActive: 'الأسبوع النشط: {a} · القادم: {n}',
+    wsStatSubs: 'مشتركون: {s} · الملخص {d} · التنبيه −{m} دقيقة',
+    wsStatThisWeek: 'هذا الأسبوع {w}: {a} مجدول · الأسبوع القادم {n2}: {b}',
+    wsStatCounts: 'فشل {f} · أُرسل {s} · أُلغي {c}',
+    wsStatBuilding: 'الحالة: {s} ({c}/{t} معلم) · بُني {d}',
+    wsStatState: 'الحالة: {s}',
+    /* v2.12 — أيام الإيقاف */
+    admOffPast: 'ماضٍ',
+    admOffDay: 'يوم إيقاف',
     /* v2.7.0 — الإدارة: تأكيد المعلم قبل حفظ أي كود */
     admSpChecking: 'جارٍ التحقق من الكود…',
     admSpBadCode: 'الكود {c} غير موجود في كشف المعلمين — تأكد منه قبل الحفظ',
@@ -1854,6 +1970,11 @@ wire('themeBtn', 'click', () => {
   applyTheme();
 });
 
+/* v2.12 — the tab title follows the app language too: English stays
+ * English, Arabic stays Arabic — everywhere, even the browser tab. */
+function applyDocTitle() {
+  try { document.title = t('appTitle'); } catch (e) {}
+}
 function loadLang() {
   try {
     const v = localStorage.getItem(LS_LANG);
@@ -1861,12 +1982,14 @@ function loadLang() {
   } catch (e) {}
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
+  applyDocTitle();
 }
 wire('langBtn', 'click', () => {
   LANG = LANG === 'ar' ? 'en' : 'ar';
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
   try { localStorage.setItem(LS_LANG, LANG); } catch (e) {}
+  applyDocTitle();
   applyStaticTranslations();
   if (CFG) {
     autoSetTypeForSubject({ keepSel: true });
@@ -1907,6 +2030,13 @@ function applyStaticTranslations() {
     const dcl = document.getElementById('diagClearLbl'); if (dcl) dcl.textContent = t('diagClear');
     const dn = document.getElementById('diagNote'); if (dn) dn.textContent = t('diagNote'); }
   { const ip = document.getElementById('installPillLbl'); if (ip) ip.textContent = t('instApp'); }
+  /* v2.12 — the iOS pill label was NEVER translated (its span kept the
+   * hardcoded English). Also the header tooltips + the tab title now
+   * follow the language like everything else. */
+  { const ip2 = document.getElementById('iosInstallPillLbl'); if (ip2) ip2.textContent = t('instAppIos'); }
+  { const sb = document.getElementById('settingsBtn'); if (sb) sb.title = t('setTopTitle');
+    const tb = document.getElementById('themeBtn'); if (tb) tb.title = t('themeBtnT');
+    const lb = document.getElementById('langBtn'); if (lb) lb.title = t('langBtnT'); }
   $('modeSubSchool').textContent = t('modeSubDrive');
   $('modeSubPrint').textContent = t('modeSubDrive');
   $('modeSubTfiles').textContent = t('modeSubPc');
@@ -5429,7 +5559,15 @@ function notifIdStatShow(kind, msg) {
  * index.html). The old one was a hardcoded WHITE card: in the dark
  * theme the page's input style painted the code input near-BLACK —
  * a black input box on a white card. Now it looks like every other
- * card in both themes. ── */
+ * card in both themes.
+ * v2.12 — THE NAME COMES FIRST (identity protection): no teacher can
+ * overwrite another teacher's values by mistyping a code. The flow is
+ * TWO steps and NOTHING is saved before the final confirm:
+ *   step 1: type the code → the server answers with the teacher's REAL
+ *           name (no password needed — the name itself is the proof)
+ *   step 2: the name shows BIG («You are: …») together with the code
+ *           and the optional phone; the teacher confirms "Yes — this
+ *           is me" and only then code + name + phone are saved. */
 function teacherCodeDialog(after) {
   if ($('tcOv')) return;
   const ov = document.createElement('div');
@@ -5438,74 +5576,126 @@ function teacherCodeDialog(after) {
   const card = document.createElement('div');
   card.className = 'dlg-card';
   card.innerHTML =
-    '<div class="dlg-title"><svg class="ic"><use href="#i-key"/></svg>' + escapeHtml(t('tcTitle')) + '</div>' +
-    '<div class="dlg-note">' + escapeHtml(t('tcNote')) + '</div>' +
-    '<input id="tcInput" type="text" autocomplete="off" spellcheck="false" dir="ltr" placeholder="' + escapeHtml(t('tcPh')) + '">' +
-    /* v1.8.0: the phone number is asked HERE, with the code — the school
-       keeps it to call the teacher; saving is optional but recommended */
-    '<label class="dlg-note" for="tcPhone" style="margin-top:10px;display:flex;align-items:center;gap:6px"><svg class="ic"><use href="#i-call"/></svg>' + escapeHtml(t('phLbl')) + '</label>' +
-    '<input id="tcPhone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" dir="ltr" placeholder="' + escapeHtml(t('phPh')) + '" value="' + escapeHtml(phoneGet()) + '">' +
-    '<div class="dlg-note" style="margin-top:4px">' + escapeHtml(t('phNote')) + '</div>' +
+    '<div class="dlg-title"><svg class="ic"><use href="#i-key"/></svg><span id="tcTitleTxt">' + escapeHtml(t('tcTitle')) + '</span>' +
+    '<span id="tcStepChip" style="margin-inline-start:auto;font-size:11px;font-weight:700;color:var(--t2);white-space:nowrap"></span></div>' +
+    '<div id="tcBody"></div>' +
     '<div id="tcStat" class="dlg-stat"></div>' +
     '<div class="dlg-actions">' +
     '<button id="tcSave" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(t('tcSave')) + '</button>' +
+    '<button id="tcBack" class="btn2" type="button" style="display:none">' + escapeHtml(t('tcStartOver')) + '</button>' +
     '<button id="tcCancel" class="btn2" type="button">' + escapeHtml(t('tcCancel')) + '</button>' +
     '</div>';
   ov.appendChild(card);
   document.body.appendChild(ov);
-  const inp = $('tcInput'), phIn = $('tcPhone'), stat = $('tcStat'), save = $('tcSave');
+  const stat = $('tcStat'), save = $('tcSave'), back = $('tcBack');
   const close = () => { try { ov.remove(); } catch (e) {} };
   const showStat = (txt, kind) => {
     stat.style.display = 'block';
     stat.style.color = kind === 'ok' ? 'var(--gn)' : kind === 'er' ? 'var(--rd)' : 'var(--t1)';
     stat.textContent = txt;
   };
-  const grabPhone = () => {
-    const p = String(phIn.value || '').trim();
+  /* the verified identity (step 1 → step 2) — never saved before confirm */
+  let verified = null;            /* { id, name } */
+  /* ── STEP 1 — the code ── */
+  const renderStep1 = () => {
+    verified = null;
+    $('tcTitleTxt').textContent = t('tcStep1Title');
+    $('tcStepChip').textContent = t('tcStep', { n: '1' });
+    back.style.display = 'none';
+    save.style.display = '';
+    save.innerHTML = escapeHtml(t('tcSave'));
+    $('tcBody').innerHTML =
+      '<div class="dlg-note">' + escapeHtml(t('tcNote')) + '</div>' +
+      '<input id="tcInput" type="text" autocomplete="off" spellcheck="false" dir="ltr" placeholder="' + escapeHtml(t('tcPh')) + '">' +
+      '<div class="dlg-note" style="margin-top:8px;color:var(--t2)">' + escapeHtml(t('tcConfirmNote')) + '</div>';
+    showStat('', '');
+    const inp = $('tcInput');
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save.click(); } });
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
+  };
+  /* ── STEP 2 — the name shows BIG before anything saves ── */
+  const renderStep2 = () => {
+    $('tcTitleTxt').textContent = t('tcStep2Title');
+    $('tcStepChip').textContent = t('tcStep', { n: '2' });
+    save.style.display = '';
+    save.innerHTML = escapeHtml(t('tcConfirmSave'));
+    back.style.display = '';
+    const nm = String(verified.name || '').trim();
+    $('tcBody').innerHTML =
+      '<div style="background:var(--card2,var(--bg2,#f2f5f7));border:2px solid var(--gn,#1a8f3c);border-radius:14px;padding:14px 12px;text-align:center;margin-bottom:10px">' +
+        '<div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:4px">' + escapeHtml(t('tcYouAre')) + '</div>' +
+        (nm
+          ? '<div style="font-size:20px;font-weight:900;line-height:1.3">' + escapeHtml(nm) + '</div>' +
+            '<div dir="ltr" style="font-size:12px;color:var(--t2);margin-top:3px">' + escapeHtml(verified.id) + '</div>'
+          : '<div dir="ltr" style="font-size:20px;font-weight:900">' + escapeHtml(verified.id) + '</div>' +
+            '<div style="font-size:12px;color:var(--or);margin-top:3px">' + escapeHtml(t('tcNameMissing')) + '</div>') +
+      '</div>' +
+      /* the phone rides along — optional, saved with the confirm only */
+      '<label class="dlg-note" for="tcPhone" style="margin-top:10px;display:flex;align-items:center;gap:6px"><svg class="ic"><use href="#i-call"/></svg>' + escapeHtml(t('phLbl')) + '</label>' +
+      '<input id="tcPhone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" dir="ltr" placeholder="' + escapeHtml(t('phPh')) + '" value="' + escapeHtml(phoneGet()) + '">' +
+      '<div class="dlg-note" style="margin-top:4px">' + escapeHtml(t('phNote')) + '</div>';
+    showStat('', '');
+    const phIn = $('tcPhone');
+    phIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save.click(); } });
+    try { phIn.focus(); } catch (eF) {}
+  };
+  const grabPhoneVal = () => {
+    const el = $('tcPhone');
+    const p = el ? String(el.value || '').trim() : '';
     if (!p) return '';                                  /* empty = skip */
     if (!phoneValid(p)) return null;                    /* filled but bad */
     /* v2.3.0: normalised — a 10-digit Egyptian mobile gets its 0 back */
     return phoneNormalize(p);
   };
-  const done = async () => {
-    const v = String(inp.value || '').trim();
+  const checkCode = async () => {
+    const inp = $('tcInput');
+    const v = String((inp && inp.value) || '').trim();
     if (!v) { showStat(t('tcEmpty'), 'er'); return; }
-    const ph = grabPhone();
-    if (ph === null) { showStat(t('phBad'), 'er'); try { phIn.focus(); } catch (eP) {} return; }
-    save.disabled = true; inp.disabled = true; phIn.disabled = true;
+    save.disabled = true; inp.disabled = true;
     showStat(t('tcChecking'), '');
     const r = await notifVerifyCode(v);
-    inp.disabled = false; phIn.disabled = false; save.disabled = false;
+    save.disabled = false;
+    if (inp.isConnected) inp.disabled = false;
     if (r && r.ok && r.verified) {
-      notifSaveCode(r.id || v, r.name || '', true);
-      if (ph) {                                   /* local first — never blocks */
-        phoneSet(ph);
-        phoneSyncServer('code dialog');
-        phoneTagOneSignal();
-      }
-      try { notifIdStatShow('ok'); } catch (e2) {}
-      showStat(t('tcOk', { n: r.name || v }) + (ph ? ' · ' + t('phSaved') : ''), 'ok');
-      try { specialRefresh(); } catch (eSp) {}      /* v1.9.0: is this code a SPECIAL teacher? */
-      setTimeout(() => { close(); if (typeof after === 'function') after(); }, 650);
+      verified = { id: r.id || v, name: r.name || '' };
+      renderStep2();                                    /* the name FIRST — save comes later */
       return;
     }
     if (r && r.offline) {
       /* no internet: keep the code (unverified) — it will be checked on
-         the next open by notifVerifySaved() */
+         the next open by notifVerifySaved(); the phone rides dirty */
+      const ph = grabPhoneVal();
+      if (ph === null) { showStat(t('phBad'), 'er'); return; }
       notifSaveCode(v, '', false);
       if (ph) { phoneSet(ph); try { localStorage.setItem(LS_TEACHER_PHONE_DIRTY, '1'); } catch (eD) {} }
-      showStat(t('tcOffline'), '');
+      showStat(t('tcOffline') + ' ' + t('tcOfflineName'), '');
       setTimeout(() => { close(); if (typeof after === 'function') after(); }, 1200);
       return;
     }
     showStat(r && r.oldBackend ? t('tcOldBackend') : t('tcBad'), 'er');
   };
-  save.addEventListener('click', done);
-  inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); try { phIn.focus(); } catch (eF) {} } });
-  phIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); done(); } });
+  const confirmSave = () => {
+    if (!verified) return;
+    const ph = grabPhoneVal();
+    if (ph === null) { showStat(t('phBad'), 'er'); const el = $('tcPhone'); try { el.focus(); } catch (eP) {} return; }
+    /* ONLY HERE — after the teacher saw his name and pressed confirm —
+       does anything get written to this phone or the school sheet */
+    notifSaveCode(verified.id, verified.name, true);
+    if (ph) {                                   /* local first — never blocks */
+      phoneSet(ph);
+      phoneSyncServer('code dialog');
+      phoneTagOneSignal();
+    }
+    try { notifIdStatShow('ok'); } catch (e2) {}
+    showStat(t('tcOk', { n: verified.name || verified.id }) + (ph ? ' · ' + t('phSaved') : ''), 'ok');
+    try { specialRefresh(); } catch (eSp) {}      /* v1.9.0: is this code a SPECIAL teacher? */
+    setTimeout(() => { close(); if (typeof after === 'function') after(); }, 650);
+  };
+  save.addEventListener('click', () => { if (verified) confirmSave(); else checkCode(); });
+  back.addEventListener('click', () => { renderStep1(); });
   $('tcCancel').addEventListener('click', close);
   ov.addEventListener('click', (e2) => { if (e2.target === ov) close(); });
-  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 150);
+  renderStep1();
 }
 /* v1.3: quiet check for phones that saved a code while offline (or that
  * upgraded from v1.2 with an unverified ID): once the server confirms it,
@@ -6148,6 +6338,18 @@ function fmtTime12(v) {
   const h12 = h % 12 || 12;
   return h12 + ':' + m[2] + ' ' + (h >= 12 ? (LANG === 'ar' ? 'م' : 'PM') : (LANG === 'ar' ? 'ص' : 'AM'));
 }
+/* v2.12 — THE ص/م ORDER RULE (RTL perfection):
+ * In Arabic, «7:30 ص» must be laid out by RTL rules — the digits keep
+ * their LTR order and the ص lands visually to their LEFT, so an Arabic
+ * reader reads the time FIRST and ص AFTER it. Wrapping that string in
+ * dir="ltr" (what the tables used to do) flips it: ص appears to the
+ * RIGHT of the digits and is read BEFORE the time — the exact bug the
+ * school saw. So every time span now takes its direction from the app
+ * language: Arabic → dir="rtl", English → dir="ltr". Phones, codes and
+ * number inputs stay dir="ltr" in both languages. */
+function tDirAttr() {
+  return LANG === 'ar' ? ' dir="rtl"' : ' dir="ltr"';
+}
 const TT_DAY_NAMES = {
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -6426,10 +6628,13 @@ async function ttScheduleLocalReminders() {
     } catch (e1) {}
   }
   /* channel 2 — the service worker keeps its own copy and fires whatever is
-   * due the moment it wakes (push, background sync, app open, notification tap) */
+   * due the moment it wakes (push, background sync, app open, notification tap).
+   * v2.12 — the action-button labels ride with the payload so the worker
+   * shows Call/Copy in the SAME language as the rest of the notification. */
   swPost({
     type: 'rem-sync',
-    list: upcoming.map((r) => ({ ts: r.ts, title: t('remNotifTitle'), body: ttRemindBody(r), late: t('remMissedBody'), phone: r.phone || '' }))
+    list: upcoming.map((r) => ({ ts: r.ts, title: t('remNotifTitle'), body: ttRemindBody(r), late: t('remMissedBody'), phone: r.phone || '',
+                                call: t('actCall'), copy: t('actCopy'), defTitle: t('remNotifTitle') }))
   });
   /* channel 3 — the page tick (ttRemTick, every 10 s while the app is alive) */
   /* channel 4 — periodic background sync where the OS grants it */
@@ -6759,7 +6964,7 @@ function renderSpecialCard() {
             '<button class="btn2" data-spcopy="' + escapeHtml(sph) + '" type="button">⧉ ' + escapeHtml(t('actCopy')) + '</button>'
           : (!own ? '<span class="sp-who subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '');
         return '<div class="sp-sess">' +
-                 '<span class="sp-tm" dir="ltr">' + escapeHtml(ttTimeRange(s, Number(d))) + '</span>' +
+                 '<span class="sp-tm"' + tDirAttr() + '>' + escapeHtml(ttTimeRange(s, Number(d))) + '</span>' +
                  '<span class="sp-sb">' + escapeHtml((LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '')) + '</span>' +
                  who + tel +
                '</div>';
@@ -6803,17 +7008,20 @@ document.addEventListener('click', (eSpCopy) => {
  * The scroll reaches the row in the list view or the cell in the grid —
  * horizontal scroll included — and flashes the target so the eye lands. */
 function schedJumpTarget(box) {
+  /* v2.12 — the grid is the COMPLETE week rotated to open at "now" and
+   * the list starts at tomorrow, so the landing order is: a class that
+   * RUNS now → the class still ahead today → the FIRST day of the
+   * rotated view (today while it lives, tomorrow / the next day after
+   * that). The finished-today rows stay as a last-resort fallback only. */
   return box.querySelector('.tt-row.is-now') ||
          box.querySelector('td.is-now') ||
          box.querySelector('.tt-row.is-next') ||
          box.querySelector('td.is-next') ||
-         box.querySelector('.tt-day.today') ||
-         box.querySelector('.tt-daycard.today') ||
-         /* v2.12 — nothing runs now and today is over: land on the first
-            upcoming day's HEADER (not its first row) so the Tomorrow /
-            Next week chip is visible when the jump settles. */
          box.querySelector('.tt-day') ||
          box.querySelector('.tt-daycard') ||
+         box.querySelector('.tt-grid tr:nth-child(2)') ||
+         box.querySelector('.tt-day.today') ||
+         box.querySelector('.tt-daycard.today') ||
          box.querySelector('.tt-grid tr.today') ||
          box.querySelector('.tt-row') ||
          box.querySelector('.tt-gridwrap');
@@ -7369,21 +7577,71 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
 /* REMOVE COMPLETELY — the helper's remove page: deletes EVERY tagged
  * event from the teacher's calendar and unregisters the link (the page
  * also offers deleting the "RLS Smart Timetable" calendar itself) */
-function calSyncRemoveLink() {
+function calSyncRemoveLink(confirmed, delCal) {
   const st = calSyncGet();
   if (!st || !st.link || !st.link.base) return '';
+  /* v2.12 — ONE-TAP UNLINK: confirmed=1 tells the helper the app itself
+   * already showed the confirmation dialog, so it runs the removal
+   * immediately (no second page to confirm). delCal=1 also deletes the
+   * whole "RLS Smart Timetable" calendar. Super simple: one dialog here,
+   * one page on Google that does everything and shows the result. */
   return st.link.base + '?action=remove&teacherId=' + encodeURIComponent(st.link.teacherId || '') +
-         '&token=' + encodeURIComponent(st.link.token || '');
+         '&token=' + encodeURIComponent(st.link.token || '') +
+         (confirmed ? '&confirmed=1' : '') +
+         (confirmed && delCal ? '&delCal=1' : '');
+}
+/* v2.12 — the ONE-TAP remove dialog: everything explained in ONE place
+ * (what is deleted, what is never touched, optional delete of the whole
+ * RLS calendar), one big button, and the removal then runs by itself.
+ * The old flow (tap-again arm → another confirmation page on Google)
+ * was three steps; this is ONE. */
+function calSyncRemoveDialog() {
+  if (!calSyncRemoveLink()) { toast(t('calSyncRemoveNone'), 'warn'); return; }
+  if ($('rmOv')) return;
+  const ov = document.createElement('div');
+  ov.id = 'rmOv';
+  ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-trash"/></svg>' + escapeHtml(t('rmHd')) + '</div>' +
+    '<div class="dlg-note">' + escapeHtml(t('rmIntro')) + '</div>' +
+    '<div style="margin:8px 0;border-inline-start:3px solid var(--rd);padding:2px 10px;display:grid;gap:6px;font-size:12.5px">' +
+      '<div>✓ ' + escapeHtml(t('rmRow1')) + '</div>' +
+      '<div>✓ ' + escapeHtml(t('rmRow2')) + '</div>' +
+      '<div>✓ ' + escapeHtml(t('rmRow3')) + '</div>' +
+    '</div>' +
+    '<div style="color:var(--rd);font-weight:800;font-size:12.5px;margin-bottom:8px">⚠ ' + escapeHtml(t('rmWarn')) + '</div>' +
+    '<label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;cursor:pointer;background:var(--bg2,#f2f5f7);border-radius:12px;padding:10px">' +
+      '<input id="rmDelCal" type="checkbox" style="margin-top:3px;transform:scale(1.2)">' +
+      '<span>' + escapeHtml(t('rmDelCal')) + '</span></label>' +
+    '<div class="dlg-note" style="margin-top:6px;color:var(--t2)">' + escapeHtml(t('rmNote')) + '</div>' +
+    '<div class="dlg-actions">' +
+      '<button id="rmGo" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(t('rmGo')) + '</button>' +
+      '<button id="rmKeep" class="btn2" type="button">' + escapeHtml(t('rmKeep')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('rmKeep').addEventListener('click', close);
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) close(); });
+  $('rmGo').addEventListener('click', () => {
+    const delCal = !!($('rmDelCal') && $('rmDelCal').checked);
+    const u = calSyncRemoveLink(true, delCal);
+    close();
+    if (!u) return;
+    try { window.open(u, '_blank'); } catch (e) {}
+    const st = calSyncGet();
+    if (st) { st.removed = Date.now(); calSyncSet(st); }
+    toast(t('rmOpened'), 'ok');
+    appLog('info', 'calendar sync REMOVE opened (one-tap, delCal=' + (delCal ? '1' : '0') + ')');
+    try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+  });
 }
 function calSyncRemove() {
-  const u = calSyncRemoveLink();
-  if (!u) { toast(t('calSyncRemoveNone'), 'warn'); return; }
-  try { window.open(u, '_blank'); } catch (e) {}
-  const st = calSyncGet();
-  if (st) { st.removed = Date.now(); calSyncSet(st); }
-  toast(t('calSyncRemoveOpened'), 'ok');
-  appLog('info', 'calendar sync REMOVE page opened');
-  try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+  /* v2.12 — kept as an alias (deep links / old references): the one-tap
+   * dialog IS the confirmation now. */
+  calSyncRemoveDialog();
 }
 /* forget THIS PHONE's sync record (the events on Google stay — removing
  * them is the helper page above, per-account) */
@@ -7490,6 +7748,16 @@ let calSyncWizIdx = 0;
 const CAL_SHOT_DIRS = ['screenshots/', 'shots/'];
 const CAL_SHOT_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
 const CAL_SHOT_MAX = 20;
+/* v2.12 — accepted file names for wizard step N: the school's own
+ * screenshots were named shot-01.jpg … shot-06.jpg while the probe only
+ * looked for 1.jpg …, so the real images NEVER appeared and the drawn
+ * mocks always showed. Now every step accepts 1.jpg AND shot-01.jpg AND
+ * shot-1.jpg — drop your images in with either name and they appear. */
+function calShotNameCandidates(i, ext) {
+  const e = String(ext || 'jpg');
+  const nn = (i < 10 ? '0' : '') + i;
+  return [i + '.' + e, 'shot-' + nn + '.' + e, 'shot-' + i + '.' + e];
+}
 let calShotList = null;
 let calShotPromise = null;
 function calShotProbe(url) {
@@ -7525,19 +7793,27 @@ function calShotProbe(url) {
 async function calShotFindAll() {
   let dir = '', ext = '';
   const urls = [];
+  /* v2.12 — find the FIRST image with any accepted name (1.jpg,
+   * shot-01.jpg, shot-1.jpg) in any accepted folder/extension */
+  outer:
   for (const d of CAL_SHOT_DIRS) {
     for (const e of CAL_SHOT_EXTS) {
-      if (await calShotProbe(d + '1.' + e)) { dir = d; ext = e; urls.push(d + '1.' + e); break; }
+      for (const nm of calShotNameCandidates(1, e)) {
+        const u = d + nm;
+        if (await calShotProbe(u)) { dir = d; ext = e; urls.push(u); break outer; }
+      }
     }
-    if (urls.length) break;
   }
   if (!urls.length) return urls;
   for (let i = 2; i <= CAL_SHOT_MAX; i++) {
     let hit = '';
     const order = [ext].concat(CAL_SHOT_EXTS.filter((e) => e !== ext));
     for (const e of order) {
-      const u = dir + i + '.' + e;
-      if (await calShotProbe(u)) { hit = u; ext = e; break; }
+      for (const nm of calShotNameCandidates(i, e)) {
+        const u = dir + nm;
+        if (await calShotProbe(u)) { hit = u; ext = e; break; }
+      }
+      if (hit) break;
     }
     if (!hit) break;
     urls.push(hit);
@@ -7552,6 +7828,94 @@ function calShotsEnsure() {
       .catch(() => { calShotList = []; return calShotList; });
   }
   return calShotPromise;
+}
+/* ── v2.12 — DEVICE GUIDE: "how do I see my classes on MY phone?" ─────
+ * Android: the Google Calendar app already installed shows everything
+ * by itself. iPhone: ONE free app to install (Google Calendar) and sign
+ * in with the same account. The guide opens with the phone the user is
+ * actually on, and it picks up the school's OWN screenshot images:
+ * drop them next to index.html as  shots/guide-android-1.jpg … and
+ * shots/guide-iphone-1.jpg … (jpg/png/webp, up to 4 each) and they
+ * appear under the steps — the school can replace the words with its
+ * own pictures anytime, no code needed. */
+const CAL_DEV_SHOT_MAX = 4;
+let calDevShotCache = {};
+async function calDevShotsFind(kind) {
+  if (calDevShotCache[kind]) return calDevShotCache[kind];
+  const out = [];
+  for (let i = 1; i <= CAL_DEV_SHOT_MAX; i++) {
+    let hit = '';
+    for (const d of CAL_SHOT_DIRS) {
+      for (const e of CAL_SHOT_EXTS) {
+        const u = d + 'guide-' + kind + '-' + i + '.' + e;
+        if (await calShotProbe(u)) { hit = u; break; }
+      }
+      if (hit) break;
+    }
+    if (!hit) break;
+    out.push(hit);
+  }
+  calDevShotCache[kind] = out;
+  return out;
+}
+function calDeviceGuideOpen(preferred) {
+  if ($('devOv')) { try { $('devOv').remove(); } catch (e) {} }
+  const isIos = detectIOS();
+  let cur = preferred || (isIos ? 'ios' : 'android');
+  const ov = document.createElement('div');
+  ov.id = 'devOv';
+  ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-cal"/></svg>' + escapeHtml(t('devHd')) + '</div>' +
+    '<div class="dlg-note" style="font-weight:800;color:var(--t1)">' + escapeHtml(t('devPickT')) + '</div>' +
+    '<div style="display:flex;gap:8px;margin:8px 0">' +
+      '<button id="devTabAndroid" class="btn2" type="button" style="flex:1">' + escapeHtml(t('devAndroidT')) + '</button>' +
+      '<button id="devTabIos" class="btn2" type="button" style="flex:1">' + escapeHtml(t('devIosT')) + '</button>' +
+    '</div>' +
+    '<div id="devBody"></div>' +
+    '<div class="dlg-actions"><button id="devClose" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(t('revClose')) + '</button></div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('devClose').addEventListener('click', close);
+  ov.addEventListener('click', (e2) => { if (e2.target === ov) close(); });
+  const render = async () => {
+    const aBtn = $('devTabAndroid'), iBtn = $('devTabIos');
+    if (!aBtn) return;
+    aBtn.className = 'btn2' + (cur === 'android' ? ' primary' : '');
+    iBtn.className = 'btn2' + (cur === 'ios' ? ' primary' : '');
+    const body = $('devBody');
+    body.innerHTML =
+      '<div style="font-size:13.5px;line-height:1.85">' +
+        (cur === 'ios' ? escapeHtml(t('devIosX')) + '<div style="margin-top:8px;color:var(--t2);font-size:12.5px">' + escapeHtml(t('devIosNote')) + '</div>'
+                       : escapeHtml(t('devAndroidX'))) +
+      '</div>' +
+      '<div id="devShots" style="margin-top:10px"></div>';
+    const shots = await calDevShotsFind(cur);
+    const wrap = $('devShots');
+    if (!wrap) return;
+    if (shots.length) {
+      wrap.innerHTML = shots.map((u, i) =>
+        '<figure style="margin:0 0 10px"><img src="' + escapeHtml(u) + '" alt="' +
+        escapeHtml((cur === 'ios' ? t('devIosT') : t('devAndroidT')) + ' ' + (i + 1)) +
+        '" style="width:100%;border-radius:12px;border:1px solid var(--ln,#d5dbe0);display:block" loading="lazy"></figure>').join('');
+    } else {
+      wrap.innerHTML = '<div style="font-size:11.5px;color:var(--t2);opacity:.8">' + escapeHtml(t('devShotNote')) + '</div>';
+    }
+  };
+  $('devTabAndroid').addEventListener('click', () => { cur = 'android'; render(); });
+  $('devTabIos').addEventListener('click', () => { cur = 'ios'; render(); });
+  render();
+}
+/* the entry point inside the sync box: a quiet button under the guide */
+function calDevGuideWire() {
+  const b = $('gcDev');
+  if (b && !b.getAttribute('data-wired')) {
+    b.setAttribute('data-wired', '1');
+    b.addEventListener('click', () => { try { calDeviceGuideOpen(); } catch (eD) {} });
+  }
 }
 function calSyncWizardMock(kind) {
   /* drawn screenshots — tiny mockups of the real screens, RTL aware */
@@ -8024,6 +8388,8 @@ function gcalModal() {
             '<button id="gcSyncRevoke" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRevoke')) + '</button>' +
             /* v2.7.1 — the guide is REOPENABLE anytime (never lost again) */
             '<button id="gcWiz" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('wizGuide')) + '</button>' +
+            /* v2.12 — how do I see my classes on MY phone? (Android / iPhone guide) */
+            '<button id="gcDev" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-user"/></svg> ' + escapeHtml(t('devHd')) + '</button>' +
             '<button id="gcSyncRm" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
             '<div class="set-note" style="margin-top:4px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
@@ -8115,27 +8481,16 @@ function gcalModal() {
   /* v2.7.1 — دليل الخطوات مصورًا: the screenshot guide, reopenable */
   const wizBtn = $('gcWiz');
   if (wizBtn) wizBtn.addEventListener('click', () => { try { calSyncWizardOpen(); } catch (eWz2) {} });
+  /* v2.12 — the phone guide (Android / iPhone), wired once */
+  try { calDevGuideWire(); } catch (eDev) {}
   const syncRmBtn = $('gcSyncRm');
   if (syncRmBtn) {
-    let rmArmT = null;
-    const rmLabel = '<svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove'));
-    const rmArmed = '<svg class="ic"><use href="#i-alert"/></svg> ' + escapeHtml(t('calSyncRemoveArm'));
+    /* v2.12 — ONE-TAP UNLINK: the button opens ONE clear dialog in the
+     * app (what is deleted + optional delete of the RLS calendar); the
+     * Google page then runs the removal immediately with no second
+     * confirmation. Super easy, nothing confusing. */
     syncRmBtn.addEventListener('click', () => {
-      if (syncRmBtn.getAttribute('data-armed') === '1') {
-        try { clearTimeout(rmArmT); } catch (eT) {}
-        syncRmBtn.removeAttribute('data-armed');
-        syncRmBtn.innerHTML = rmLabel;
-        try { calSyncRemove(); } catch (eRm2) {}
-        return;
-      }
-      syncRmBtn.setAttribute('data-armed', '1');
-      syncRmBtn.innerHTML = rmArmed;
-      rmArmT = setTimeout(() => {
-        try {
-          syncRmBtn.removeAttribute('data-armed');
-          syncRmBtn.innerHTML = rmLabel;
-        } catch (eT2) {}
-      }, 4000);
+      try { calSyncRemoveDialog(); } catch (eRm2) {}
     });
   }
   /* v2.10 — switch Google account / revoke access */
@@ -8575,7 +8930,7 @@ function ttSavedLine(opts) {
   if (!opts || !opts.savedTs) return '';
   const d = new Date(opts.savedTs);
   const when = d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) + ' ' +
-               d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+               d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
   const txt = opts.offline ? t('myClOffline', { d: when }) : t('myClSaved', { d: when });
   return '<div class="tt-meta ' + (opts.offline ? 'off' : 'saved') + '">' +
          '<svg class="ic"><use href="#i-save"/></svg>' + escapeHtml(txt) + '</div>';
@@ -8661,6 +9016,68 @@ function ttScheduleDaysInOrder(days, todayNum) {
   return (days || []).slice().filter((d) => (d.sessions || []).length)
     .sort((a, b) => offNext(a) - offNext(b));
 }
+/* ── v2.12 — THE GRID: the COMPLETE week, rotated to start at "now" ────
+ * The school asked: the grid must be the complete schedule, but cycled
+ * so it OPENS at today while the day is not finished yet — and when
+ * today is over, at the NEXT day, then the next, and so on. The full
+ * week stays visible (nothing is hidden): the days that already passed
+ * wrap around to the END of the grid, each still labeled with its next
+ * occurrence. The auto-scroll then lands on the today row. */
+function ttGridDaysRotated(days, todayNum, nowMin) {
+  const all = (days || []).slice().sort((a, b) => (Number(a.dayNum) || 0) - (Number(b.dayNum) || 0));
+  if (!all.length) return all;
+  /* a day is "over" when every session's real end has passed (the same
+   * rule the list uses: calmeta duration + cancelled-break shift) */
+  const dayOver = (d) => {
+    const ss = d.sessions || [];
+    return ss.length
+      ? ss.every((s) => {
+          let end = _ttMin(s.time) + 45;
+          try { const w = nnSessionWindow(s, Number(d.dayNum) || 0); if (w && w.end > 0) end = w.end; } catch (e) {}
+          return end <= nowMin;
+        })
+      : true;                            /* a day with no sessions never leads */
+  };
+  /* first, in Sun→Sat order starting at today, that is NOT over */
+  let startIdx = -1;
+  for (let i = 0; i < all.length; i++) {
+    if (!dayOver(all[i])) { startIdx = i; break; }
+  }
+  if (startIdx < 0) {
+    /* every school day of this week is finished → start at the first
+       day with sessions of the NEXT occurrence pass (next week) */
+    for (let i = 0; i < all.length; i++) {
+      if ((all[i].sessions || []).length) { startIdx = i; break; }
+    }
+    if (startIdx < 0) startIdx = 0;
+  }
+  /* rotate: start … end of week, then the already-passed days at the
+   * end — the grid is still the COMPLETE week, just cycled to now */
+  return all.slice(startIdx).concat(all.slice(0, startIdx));
+}
+/* ── v2.12 — THE LIST: tomorrow or the next day ───────────────────────
+ * The school asked for the split: the GRID covers today (it opens on
+ * the running day), and the LIST is what is COMING — it starts at
+ * TOMORROW (or the next day with sessions, rolling over the weekend to
+ * next week's days). Today's remaining classes stay visible in the
+ * slim "Next:" line above the list and inside the grid. */
+function ttListDaysAhead(days, todayNum) {
+  const off = (d) => {
+    const o = (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+    return o === 0 ? 7 : o;              /* today's own weekday → NEXT week */
+  };
+  return (days || []).slice()
+    .filter((d) => (d.sessions || []).length && (Number(d.dayNum) || 0) !== todayNum)
+    .sort((a, b) => off(a) - off(b));
+}
+/* is the list's first card already "next week"? (chip wording) */
+function ttListRolled(days, todayNum) {
+  const list = ttListDaysAhead(days, todayNum);
+  if (!list.length) return false;
+  const cutDay = Math.max.apply(null, (days || []).map((d) => Number(d.dayNum) || 0));
+  const cut = ((cutDay - todayNum) + 7) % 7;
+  return (((Number(list[0].dayNum) || 0) - todayNum) + 7) % 7 > cut;
+}
 /* ── v2.6.1 — WHAT'S NEXT (one slim line, not a panel) ────────────────
  * Sits right under the saved-copy line and answers the question the old
  * hero used to answer, in the exact words the school asked for:
@@ -8682,7 +9099,7 @@ function ttNextStatusLine(days) {
   if (!allDays.length) return '';
   const kept = ttTodayFirstDays(allDays);
   const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
-  const fmtRange = (w) => (w ? fmtTime12(_min2hhmm_(w.start)) + ' – ' + fmtTime12(_min2hhmm_(w.end)) : '');
+  const fmtRange = (w) => (w ? '<span' + tDirAttr() + '>' + fmtTime12(_min2hhmm_(w.start)) + ' – ' + fmtTime12(_min2hhmm_(w.end)) + '</span>' : '');
   let best = null;
   kept.forEach((d) => {
     const off = dayOff(d);
@@ -8785,9 +9202,14 @@ function myScheduleHtml(days, opts) {
    * rest of the school week: today → next day → next … Yesterday and
    * the days before it no longer fill the top of the screen; the
    * classic weekly table still shows the whole week for anyone who
-   * wants it. */
-  const ordered = ttScheduleDaysInOrder(days, todayNum);
-  const rolled = ordered.length > 0 && ttTodayFirstDays(days).length === 0;
+   * wants it.
+   * v2.12 — THE NEW SPLIT THE SCHOOL ASKED FOR: the GRID is the complete
+   * schedule (rotated to open at today / the next running day) and the
+   * LIST is what is COMING — it starts at TOMORROW or the next day with
+   * sessions, rolling over the weekend into next week. Today's classes
+   * stay reachable in the slim "Next:" line and inside the grid. */
+  const ordered = ttListDaysAhead(days, todayNum);
+  const rolled = ttListRolled(days, todayNum);
   const base0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const out = ordered.map((d) => {
     const dayNum = Number(d.dayNum) || 0;
@@ -8822,8 +9244,8 @@ function myScheduleHtml(days, opts) {
       const pnum = no ? '<span class="pnum">' + no + '</span>' : '';
       /* v2.11 — start on the first line, end on the second */
       const tr = ttTimeRangeParts(s, dayNum);
-      const tmHtml = '<span class="tm"><span class="tms" dir="ltr">' + escapeHtml(tr.start) + '</span>' +
-        (tr.end ? '<span class="tme" dir="ltr">– ' + escapeHtml(tr.end) + '</span>' : '') + '</span>';
+      const tmHtml = '<span class="tm"><span class="tms"' + tDirAttr() + '>' + escapeHtml(tr.start) + '</span>' +
+        (tr.end ? '<span class="tme"' + tDirAttr() + '>– ' + escapeHtml(tr.end) + '</span>' : '') + '</span>';
       /* v2.0.0 — special-teacher DUTY row: under the class line, the class
        * teacher's name + phone — one tap to CALL */
       let dutyHtml = '';
@@ -9126,7 +9548,7 @@ function myScheduleGridHtml(days, opts) {
         ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' + callRow + '</span>'
         : '<span class="dty dty-ghost" aria-hidden="true"><span class="dtn"></span><span class="dtel"></span></span>';
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + '">' +
-        '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+        '<span class="ctm"' + tDirAttr() + '>' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
         contactRow +
@@ -9141,7 +9563,7 @@ function myScheduleGridHtml(days, opts) {
     } else {
       const s = list[0];
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-      inner = '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+      inner = '<span class="ctm"' + tDirAttr() + '>' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class']));
     }
@@ -9150,16 +9572,20 @@ function myScheduleGridHtml(days, opts) {
   };
   /* v2.11 — header = period number + start time (+ end time when known) */
   const hdCell = (n, tm, endTm) => '<th><span class="gn">' + n + '</span>' +
-    '<span class="gt" dir="ltr">' + escapeHtml(fmtTime12(tm)) + '</span>' +
-    (endTm ? '<span class="gte" dir="ltr">– ' + escapeHtml(fmtTime12(endTm)) + '</span>' : '') + '</th>';
+    '<span class="gt"' + tDirAttr() + '>' + escapeHtml(fmtTime12(tm)) + '</span>' +
+    (endTm ? '<span class="gte"' + tDirAttr() + '>– ' + escapeHtml(fmtTime12(endTm)) + '</span>' : '') + '</th>';
   let tableHtml;
   if (perDay) {
     /* v2.6.1: the per-day cards follow the SAME today-first order as the
      * list — today on top (NOW marked in place), then the next day, then
      * the next; days that already passed this week are dropped here too
-     * (the classic weekly table below keeps the whole week). */
-    const gridOrder = ttScheduleDaysInOrder(weekOrder, todayNum);
-    const gridRolled = gridOrder.length > 0 && ttTodayFirstDays(weekOrder).length === 0;
+     * (the classic weekly table below keeps the whole week).
+     * v2.12 — the school asked for the COMPLETE schedule here: the cards
+     * now run the full week ROTATED to open at today (or the next
+     * unfinished day), and the days that passed wrap to the end with
+     * their next-occurrence date — nothing is hidden from anyone. */
+    const gridOrder = ttGridDaysRotated(weekOrder, todayNum, nowMin);
+    const gridRolled = false;
     tableHtml = gridOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = !gridRolled && dayNum === todayNum;
@@ -9231,7 +9657,12 @@ function myScheduleGridHtml(days, opts) {
     };
     const head = '<tr><th class="dayname">' + escapeHtml(ar ? 'اليوم' : 'Day') + '</th>' +
       cols.map((tm, i) => hdCell(i + 1, tm, colEnd(tm))).join('') + '</tr>';
-    const rows = weekOrder.map((d) => {
+    /* v2.12 — the classic paper table is now the COMPLETE week cycled to
+     * "now": it opens on today's row while the day is running, on the
+     * next day when today is over, and the passed days wrap to the end
+     * (each still showing its next-occurrence date in the day column). */
+    const gridOrder = ttGridDaysRotated(weekOrder, todayNum, nowMin);
+    const rows = gridOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
       const byTime = {};
@@ -9397,8 +9828,12 @@ function myScheduleModal(full) {
       '</span>' +
       /* v2.7.1 — الجدول العام lives in the FULL-TABLE header too: 📖 opens
        * the grade timings on top of the full-screen schedule (before it,
-       * the button only existed in the card footer) */
+       * the button only existed in the card footer)
+       * v2.12 — the FULL-SCREEN schedule gets the calendar too: 📅 opens
+       * the calendar & alarms settings (sync now, reminder minutes, the
+       * phone guide, unlink) right from full-screen mode. */
       (full ? '<button id="msTpl" class="bclose" type="button" title="' + escapeHtml(t('tplBtn')) + '" aria-label="' + escapeHtml(t('tplBtn')) + '">📖</button>' +
+              '<button id="msCal" class="bclose" type="button" title="' + escapeHtml(t('msFullCal')) + '" aria-label="' + escapeHtml(t('msFullCal')) + '">📅</button>' +
               '<button id="msFull" class="bclose" type="button" title="' + escapeHtml(t('schedCardBtn')) + '" aria-label="' + escapeHtml(t('schedCardBtn')) + '">⛶</button>' : '') +
       '<button id="msClose" class="bclose" type="button">✕</button>' +
     '</div>' +
@@ -9446,6 +9881,13 @@ function myScheduleModal(full) {
   /* v2.6.3: card-mode footer, second button — الجدول العام (grade timings) */
   const msTplBtn = $('msTpl');
   if (msTplBtn) msTplBtn.addEventListener('click', () => { try { gradeTemplatesModal(); } catch (eTp) {} });
+  /* v2.12: full-screen header 📅 — calendar & alarms (sync, minutes,
+   * phone guide, unlink) without leaving the full-screen schedule */
+  const msCalBtn = $('msCal');
+  if (msCalBtn) msCalBtn.addEventListener('click', () => {
+    try { ov.remove(); } catch (e0) {}     /* one modal at a time */
+    try { gcalModal(); } catch (eAa) {}
+  });
   loadMyScheduleBox(true);
 }
 /* home-screen button — one tap from the main view; asks for the teacher
@@ -9627,12 +10069,12 @@ function gradeTemplatesHtml(data) {
       if (r.kind === 'p') {
         return '<div class="gt-per"><span class="gt-n">' + r.n + '</span>' +
           '<span>' + escapeHtml(t('tplPeriod') + ' ' + r.n) + '</span>' +
-          '<span style="margin-inline-start:auto">' + escapeHtml(fmtTime12(r.time)) + '</span></div>';
+          '<span style="margin-inline-start:auto"' + tDirAttr() + '>' + escapeHtml(fmtTime12(r.time)) + '</span></div>';
       }
       const b = r.brk;
       const cancelled = !!b.cancelledForThisGrade;
       const bits = [escapeHtml(b.name || t('tplBreak')),
-        escapeHtml(fmtTime12(_min2hhmm_(r.start)) + ' – ' + fmtTime12(_min2hhmm_(r.end)))];
+        '<span' + tDirAttr() + '>' + escapeHtml(fmtTime12(_min2hhmm_(r.start)) + ' – ' + fmtTime12(_min2hhmm_(r.end))) + '</span>'];
       if (Number(b.duration) > 0) bits.push(Number(b.duration) + ' ' + t('tplMin'));
       if (b.divideMode) bits.push('🤲 ' + t('tplPrayer'));
       if (cancelled) bits.push('🚫 ' + t('tplCancelled'));
@@ -9781,7 +10223,7 @@ async function notifPreviewReminders() {
     if (!items.length) notifOutMsg(t('notifPreviewNone', { d: r.date || '' }));
     else {
       const rows = items.slice(0, 60).map((it) =>
-        '<div class="nq-row"><b>' + escapeHtml(fmtTime12(it.time || '')) + '</b> — ' + escapeHtml(it.message || '') +
+        '<div class="nq-row"><b' + tDirAttr() + '>' + escapeHtml(fmtTime12(it.time || '')) + '</b> — ' + escapeHtml(it.message || '') +
         ' <span style="opacity:.65">· ' + escapeHtml(it.teacher || '') +
         (it.id ? ' (' + escapeHtml(it.id) + ')' : '') + '</span></div>').join('');
       const more = items.length > 60 ? '<div class="nq-row" style="opacity:.65">… +' + (items.length - 60) + '</div>' : '';
@@ -9826,19 +10268,20 @@ async function notifWeekStatus() {
     const st = r.state || {};
     const pw = r.perWeek || {};
     const cnt = (w) => String(pw[w] || 0);
+    /* v2.12 — every line is translated (EN/AR) like the rest of the app */
+    const stStatus = String(st.status || '');
+    const stateLine = stStatus === 'building'
+      ? t('wsStatBuilding', { s: stStatus, c: String(st.cursor || 0), t: String(r.subscribed || 0),
+          d: st.builtAt ? escapeHtml(String(st.builtAt).slice(0, 16).replace('T', ' ')) : '' })
+      : t('wsStatState', { s: stStatus });
     const lines = [
-      '<b>Week ' + escapeHtml(r.week || '') + '</b> · engine ' + escapeHtml(r.engine || '') +
-        (r.tickInstalled ? '' : ' — ⚠ wsTick trigger NOT installed (run setupWeekScheduleTriggers once)'),
-      'active week: <b>' + escapeHtml(r.activeWeek || r.week || '') + '</b> · next: <b>' + escapeHtml(r.nextWeek || '') + '</b>',
-      'subscribed: <b>' + String(r.subscribed || 0) + '</b> · digest ' + escapeHtml(fmtTime12(r.digestTime)) +
-        ' · reminder −' + String(r.reminderMinutes || 0) + ' min',
-      'this week ' + escapeHtml(r.week || '') + ': <b>' + cnt(r.week) + '</b> scheduled · next week ' +
-        escapeHtml(r.nextWeek || '') + ': <b>' + cnt(r.nextWeek) + '</b>',
-      'failed ' + String((r.counts && r.counts.failed) || 0) + ' · sent ' + String((r.counts && r.counts.sent) || 0) +
-        ' · canceled ' + String((r.counts && r.counts.canceled) || 0),
-      'state: ' + escapeHtml(String(st.status || '')) +
-        (String(st.status) === 'building' ? ' (' + String(st.cursor || 0) + '/' + String(r.subscribed || 0) + ' teachers)' : '') +
-        (st.builtAt ? ' · built ' + escapeHtml(String(st.builtAt).slice(0, 16).replace('T', ' ')) : '')
+      '<b>' + escapeHtml(t('wsStatWeek', { w: r.week || '' })) + '</b> · ' + escapeHtml(t('wsStatEngine', { s: r.engine || '' })) +
+        (r.tickInstalled ? '' : ' — ' + escapeHtml(t('wsStatNoTick'))),
+      escapeHtml(t('wsStatActive', { a: r.activeWeek || r.week || '', n: r.nextWeek || '' })),
+      escapeHtml(t('wsStatSubs', { s: String(r.subscribed || 0), d: escapeHtml(fmtTime12(r.digestTime)), m: String(r.reminderMinutes || 0) })),
+      escapeHtml(t('wsStatThisWeek', { w: r.week || '', a: cnt(r.week), n2: r.nextWeek || '', b: cnt(r.nextWeek) })),
+      escapeHtml(t('wsStatCounts', { f: String((r.counts && r.counts.failed) || 0), s: String((r.counts && r.counts.sent) || 0), c: String((r.counts && r.counts.canceled) || 0) })),
+      stateLine
     ];
     (r.events || []).slice(0, 8).forEach((e1) => lines.push('<span style="opacity:.7">' + escapeHtml(e1) + '</span>'));
     notifOutMsg(lines.map((l) => '<div class="nq-row">' + l + '</div>').join(''));
@@ -9887,7 +10330,7 @@ function notifWeekPlanHtml(pl) {
   const items = pl.items || [];
   if (!items.length) return '<div class="nq-row">' + escapeHtml(t('wsPlanNone', { w: pl.week || '' })) + '</div>';
   const rows = items.slice(0, 40).map((it) =>
-    '<div class="nq-row"><b>' + escapeHtml(fmtTime12(it.time || '')) + '</b> · ' + escapeHtml(it.date || '') +
+    '<div class="nq-row"><b' + tDirAttr() + '>' + escapeHtml(fmtTime12(it.time || '')) + '</b> · ' + escapeHtml(it.date || '') +
     ' — ' + escapeHtml(it.message || '') +
     ' <span style="opacity:.65">· ' + escapeHtml(it.name || it.teacher || '') +
     ' (' + escapeHtml(it.type || '') + (it.status ? ' · ' + it.status : '') + ')</span></div>').join('');
@@ -9999,6 +10442,16 @@ function notifPhoneSave() {
     st.textContent = txt;
     st.style.color = kind === 'ok' ? 'var(--gn)' : kind === 'er' ? 'var(--rd)' : 'var(--t1)';
   };
+  /* v2.12 — IDENTITY FIRST: the phone belongs to ONE teacher. Without a
+   * verified code (name seen + confirmed) the number is not sent to the
+   * school — otherwise typing someone else's code would overwrite HIS
+   * number. The app asks for the code+name confirm flow first. */
+  const tid = notifTeacherId();
+  if (!tid) {
+    show(t('tcConfirmNote'), 'er');
+    try { teacherCodeDialog(() => { try { notifPhoneSave(); } catch (eA) {} }); } catch (eD) {}
+    return;
+  }
   const p = String(el.value || '').trim();
   if (!p) { phoneSet(''); show('', ''); return; }
   if (!phoneValid(p)) { show(t('phBad'), 'er'); return; }
@@ -10007,13 +10460,23 @@ function notifPhoneSave() {
   phoneSyncServer('settings');
   phoneTagOneSignal();
   try { ttScheduleLocalReminders(); } catch (eR) {}   /* reminders now carry the number */
-  show(t('phSaved'), 'ok');
+  const nm = notifVerifiedName();
+  show(nm ? t('tcOk', { n: nm }) + ' · ' + t('phSaved') : t('phSaved'), 'ok');
   appLog('info', 'phone number saved on this phone');
 }
 wire('notifPhoneSave', 'click', notifPhoneSave);
 wire('notifPhone', 'keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); notifPhoneSave(); } });
 
 /* ── v1.9.0: reminder times — the teacher manages the 3 / 10 / 3 minutes ── */
+/* v2.12 — the note under the reminder-times inputs: the teacher's three
+ * numbers + the 07:00 day digest + the fact that these minutes now drive
+ * EVERYTHING (calendar, offline alarms, OneSignal pushes). */
+function remLeadNoteText(n, p, b) {
+  const meta = calMetaGet();
+  const dig = (meta && meta.digestTime) ? fmtTime12(meta.digestTime) : fmtTime12('07:00');
+  return t('remLeadNote', { n: String(n), p: String(p), b: String(b) }) + ' ' +
+         t('digestNote', { d: dig }) + ' ' + t('remPushNote');
+}
 wire('remLeadSave', 'click', () => {
   const a = $('remLeadNormal'), p = $('remLeadPrayer'), b = $('remLeadBrk'), st = $('remLeadStat');
   const n = Math.round(Number(String((a || {}).value || '').trim()));
@@ -10029,7 +10492,27 @@ wire('remLeadSave', 'click', () => {
       !(isFinite(k) && k >= 0 && k <= 120)) { show(t('remLeadBad'), 'er'); return; }
   remLeadSet(n, k, pp);
   show(t('remLeadSaved'), 'ok');
-  try { $('remLeadNote').textContent = t('remLeadNote', { n: String(n), p: String(pp), b: String(k) }); } catch (eN) {}
+  try { $('remLeadNote').textContent = remLeadNoteText(n, pp, k); } catch (eN) {}
+  /* v2.12 — the school's pushes now use the SAME minutes: save them on
+   * the server for this teacher (fire-and-forget — the local save never
+   * waits for the network). The week engine re-plans the teacher's week
+   * on the next heartbeat: old pushes are canceled, new ones created. */
+  try {
+    const tid = notifTeacherId();
+    if (tid) {
+      notifyPost({ action: 'saveremprefs', id: tid, normal: String(n), 'break': String(k), prayer: String(pp) })
+        .then((r) => {
+          if (r && r.ok) {
+            appLog('info', 'push reminder prefs saved on the server');
+            show(t('remPrefsSavedPush'), 'ok');
+          } else {
+            show(t('remPrefsSaveFail'), '');
+          }
+        })
+        .catch(() => { try { show(t('remPrefsSaveFail'), ''); } catch (eS2) {} });
+      try { notifHeartbeat(); } catch (eHb) {}   /* re-plan now, not later */
+    }
+  } catch (eP) {}
   try { ttScheduleLocalReminders(); } catch (eR0) {}
   try { renderCalUpdBanner(); } catch (eR1) {}
   appLog('info', 'reminder times saved: normal ' + n + ' min · prayer break ' + pp + ' min · after break ' + k + ' min');
@@ -10197,7 +10680,7 @@ function admOffListHtml(items) {
     const past = d < todayIso;
     return '<div class="gc-row">' +
       '<span class="gc-when" dir="ltr">' + escapeHtml(d) + '</span>' +
-      '<span class="gc-sb">' + escapeHtml(String(h.note || '') || (past ? 'past' : 'off day')) + '</span>' +
+      '<span class="gc-sb">' + escapeHtml(String(h.note || '') || (past ? t('admOffPast') : t('admOffDay'))) + '</span>' +
       '<button class="btn2" data-offdel="' + escapeHtml(d) + '" type="button" style="min-height:34px;padding:4px 10px">✕</button>' +
       '</div>';
   }).join('');
@@ -10493,7 +10976,7 @@ function notifApplyTexts() {
     $('remLeadPLbl').textContent = t('remLeadPLbl');
     $('remLeadBLbl').textContent = t('remLeadBLbl');
     $('remLeadSaveLbl').textContent = t('remLeadSave');
-    $('remLeadNote').textContent = t('remLeadNote', { n: String(remLeadGet().normal), p: String(remLeadGet().prayer), b: String(remLeadGet().brk) });
+    $('remLeadNote').textContent = remLeadNoteText(remLeadGet().normal, remLeadGet().prayer, remLeadGet().brk);
     remLeadUiLoad();
   } catch (eRL) {}
   /* v2.2.0 — the settings HUB tiles + the category modal titles */
@@ -10709,7 +11192,7 @@ async function notifLoadQueue() {
     const items = (r && r.items) || [];
     if (!items.length) { box.innerHTML = '<div class="empty">' + t('notifQueueEmpty') + '</div>'; return; }
     box.innerHTML = items.map((it) => {
-      const when = it.at ? new Date(it.at).toLocaleString() : '';
+      const when = it.at ? fmtTs(it.at) : '';
       const st = it.status === 'scheduled' ? t('notifPendLbl')
                : it.status === 'pending' ? t('notifPendLbl') : (it.status || '');
       const tgt = it.targetLabel || '';

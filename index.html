@@ -10,6 +10,25 @@
 <meta name="apple-mobile-web-app-title" content="RLS Upload">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="RLS Uploader — the RLS Schools app for teachers: send files to the school Drive, get class reminders, view your weekly timetable offline, and sync it to Google Calendar.">
+<script>
+/* v2.12 — RTL/LANGUAGE BEFORE FIRST PAINT: Arabic users must never see
+ * an English LTR flash. This runs before any CSS/layout: it reads the
+ * saved language and sets <html dir> + <lang> right away (default ar,
+ * exactly like the app). The tab title follows the language too. */
+(function () {
+  try {
+    var _l = localStorage.getItem('rls_pwa_lang_v1');
+    if (_l !== 'ar' && _l !== 'en') _l = 'ar';
+    var h = document.documentElement;
+    h.setAttribute('dir', _l === 'ar' ? 'rtl' : 'ltr');
+    h.setAttribute('lang', _l);
+    document.title = 'RLS Uploader';
+  } catch (e) {
+    document.documentElement.setAttribute('dir', 'rtl');
+    document.documentElement.setAttribute('lang', 'ar');
+  }
+})();
+</script>
 <!-- ═══════════════════════════════════════════════════════════
      DOMAIN / OAUTH VERIFICATION — paste your Search Console tag here
      (Google Auth Platform brand verification checks THIS homepage):
