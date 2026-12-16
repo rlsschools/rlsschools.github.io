@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.10.0';
+const APP_VERSION   = '2.11.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -548,6 +548,9 @@ const T = {
     myClOffline: 'Offline — showing your saved timetable · updated {d}',
     myClNow: 'NOW',
     myClNext: 'NEXT',
+    /* v2.11 — relative day chips on the schedule cards */
+    myClTomorrow: 'Tomorrow',
+    myClNextWeek: 'Next week',
     /* v2.3.0 — NOW & NEXT hero + grade templates */
     nnTitle: 'Now & next',
     nnCount: '{n} session(s) today · {m} left',
@@ -1318,6 +1321,9 @@ const T = {
     myClOffline: 'بدون إنترنت — يُعرض الجدول المحفوظ · تحديث {d}',
     myClNow: 'الآن',
     myClNext: 'التالية',
+    /* v2.11 — شارات الأيام النسبية على بطاقات الجدول */
+    myClTomorrow: 'غدًا',
+    myClNextWeek: 'الأسبوع القادم',
     /* v2.3.0 — «الآن والقادم» + قوالب الصفوف */
     nnTitle: 'الآن والقادم',
     nnCount: '{n} حصة اليوم · {m} متبقية',
@@ -6681,6 +6687,29 @@ function ttRepaintScheduleBoxes() {
   try { paint($('msList')); } catch (e1) {}
   try { paint($('myClList')); } catch (e2) {}
 }
+/* ── v2.11 — KEEP THE SCHEDULE LIVE ───────────────────────────────────
+ * NOW / NEXT badges, the "Next: …" line and Today/Tomorrow/Next-week
+ * labels are computed from the clock at paint time. While a schedule is
+ * on screen, repaint once a minute (from the saved copy, scroll position
+ * preserved) so a class that just ended stops saying NOW and the view
+ * rolls over to the next class/day without closing the modal. */
+let _ttLiveTickKey = '';
+try {
+  setInterval(() => {
+    const d = new Date();
+    const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + ' ' + d.getHours() + ':' + d.getMinutes();
+    if (key === _ttLiveTickKey) return;
+    _ttLiveTickKey = key;
+    const msOpen = !!($('msOv') && $('msList'));
+    const cl = $('myClList');
+    const clOpen = !!(cl && cl.offsetParent !== null);
+    if (!msOpen && !clOpen) return;
+    const boxes = [$('msList'), cl];
+    const saved = boxes.map((el) => (el ? { el: el, top: el.scrollTop } : null)).filter(Boolean);
+    try { ttRepaintScheduleBoxes(); } catch (e) {}
+    saved.forEach((o) => { try { o.el.scrollTop = o.top; } catch (e2) {} });
+  }, 15000);
+} catch (eTick) {}
 /* the special-teacher card — hidden for normal teachers. v2.1.0: it is
  * the FULL picture the special teacher asked for: every duty class with
  * its contact, and under it ALL the class's sessions — each one with the
@@ -6728,7 +6757,7 @@ function renderSpecialCard() {
             '<button class="btn2" data-spcopy="' + escapeHtml(sph) + '" type="button">⧉ ' + escapeHtml(t('actCopy')) + '</button>'
           : (!own ? '<span class="sp-who subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '');
         return '<div class="sp-sess">' +
-                 '<span class="sp-tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
+                 '<span class="sp-tm" dir="ltr">' + escapeHtml(ttTimeRange(s, Number(d))) + '</span>' +
                  '<span class="sp-sb">' + escapeHtml((LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '')) + '</span>' +
                  who + tel +
                '</div>';
@@ -8457,6 +8486,21 @@ function ttTodayFirstDays(days) {
   }
   return kept;
 }
+/* ── v2.11 — CARD ORDER, ROLLING OVER TO NEXT WEEK ────────────────────
+ * Same today-first order as ttTodayFirstDays, but when that list is
+ * empty (the last school day just finished, or nothing is left this
+ * week) the cards roll over to NEXT WEEK's days instead of leaving the
+ * screen empty — every card then wears the «Next week» chip. */
+function ttScheduleDaysInOrder(days, todayNum) {
+  const kept = ttTodayFirstDays(days);
+  if (kept.length) return kept;
+  const offNext = (d) => {
+    const o = (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+    return o || 7;                       /* same weekday → NEXT week's */
+  };
+  return (days || []).slice().filter((d) => (d.sessions || []).length)
+    .sort((a, b) => offNext(a) - offNext(b));
+}
 /* ── v2.6.1 — WHAT'S NEXT (one slim line, not a panel) ────────────────
  * Sits right under the saved-copy line and answers the question the old
  * hero used to answer, in the exact words the school asked for:
@@ -8474,55 +8518,96 @@ function ttNextStatusLine(days) {
   const nowMin = today.getHours() * 60 + today.getMinutes();
   const ar = LANG === 'ar';
   const names = TT_DAY_NAMES[ar ? 'ar' : 'en'];
-  const kept = ttTodayFirstDays(days || []);
-  if (!kept.length) return '';
+  const allDays = days || [];
+  if (!allDays.length) return '';
+  const kept = ttTodayFirstDays(allDays);
   const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+  const fmtRange = (w) => (w ? fmtTime12(_min2hhmm_(w.start)) + ' – ' + fmtTime12(_min2hhmm_(w.end)) : '');
   let best = null;
   kept.forEach((d) => {
     const off = dayOff(d);
+    const dayNum = Number(d.dayNum) || 0;
     (d.sessions || []).forEach((s) => {
-      const st = _ttMin(s.time);
-      if (st < 0) return;
-      if (off === 0 && st <= nowMin) return;   /* today: only starts still ahead */
-      if (!best || off < best.off || (off === best.off && st < best.st)) best = { off: off, st: st, s: s, dayNum: Number(d.dayNum) || 0 };
+      const w = nnSessionWindow(s, dayNum);
+      if (!w) return;
+      if (off === 0 && w.start <= nowMin) return;   /* today: only starts still ahead */
+      if (!best || off < best.off || (off === best.off && w.start < best.w.start)) {
+        best = { off: off, w: w, s: s, dayNum: dayNum };
+      }
     });
   });
-  if (!best) {
-    /* everything left of this school week is over → next week's first day */
-    const firstNum = Math.min.apply(null, kept.map((d) => Number(d.dayNum) || 0));
-    const off = ((firstNum - todayNum) + 7) % 7 || 7;
-    best = { off: off, st: -1, s: null, dayNum: firstNum };
+  /* v2.11 — a class is RUNNING right now (today): remember it so the line
+   * never says «Done for today» while a lesson is still in progress */
+  const running = [];
+  allDays.forEach((d) => {
+    if ((Number(d.dayNum) || 0) !== todayNum) return;
+    (d.sessions || []).forEach((s) => {
+      const w = nnSessionWindow(s, todayNum);
+      if (w && w.start <= nowMin && nowMin < w.end) running.push({ s: s, w: w });
+    });
+  });
+  const bitsOf = (s) => {
+    const subj = s ? ((LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '')) : '';
+    const cls = s ? String(s['class'] || s.cls || '') : '';
+    return [subj, cls].filter(Boolean).join(' ');
+  };
+  /* upcoming today wins; otherwise a running class is announced; only
+   * when neither exists does the line look to the next day */
+  if (!best || best.off > 0) {
+    if (running.length) {
+      const first = running[0];
+      const extra = running.length > 1 ? ' +' + (running.length - 1) : '';
+      const rbits = bitsOf(first.s);
+      return '<div class="tt-next is-now">' +
+        '<svg class="ic"><use href="#i-clock"/></svg>' +
+        (ar ? 'الآن: ' : 'Now: ') + (rbits ? escapeHtml(rbits + extra) + ' · ' : '') +
+        fmtRange(first.w) + '</div>';
+    }
   }
-  const tm = best.st >= 0 ? fmtTime12(_min2hhmm_(best.st)) : '';
-  /* does the gap cross the weekend (Fri/Sat)? → the next school day is
-     next week, and the line says so */
-  let nextWeek = false;
-  for (let k = 1; k < best.off; k++) { const wd = (todayNum + k) % 7; if (wd === 5 || wd === 6) { nextWeek = true; break; } }
+  let nextWeekDay = false;
+  if (!best) {
+    /* v2.11 FIX: after the LAST school day's sessions finish, kept is
+     * empty and the old early return hid the line completely. Now we look
+     * at the raw week and point at next week's first session instead. */
+    const raw = allDays.filter((d) => (d.sessions || []).length);
+    if (!raw.length) return '';
+    const firstNum = Math.min.apply(null, raw.map((d) => Number(d.dayNum) || 0));
+    const off = ((firstNum - todayNum) + 7) % 7 || 7;
+    let firstS = null, firstW = null;
+    raw.forEach((d) => {
+      if ((Number(d.dayNum) || 0) !== firstNum) return;
+      (d.sessions || []).forEach((s) => {
+        const w = nnSessionWindow(s, firstNum);
+        if (!w) return;
+        if (!firstW || w.start < firstW.start) { firstW = w; firstS = s; }
+      });
+    });
+    if (!firstW) return '';
+    best = { off: off, w: firstW, s: firstS, dayNum: firstNum };
+    nextWeekDay = true;
+  }
+  const bits = bitsOf(best.s);
+  const range = fmtRange(best.w);
   const dayName = escapeHtml(names[best.dayNum] || '');
-  const subjOf = best.s ? ((LANG === 'ar') ? (best.s.subjectAr || best.s.subject || '') : (best.s.subject || best.s.subjectAr || '')) : '';
-  const clsOf = best.s ? String(best.s['class'] || '') : '';
-  let txt = '';
   let isDone = best.off > 0;
+  let txt = '';
   if (best.off === 0) {
-    /* still coming today */
-    const bits = [subjOf, clsOf].filter(Boolean).join(' ');
-    txt = (ar ? 'القادمة: ' : 'Next: ') + (bits ? escapeHtml(bits) + ' · ' : '') + tm;
+    /* still coming today — subject · class · start – end */
+    txt = (ar ? 'القادمة: ' : 'Next: ') + (bits ? escapeHtml(bits) + ' · ' : '') + range;
   } else {
     /* today's sessions are over (or today is a rest day) */
-    const head = (function () {
-      /* v2.6.3: check the RAW days for today — the kept list drops today's
-         card the moment its last session ends, and "done for today" must
-         still say so (vs "no sessions today" on a rest day) */
-      const hasToday = (days || []).some((d) => (Number(d.dayNum) || 0) === todayNum);
-      return ar ? (hasToday ? 'انتهت حصص اليوم — ' : 'لا حصص اليوم — ')
-                : (hasToday ? 'Done for today — ' : 'No sessions today — ');
-    })();
-    const when = best.off === 1
-      ? (ar ? 'القادمة غدًا ' + tm : 'next tomorrow ' + tm)
-      : nextWeek
-        ? (ar ? 'الأسبوع القادم (' + dayName + ') ' + tm : 'next week (' + dayName + ') ' + tm)
-        : (ar ? 'القادمة ' + dayName + ' ' + tm : 'next ' + dayName + ' ' + tm);
-    txt = head + when;
+    const hasToday = allDays.some((d) => (Number(d.dayNum) || 0) === todayNum && (d.sessions || []).length > 0);
+    const head = ar ? (hasToday ? 'انتهت حصص اليوم — ' : 'لا حصص اليوم — ')
+                    : (hasToday ? 'Done for today — ' : 'No sessions today — ');
+    let nextWeek = nextWeekDay;
+    if (!nextWeek) {
+      for (let k = 1; k < best.off; k++) { const wd = (todayNum + k) % 7; if (wd === 5 || wd === 6) { nextWeek = true; break; } }
+    }
+    let when;
+    if (!nextWeek && best.off === 1) when = ar ? 'غدًا' : 'Tomorrow';
+    else if (nextWeek) when = ar ? ('الأسبوع القادم (' + dayName + ')') : ('Next week (' + dayName + ')');
+    else when = dayName;
+    txt = head + when + (bits ? ' · ' + escapeHtml(bits) : '') + (range ? ' · ' + range : '');
   }
   if (!txt) return '';
   return '<div class="tt-next' + (isDone ? ' is-done' : '') + '">' +
@@ -8530,26 +8615,27 @@ function ttNextStatusLine(days) {
 }
 function myScheduleHtml(days, opts) {
   opts = opts || {};
-  const todayNum = new Date().getDay();
+  ttRegisterClasses(days);
+  const now = new Date();
+  const todayNum = now.getDay();
   const names = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
-  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   /* v2.6.1: TODAY-FIRST, past days dropped — the list starts at today
    * (its running class marked NOW, its next class NEXT) and walks the
    * rest of the school week: today → next day → next … Yesterday and
    * the days before it no longer fill the top of the screen; the
    * classic weekly table still shows the whole week for anyone who
    * wants it. */
-  const ordered = ttTodayFirstDays(days);
-  /* days ahead of today (0 = today) — drives the date label of each card */
-  const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+  const ordered = ttScheduleDaysInOrder(days, todayNum);
+  const rolled = ordered.length > 0 && ttTodayFirstDays(days).length === 0;
+  const base0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const out = ordered.map((d) => {
     const dayNum = Number(d.dayNum) || 0;
-    const isToday = dayNum === todayNum;
-    /* date label = the NEXT occurrence of that weekday (matches the order
-     * above and the reminder arming logic): today → today, Thursday →
-     * tomorrow, Sunday → NEXT week's Sunday when today is Wednesday */
-    const base0 = new Date(); base0.setHours(0, 0, 0, 0);
-    const dt = new Date(base0.getTime() + dayOff(d) * 86400000);
+    const meta = ttDayMeta(d, todayNum, rolled);
+    const isToday = !rolled && dayNum === todayNum;
+    /* date label = the NEXT occurrence of that weekday, and the v2.11
+     * relative chip: Today / Tomorrow / Next week (after the weekend) */
+    const dt = new Date(base0.getFullYear(), base0.getMonth(), base0.getDate() + meta.off);
     const ddate = dt.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
     const sessions = (d.sessions || []).slice().sort((a, b) => _ttMin(a.time) - _ttMin(b.time));
     /* v2.6.1 — period numbers: one number per distinct start time of the
@@ -8561,32 +8647,12 @@ function myScheduleHtml(days, opts) {
       const k = String(s.time || '');
       if (k && !(k in slotNo)) slotNo[k] = ++slotN;
     });
-    /* today: mark the class happening NOW and the NEXT one to start —
-     * v2.3.0: real class lengths (calmeta + the cancelled-break shift),
-     * not a fixed 45-minute guess */
-    /* v2.5.0 — PARALLEL sessions: ALL classes running now wear the
-     * NOW badge and ALL classes starting at the NEXT start time wear
-     * the NEXT one — a special teacher with 3 classes at 8:00 sees
-     * all three marked, never just the first. */
-    const nowSet = {}, nextSet = {};
-    if (isToday) {
-      let nextSt = -1;
-      sessions.forEach((s) => {
-        const w = nnSessionWindow(s, dayNum);
-        if (!w) return;
-        if (w.start > nowMin && (nextSt < 0 || w.start < nextSt)) nextSt = w.start;
-      });
-      sessions.forEach((s, i) => {
-        const w = nnSessionWindow(s, dayNum);
-        if (!w) return;
-        if (w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowSet[i] = true;
-        if (nextSt >= 0 && w.start === nextSt) nextSet[i] = true;
-      });
-    }
+    /* v2.11 — live NOW / NEXT marks from the shared window engine */
+    const live = ttLiveMarks(sessions, dayNum, isToday, nowMin);
     const rows = sessions.map((s, i) => {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-      const isNow = !!nowSet[i];
-      const isNext = !isNow && !!nextSet[i];
+      const isNow = !!live.now[i];
+      const isNext = !isNow && !!live.next[i];
       const badge = isNow ? '<span class="now">' + escapeHtml(t('myClNow')) + '</span>'
                   : isNext ? '<span class="next">' + escapeHtml(t('myClNext')) + '</span>' : '';
       /* v2.6.1 — the session NUMBER on every row: sessions that share a
@@ -8594,13 +8660,15 @@ function myScheduleHtml(days, opts) {
        * header of the per-day grid cards */
       const no = slotNo[String(s.time || '')] || '';
       const pnum = no ? '<span class="pnum">' + no + '</span>' : '';
+      /* v2.11 — start on the first line, end on the second */
+      const tr = ttTimeRangeParts(s, dayNum);
+      const tmHtml = '<span class="tm"><span class="tms" dir="ltr">' + escapeHtml(tr.start) + '</span>' +
+        (tr.end ? '<span class="tme" dir="ltr">– ' + escapeHtml(tr.end) + '</span>' : '') + '</span>';
       /* v2.0.0 — special-teacher DUTY row: under the class line, the class
-       * teacher's name + phone — one tap to CALL, one tap to COPY */
+       * teacher's name + phone — one tap to CALL */
       let dutyHtml = '';
       if (s.duty) {
         const dph = String(s.duty.phone || '').replace(/[^+\d]/g, '');
-        /* v2.5.0 — copy button removed: the call link + the contact
-         * name are enough on a phone row */
         dutyHtml = '<div class="tt-duty">' +
           (dph
             ? '<a href="tel:' + escapeHtml(dph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(s.duty.phone) + '</a>'
@@ -8609,18 +8677,25 @@ function myScheduleHtml(days, opts) {
           (!dph && !s.duty.name ? '<span class="subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '') +
           '</div>';
       }
-      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + '">' +
-             '<span class="tm">' + escapeHtml(fmtTime12(s.time)) + '</span>' +
+      /* v2.11 — the row wears a thin rail in the class color, matching
+       * the chip, so a class can be spotted while scanning the day */
+      const info = _clsColorInfo_(s['class']);
+      const rowStyle = info ? ' style="--ch:' + info.h + ';--cl:' + info.l + '%"' : '';
+      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + '"' + rowStyle + '>' +
+             tmHtml +
              pnum +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
              badge +
              (_clsBadge_(s['class'])) +
              '</div>' + dutyHtml;
     }).join('');
+    const relChip = meta.rel === 'today' ? '<span class="tdy">' + escapeHtml(t('myClToday')) + '</span>'
+      : meta.rel === 'tomorrow' ? '<span class="tdy tdy-tmrw">' + escapeHtml(t('myClTomorrow')) + '</span>'
+      : meta.rel === 'nextweek' ? '<span class="tdy tdy-nw">' + escapeHtml(t('myClNextWeek')) + '</span>' : '';
     return '<div class="tt-day' + (isToday ? ' today' : '') + '">' +
            '<div class="tt-day-hd"><span class="dname">' + escapeHtml(names[dayNum] || d.day || '') + '</span>' +
            '<span class="ddate">' + escapeHtml(ddate) + '</span>' +
-           (isToday ? '<span class="tdy">' + escapeHtml(t('myClToday')) + '</span>' : '') +
+           relChip +
            '<span class="cnt">' + sessions.length + '</span></div>' +
            '<div class="tt-rows">' + (rows || '<div class="tt-empty">' + escapeHtml(t('myClNone')) + '</div>') + '</div></div>';
   }).join('');
@@ -8687,23 +8762,153 @@ function _min2hhmm_(m) {
   m = ((Math.round(Number(m) || 0) % 1440) + 1440) % 1440;
   return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
 }
-/* ── v2.3.3 — ONE COLOR PER CLASS ──
- * The class badge (J5F, G7A…) wears its OWN hue, hashed from the class
- * name: the same class shows the same color in the list AND the table,
- * so a teacher with five classes tells them apart at one glance. The
- * hue skips the alarm-red zone so no class ever looks like an error. */
-function _clsHue_(name) {
-  const s = String(name || '');
+/* ── v2.11 — START + END TIME OF EVERY SESSION ────────────────────────
+ * The schedule used to print only the start minute. The real end comes
+ * from nnSessionWindow (school duration + cancelled-break shift), so the
+ * range shown matches the class that is marked NOW. */
+function ttTimeRangeParts(s, dayNum) {
+  const start = fmtTime12(s && s.time);
+  let end = '';
+  try {
+    const w = nnSessionWindow(s, dayNum);
+    if (w && w.end > w.start) end = fmtTime12(_min2hhmm_(w.end));
+  } catch (e) {}
+  return { start: start, end: end };
+}
+function ttTimeRange(s, dayNum) {
+  const p = ttTimeRangeParts(s, dayNum);
+  return p.end ? (p.start + ' – ' + p.end) : p.start;
+}
+/* ── v2.11 — RELATIVE DAY LABEL ───────────────────────────────────────
+ * Tells each day card where it sits relative to now:
+ *   today (0) → «Today» · tomorrow (1) → «Tomorrow»
+ *   after crossing the weekend (Fri/Sat) → «Next week»
+ * A day later this same school week keeps just its weekday name. */
+function ttDayMeta(d, todayNum, rolled) {
+  let off = (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
+  /* when the cards rolled over to next week, «today» means the SAME
+   * weekday NEXT week (7 days away), never the finished today */
+  if (rolled && off === 0) off = 7;
+  let nextWeek = false;
+  for (let k = 1; k < off; k++) { const wd = (todayNum + k) % 7; if (wd === 5 || wd === 6) { nextWeek = true; break; } }
+  let rel = '';
+  if (off === 0) rel = 'today';
+  else if (off === 1) rel = 'tomorrow';
+  else if (nextWeek) rel = 'nextweek';
+  return { off: off, nextWeek: nextWeek, rel: rel };
+}
+/* ── v2.11 — LIVE NOW / NEXT MARKS, ONE SOURCE OF TRUTH ───────────────
+ * Computed from the real class windows for the given (already sorted)
+ * session list: NOW = start ≤ now < end, NEXT = earliest start still
+ * ahead today (all parallel sessions at that minute get NEXT). Used by
+ * the list AND the grid so the two views can never disagree, and a class
+ * that has already ended can never stay marked NOW. */
+function ttLiveMarks(sessions, dayNum, isToday, nowMin) {
+  const n = sessions.length;
+  const now = [], next = [];
+  for (let i = 0; i < n; i++) { now[i] = false; next[i] = false; }
+  let nextSt = -1;
+  if (!isToday) return { now: now, next: next, nextSt: nextSt };
+  const wins = sessions.map((s) => nnSessionWindow(s, dayNum));
+  wins.forEach((w) => {
+    if (w && w.start > nowMin && (nextSt < 0 || w.start < nextSt)) nextSt = w.start;
+  });
+  wins.forEach((w, i) => {
+    if (!w) return;
+    if (w.start <= nowMin && nowMin < w.end) now[i] = true;
+    else if (nextSt >= 0 && w.start === nextSt) next[i] = true;
+  });
+  return { now: now, next: next, nextSt: nextSt };
+}
+/* ── v2.11 — ONE GUARANTEED-UNIQUE COLOR PER CLASS ────────────────────
+ * Replaces the old hash (53 classes collided: two classes could end up
+ * nearly the same hue). Every class gets its OWN slot in a persistent
+ * map (localStorage): the first class starts at blue 205°, and each new
+ * class takes the MIDPOINT OF THE LARGEST FREE GAP on the hue wheel
+ * (red/orange alarm zone 344°–16° is skipped). That gives the maximum
+ * possible separation for ANY number of classes (≈6°+ apart at 53
+ * classes), never changes a color already assigned, and cycles three
+ * lightness tiers so neighbouring hues read differently too. */
+const LS_CLASS_HUES = 'rls_pwa_classhues_v2';
+const TT_CLASS_TIERS = [60, 67, 54, 63, 57, 70];
+let _ttClassMap = null;
+function _ttClassStore() {
+  if (_ttClassMap) return _ttClassMap;
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_CLASS_HUES) || 'null');
+    if (v && typeof v === 'object' && !Array.isArray(v)) _ttClassMap = v;
+  } catch (e) {}
+  if (!_ttClassMap) _ttClassMap = {};
+  return _ttClassMap;
+}
+function _ttHueLargestGap(existing) {
+  const LO = 16, HI = 344;
+  const hs = (existing || []).filter((h) => isFinite(h))
+    .map((h) => Math.min(HI, Math.max(LO, Number(h)))).sort((a, b) => a - b);
+  if (!hs.length) return 205;
+  let bestGap = -1, bestHue = 205;
+  const marks = [LO].concat(hs, [HI]);
+  for (let i = 0; i < marks.length - 1; i++) {
+    const a = marks[i], b = marks[i + 1];
+    if (b - a > bestGap) { bestGap = b - a; bestHue = (a + b) / 2; }
+  }
+  return Math.round(bestHue * 10) / 10;
+}
+function ttRegisterClasses(days) {
+  const store = _ttClassStore();
+  const names = [];
+  (days || []).forEach((d) => (d.sessions || []).forEach((s) => {
+    const n = String(s['class'] || s.cls || '').trim();
+    if (n && names.indexOf(n) === -1) names.push(n);
+  }));
+  names.sort();
+  let changed = false;
+  const fresh = names.filter((n) => !(store[n] && isFinite(store[n].h)));
+  const used0 = Object.keys(store).map((k) => Number(store[k] && store[k].h)).filter((h) => isFinite(h));
+  if (fresh.length && !used0.length) {
+    /* first run (nothing assigned yet): spread the batch EVENLY across
+     * the whole safe hue arc — the best possible minimum gap for N
+     * classes (328°/N; ≈6.2° at 53 classes) */
+    const m = fresh.length;
+    fresh.forEach((n, i) => {
+      const h = Math.round((16 + (344 - 16) * ((i + 0.5) / m)) * 10) / 10;
+      store[n] = { h: h, l: TT_CLASS_TIERS[i % TT_CLASS_TIERS.length] };
+    });
+    changed = true;
+  } else {
+    fresh.forEach((n) => {
+      const used = Object.keys(store).map((k) => Number(store[k] && store[k].h)).filter((h) => isFinite(h));
+      const idx = Object.keys(store).length;
+      store[n] = { h: _ttHueLargestGap(used), l: TT_CLASS_TIERS[idx % TT_CLASS_TIERS.length] };
+      changed = true;
+    });
+  }
+  if (changed) { try { localStorage.setItem(LS_CLASS_HUES, JSON.stringify(store)); } catch (e) {} }
+}
+function _clsColorInfo_(name) {
+  const n = String(name || '').trim();
+  if (!n) return null;
+  const store = _ttClassStore();
+  const cur = store[n];
+  if (cur && isFinite(cur.h)) return cur;
+  /* not registered yet (e.g. a class outside the loaded timetable) —
+   * deterministic golden-angle hash, same fixed lightness */
   let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-  h = h % 360;
-  if (h < 22 || h > 342) h = (h + 55) % 360;
-  return h;
+  for (let i = 0; i < n.length; i++) h = ((h * 33) ^ n.charCodeAt(i)) >>> 0;
+  h = (((h % 360) * 137 + 60) % 360);
+  if (h < 16 || h > 344) h = 16 + ((h * 0.9) % 328);
+  return { h: Math.round(h * 10) / 10, l: 60 };
+}
+function _clsHue_(name) {
+  const info = _clsColorInfo_(name);
+  return info ? info.h : 205;
 }
 function _clsBadge_(name) {
   if (!name) return '';
-  return '<span class="cl cls" style="--ch:' + _clsHue_(name) + '">' +
-    escapeHtml(String(name)) + '</span>';
+  const nm = String(name);
+  const info = _clsColorInfo_(nm) || { h: 205, l: 60 };
+  return '<span class="cl cls" style="--ch:' + info.h + ';--cl:' + info.l + '%">' +
+    escapeHtml(nm) + '</span>';
 }
 /* ── v2.3.1 — THE CLASSIC SCHOOL TABLE ──
  * Days as rows; the header numbers the week's sessions (1, 2, 3 … with
@@ -8714,48 +8919,43 @@ function _clsBadge_(name) {
  * highlighted. */
 function myScheduleGridHtml(days, opts) {
   const ar = LANG === 'ar';
+  ttRegisterClasses(days);
   const names = TT_DAY_NAMES[ar ? 'ar' : 'en'];
-  const todayNum = new Date().getDay();
-  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const now = new Date();
+  const todayNum = now.getDay();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   const weekOrder = (days || []).slice().sort((a, b) => (Number(a.dayNum) || 0) - (Number(b.dayNum) || 0));
-  const todayFirst = weekOrder.slice().sort((a, b) =>
-    (((Number(a.dayNum) || 0) - todayNum) + 7) % 7 - (((Number(b.dayNum) || 0) - todayNum) + 7) % 7);
+  /* ── v2.3.2/3 — THE HEADER QUESTION ── a special teacher's week mixes
+   * times from SEVERAL grade templates (own class 8:00, duty 8:15…), so
+   * ONE header row cannot label every day. Duty present → ONE CLEAN CARD
+   * PER DAY: a day bar on top, then THAT day's own table — its numbered
+   * header over exactly its own cells, so header and cells always align.
+   * Normal weeks keep the classic single-header grid. */
+  const perDay = weekOrder.some((d) => (d.sessions || []).some((s) => !!s.duty));
   /* ── shared cell painter ── parallel / duty slots: one bordered box per
    * session (duty dashed purple with a one-tap 📞), own lesson sorts
-   * FIRST, duty after; a plain own-only cell stays flat. No ×N chip —
-   * the boxes already say everything. */
-  const cellHtml = (rawList, dayNum, isToday, nextSt) => {
+   * FIRST, duty after; a plain own-only cell stays flat. */
+  const cellHtml = (rawList, dayNum, isToday) => {
     const list = (rawList || []).slice()
       .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
     if (!list.length) return '<td></td>';
-    /* v2.5.0 — a slot is NOW when ANY of its parallel sessions runs,
-     * and NEXT when it starts at the day's next start time — the
-     * whole group of parallel classes lights up together */
-    let nowCell = false, nextCell = false;
-    if (isToday) {
-      list.forEach((s) => {
-        const w = nnSessionWindow(s, dayNum);
-        if (w && w.start >= 0 && w.start <= nowMin && nowMin < w.end) nowCell = true;
-        if (nextSt >= 0 && _ttMin(s.time) === nextSt) nextCell = true;
-      });
-    }
+    /* v2.11 — SAME live marks as the list view (one shared engine):
+     * every parallel session at the running/next minute lights together */
+    const marks = ttLiveMarks(list, dayNum, isToday, nowMin);
+    const nowCell = marks.now.some(Boolean);
+    const nextCell = marks.next.some(Boolean);
     const multi = list.length > 1;
     const hasDuty = list.some((s) => !!s.duty);
-    const mkBox = (s) => {
+    const mkBox = (s, i) => {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       const isDuty = !!s.duty;
-      const w = nnSessionWindow(s, dayNum);
-      const boxNow = isToday && w && w.start >= 0 && w.start <= nowMin && nowMin < w.end;
-      const boxNext = isToday && nextSt >= 0 && _ttMin(s.time) === nextSt;
+      const boxNow = !!marks.now[i];
+      const boxNext = !boxNow && !!marks.next[i];
       const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
-      /* v2.6.3 — IDENTICAL CARD SIZES, no exceptions: every box carries the
-       * same skeleton — subject block (fixed 2 lines) + class band +
-       * contact row (fixed 2 lines) + call row (34px).
-       *   • duty with a number → the real one-tap call button
-       *   • duty WITHOUT a number → a dimmed "no number yet" placeholder,
-       *     same size, so its card is exactly as tall as the others
-       *   • the teacher's OWN session (no contact at all) → an invisible
-       *     ghost of the same rows, reserving the identical height */
+      /* v2.6.3 — IDENTICAL CARD SIZES: every box carries the same
+       * skeleton — time line + subject block + class band + contact row +
+       * call row; own sessions carry an invisible ghost of the contact
+       * rows so every card in the grid is exactly the same height */
       const callRow = isDuty && s.duty && s.duty.name
         ? (ph
           ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>'
@@ -8764,7 +8964,8 @@ function myScheduleGridHtml(days, opts) {
       const contactRow = isDuty && s.duty && s.duty.name
         ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' + callRow + '</span>'
         : '<span class="dty dty-ghost" aria-hidden="true"><span class="dtn"></span><span class="dtel"></span></span>';
-      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext && !boxNow ? ' is-next' : '') + '">' +
+      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + '">' +
+        '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
         contactRow +
@@ -8779,37 +8980,32 @@ function myScheduleGridHtml(days, opts) {
     } else {
       const s = list[0];
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
-      inner = '<span class="sb">' + escapeHtml(subj) + '</span>' +
+      inner = '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+        '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class']));
     }
     const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : '', nextCell ? 'is-next' : ''].filter(Boolean).join(' ');
     return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
   };
-  const hdCell = (n, tm) => '<th><span class="gn">' + n + '</span><span class="gt">' +
-    escapeHtml(fmtTime12(tm)) + '</span></th>';
-  /* ── v2.3.2/3 — THE HEADER QUESTION ── a special teacher's week mixes
-   * times from SEVERAL grade templates (own class 8:00, duty 8:15…), so
-   * ONE header row cannot label every day. Duty present → ONE CLEAN CARD
-   * PER DAY: a day bar on top, then THAT day's own table — its numbered
-   * header (1 · 8:00 …) over exactly its own cells, so header and cells
-   * always align. Separate tables per day mean crisp single lines and no
-   * rowspan tricks. Normal weeks keep the classic single-header grid. */
-  const perDay = weekOrder.some((d) => (d.sessions || []).some((s) => !!s.duty));
+  /* v2.11 — header = period number + start time (+ end time when known) */
+  const hdCell = (n, tm, endTm) => '<th><span class="gn">' + n + '</span>' +
+    '<span class="gt" dir="ltr">' + escapeHtml(fmtTime12(tm)) + '</span>' +
+    (endTm ? '<span class="gte" dir="ltr">– ' + escapeHtml(fmtTime12(endTm)) + '</span>' : '') + '</th>';
   let tableHtml;
   if (perDay) {
     /* v2.6.1: the per-day cards follow the SAME today-first order as the
      * list — today on top (NOW marked in place), then the next day, then
      * the next; days that already passed this week are dropped here too
      * (the classic weekly table below keeps the whole week). */
-    tableHtml = ttTodayFirstDays(weekOrder).map((d) => {
+    const gridOrder = ttScheduleDaysInOrder(weekOrder, todayNum);
+    const gridRolled = gridOrder.length > 0 && ttTodayFirstDays(weekOrder).length === 0;
+    tableHtml = gridOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
-      const isToday = dayNum === todayNum;
-      /* v2.5.0 — the day's next start time: the slot that lights NEXT */
-      let nextSt = -1;
-      if (isToday) (d.sessions || []).forEach((s) => {
-        const st = _ttMin(s.time);
-        if (st > nowMin && (nextSt < 0 || st < nextSt)) nextSt = st;
-      });
+      const isToday = !gridRolled && dayNum === todayNum;
+      const meta = ttDayMeta(d, todayNum, gridRolled);
+      const relChip = meta.rel === 'today' ? '<span class="dtdy">' + escapeHtml(t('myClToday')) + '</span>'
+        : meta.rel === 'tomorrow' ? '<span class="dtdy dtmrw">' + escapeHtml(t('myClTomorrow')) + '</span>'
+        : meta.rel === 'nextweek' ? '<span class="dtdy dnw">' + escapeHtml(t('myClNextWeek')) + '</span>' : '';
       const slots = [];
       (d.sessions || []).slice()
         .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty))
@@ -8823,20 +9019,25 @@ function myScheduleGridHtml(days, opts) {
       if (!slots.length) {
         return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
           '<div class="tt-daybar"><span class="dn">' + dayName + '</span>' +
-          '<span class="dnone">' + escapeHtml(ar ? 'لا حصص' : 'No sessions') + '</span>' +
-          (isToday ? '<span class="dtdy">' + escapeHtml(ar ? 'اليوم' : 'Today') + '</span>' : '') +
+          '<span class="dnone">' + escapeHtml(ar ? 'لا حصص' : 'No sessions') + '</span>' + relChip +
           '</div></div>';
       }
       const cnt = slots.reduce((a, g) => a + g.list.length, 0);
+      const endOfSlot = (g) => {
+        try {
+          const w = nnSessionWindow(g.list[0], dayNum);
+          if (w && w.end > w.start) return _min2hhmm_(w.end);
+        } catch (e) {}
+        return '';
+      };
       return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
         '<div class="tt-daybar">' +
           '<span class="dn">' + dayName + '</span>' +
-          '<span class="dcnt">' + cnt + '</span>' +
-          (isToday ? '<span class="dtdy">' + escapeHtml(ar ? 'اليوم' : 'Today') + '</span>' : '') +
+          '<span class="dcnt">' + cnt + '</span>' + relChip +
         '</div>' +
         '<div class="tt-daywrap"><table class="tt-grid tt-grid-day">' +
-          '<tr>' + slots.map((g, i) => hdCell(i + 1, g.t)).join('') + '</tr>' +
-          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday, nextSt)).join('') + '</tr>' +
+          '<tr>' + slots.map((g, i) => hdCell(i + 1, g.t, endOfSlot(g))).join('') + '</tr>' +
+          '<tr>' + slots.map((g) => cellHtml(g.list, dayNum, isToday)).join('') + '</tr>' +
         '</table></div></div>';
     }).join('');
   } else {
@@ -8847,17 +9048,31 @@ function myScheduleGridHtml(days, opts) {
       if (k && !seen[k]) { seen[k] = true; cols.push(k); }
     }));
     cols.sort((a, b) => _ttMin(a) - _ttMin(b));
+    /* v2.11 — column end time: shown in the header only when every day
+     * at that start time ends at the same minute (mixed grade durations
+     * leave it to each cell's own time line) */
+    const colEnd = (tm) => {
+      let found = null;
+      weekOrder.forEach((d) => {
+        const dayNum = Number(d.dayNum) || 0;
+        (d.sessions || []).forEach((s) => {
+          if (String(s.time || '') !== tm) return;
+          try {
+            const w = nnSessionWindow(s, dayNum);
+            const e = w && w.end > w.start ? _min2hhmm_(w.end) : '';
+            if (!e) return;
+            if (found === null) found = e;
+            else if (found !== e) found = 'mixed';
+          } catch (err) {}
+        });
+      });
+      return (found && found !== 'mixed') ? found : '';
+    };
     const head = '<tr><th class="dayname">' + escapeHtml(ar ? 'اليوم' : 'Day') + '</th>' +
-      cols.map((tm, i) => hdCell(i + 1, tm)).join('') + '</tr>';
+      cols.map((tm, i) => hdCell(i + 1, tm, colEnd(tm))).join('') + '</tr>';
     const rows = weekOrder.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
-      /* v2.5.0 — the day's next start time: the slot that lights NEXT */
-      let nextSt = -1;
-      if (isToday) (d.sessions || []).forEach((s) => {
-        const st = _ttMin(s.time);
-        if (st > nowMin && (nextSt < 0 || st < nextSt)) nextSt = st;
-      });
       const byTime = {};
       (d.sessions || []).forEach((s) => {
         const k = String(s.time || '');
@@ -8867,7 +9082,7 @@ function myScheduleGridHtml(days, opts) {
       });
       return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
         escapeHtml(names[dayNum] || d.day || '') + '</td>' +
-        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday, nextSt)).join('') + '</tr>';
+        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday)).join('') + '</tr>';
     }).join('');
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }

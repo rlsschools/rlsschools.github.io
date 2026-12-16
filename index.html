@@ -981,44 +981,45 @@
   .tt-day-hd .dname{font-size:14px;font-weight:750;color:var(--t0);letter-spacing:-.01em}
   .tt-day-hd .ddate{font-size:11.5px;font-weight:600;color:var(--t2)}
   .tt-day-hd .tdy{font-size:9.5px;font-weight:700;color:var(--bl);border:1px solid var(--bd2);
-    border-radius:99px;padding:1px 8px;align-self:center}
+    border-radius:99px;padding:1px 8px;align-self:center;white-space:nowrap}
+  .tt-day-hd .tdy.tdy-tmrw{color:var(--or);border-color:rgba(240,162,79,.5);background:rgba(240,162,79,.1)}
+  .tt-day-hd .tdy.tdy-nw{color:#a78bfa;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.1)}
   .tt-day-hd .cnt{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--t2);
     background:var(--b3);border-radius:99px;padding:1px 8px;align-self:center}
   .tt-rows{padding:4px 0 5px}
   .tt-row{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:40px;
     border-top:1px solid var(--bd);position:relative}
   .tt-row:first-child{border-top:none}
-  .tt-row .tm{font-size:13.5px;font-weight:750;color:var(--bl);min-width:66px;flex-shrink:0;
-    font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* v2.11 — start time on top, end time under it; colored class rail */
+  .tt-row .tm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.22;
+    min-width:78px;flex-shrink:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tt-row .tm .tms{font-size:13.5px;font-weight:750;color:var(--bl)}
+  .tt-row .tm .tme{font-size:10.5px;font-weight:700;color:var(--t2);direction:ltr}
+  .tt-row.has-cls{border-inline-start:3px solid hsl(var(--ch,210), 72%, 55%)}
+  .tt-row.is-now .tm .tms{color:var(--gn)}
+  .tt-row.is-now .tm .tme{color:var(--gn);opacity:.85}
   .tt-row .sb{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--t0);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tt-row .cl{flex-shrink:0;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap}
-  /* v2.4.0 — SOLID vivid class chip + golden-angle hue spread.
-     Was: a dark tinted pill (bg 40%/21%) — on the dark theme every hue
-     collapsed toward near-black so two classes 5° apart looked identical.
-     Now: a saturated mid-lightness fill (78%/60%) with dark text, so the
-     hue IS the class identity at a glance (list AND grid). The @supports
-     block rotates the hue by the golden angle (137°) so classes whose
-     names hashed close together land far apart on the wheel — and any
-     browser without CSS mod() falls back to the raw hue, still vivid. */
+  /* v2.11 — UNIQUE COLOR PER CLASS: solid vivid chip with dark text.
+     --ch is the FINAL hue assigned in JS by "largest free gap" (every
+     class gets its own hue, ≈6°+ apart even at 53 classes) and --cl is
+     one of several lightness tiers so close hues also differ in depth.
+     No CSS mod() rotation any more — JS owns the palette. */
   .cl.cls{
     --_ch: var(--ch, 210);
+    --_cl: var(--cl, 60%);
     color:hsl(var(--_ch), 30%, 12%);
-    background:hsl(var(--_ch), 78%, 60%);
-    border:1px solid hsl(var(--_ch), 68%, 46%);
+    background:hsl(var(--_ch), 78%, var(--_cl));
+    border:1px solid hsl(var(--_ch), 68%, calc(var(--_cl) - 14%));
     font-weight:800;
     box-shadow:0 1px 2px rgba(0,0,0,.25);
   }
   body.theme-light .cl.cls{
     color:hsl(var(--_ch), 30%, 12%);
-    background:hsl(var(--_ch), 74%, 58%);
-    border-color:hsl(var(--_ch), 62%, 44%);
+    background:hsl(var(--_ch), 74%, var(--_cl));
+    border-color:hsl(var(--_ch), 62%, calc(var(--_cl) - 14%));
     box-shadow:0 1px 2px rgba(0,0,0,.12);
-  }
-  @supports (z-index: mod(10, 3)) {
-    .cl.cls, body.theme-light .cl.cls {
-      --_ch: mod(calc(var(--ch, 210) * 137 + 60), 360);
-    }
   }
   .tt-row .now{flex-shrink:0;font-size:9px;font-weight:800;color:var(--gn);
     background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);border-radius:99px;padding:1px 7px}
@@ -1046,6 +1047,7 @@
   .tt-next .ic{width:13px;height:13px;flex-shrink:0}
   .tt-next.is-done{color:var(--t1);background:var(--b3);border-color:var(--bd)}
   .tt-next.is-done .ic{color:var(--t2)}
+  .tt-next.is-now{color:var(--gn);background:rgba(62,207,142,.1);border-color:rgba(62,207,142,.4)}
   .tt-empty{font-size:12.5px;color:var(--t2);padding:10px 12px 12px;text-align:center}
 
   /* ── v2.3.0: NOW & NEXT hero — the first thing on the schedule: the
@@ -1193,6 +1195,11 @@
   .tt-grid tr:first-child th{border-top:1px solid var(--bd)}
   .tt-grid th .gn{display:block;font-size:12.5px;font-weight:800;color:var(--bl)}
   .tt-grid th .gt{display:block;font-size:11px;font-weight:600;color:var(--t1);white-space:nowrap}
+  .tt-grid th .gte{display:block;font-size:9.5px;font-weight:600;color:var(--t2);white-space:nowrap;line-height:1.3}
+  /* v2.11 — each grid card/cell prints its own start – end line */
+  .tt-grid .ctm{display:block;font-size:9.5px;font-weight:700;color:var(--t2);white-space:normal;
+    line-height:1.28;margin-bottom:2px;font-variant-numeric:tabular-nums;direction:ltr}
+  .tt-cellbox .ctm{text-align:center;font-weight:700;margin-bottom:0;font-size:9px}
   .tt-grid td.dayname,.tt-grid th.dayname{font-weight:800;color:var(--t0);text-align:start;
     position:sticky;left:0;background:var(--b2);min-width:76px;width:76px;white-space:nowrap;z-index:1}
   .tt-grid th.dayname{background:var(--b3)}
@@ -1315,7 +1322,9 @@
   .tt-daybar .dcnt{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:var(--bl);
     background:var(--acc-soft);border-radius:99px;padding:1px 8px}
   .tt-daybar .dtdy{font-size:9.5px;font-weight:800;color:var(--gn);
-    background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);border-radius:99px;padding:1px 7px}
+    background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);border-radius:99px;padding:1px 7px;white-space:nowrap}
+  .tt-daybar .dtdy.dtmrw{color:var(--or);background:rgba(240,162,79,.1);border-color:rgba(240,162,79,.5)}
+  .tt-daybar .dtdy.dnw{color:#a78bfa;background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.5)}
   .tt-daybar .dnone{margin-inline-start:auto;font-size:11px;font-weight:600;color:var(--t2)}
   .tt-daycard.today .tt-daybar{background:var(--acc-soft)}
   .tt-daycard.today .tt-daybar .dn{color:var(--bl)}
@@ -2299,7 +2308,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.10.0';
+  window.__HTML_VER = '2.11.0';
 </script>
 <script src="/app.js?v=55"></script>
 </body>
