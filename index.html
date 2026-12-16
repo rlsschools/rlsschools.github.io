@@ -880,6 +880,12 @@
   .wiz-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 2px}
   .wiz-dot{width:7px;height:7px;border-radius:99px;background:var(--bd2)}
   .wiz-dot.on{background:var(--bl);width:18px}
+  /* v2.12 — real screenshots dropped into /screenshots/1.jpg … replace the
+     drawn mock for that step; tap opens the full-size image */
+  .wiz-real{display:flex;justify-content:center;margin:0 auto;max-width:100%;text-decoration:none}
+  .wiz-real img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;
+    border:1px solid var(--bd2);border-radius:14px;background:var(--b2);
+    box-shadow:var(--sh2);cursor:zoom-in}
   /* the drawn screenshot frames — look like real app screenshots, scale
      with the card, cost zero bytes of images, work fully offline */
   .mk{border:1px solid var(--bd2);border-radius:14px;overflow:hidden;background:var(--b2);
@@ -1147,8 +1153,13 @@
      hero on top is gone). Green family — NOW is always green. */
   .vbtn.vbtn-now{width:auto;min-width:44px;padding:0 12px;gap:5px;display:inline-flex;
     align-items:center;justify-content:center;font-size:12px;font-weight:800;opacity:1;
-    color:var(--gn);border-color:rgba(62,207,142,.5);background:rgba(62,207,142,.1)}
+    white-space:nowrap;color:var(--gn);border-color:rgba(62,207,142,.5);background:rgba(62,207,142,.1)}
   .vbtn.vbtn-now:active{background:rgba(62,207,142,.22)}
+  /* v2.12 — the chip changes colour with its state (same palette as the
+     Today / Tomorrow / Next week chips on the day cards) */
+  .vbtn.vbtn-now[data-state="next"]{color:var(--bl);border-color:rgba(94,139,255,.5);background:var(--acc-soft)}
+  .vbtn.vbtn-now[data-state="tomorrow"]{color:var(--or);border-color:rgba(240,162,79,.5);background:rgba(240,162,79,.1)}
+  .vbtn.vbtn-now[data-state="nextweek"]{color:#a78bfa;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.1)}
   .vbtn.vbtn-now .ic{width:13px;height:13px;flex-shrink:0}
   /* v2.4.0 — PREV / NEXT / NOW controls for the timetable (grid AND list).
      One row of 44px buttons; "Now" is right-aligned on LTR, left on RTL. */
@@ -1181,24 +1192,26 @@
   .tt-multi-hd.is-now .n{color:var(--gn);border-color:rgba(62,207,142,.4);
     background:rgba(62,207,142,.12)}
   .tt-gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 4px 6px}
-  /* v2.6.0 — PROPER COLUMN WIDTHS: the old fixed 80px (classic) / 64px
-     (per-day) cells crushed subject and class names into unreadable
-     slivers. Session columns now get a real 108px (classic) / 116px
-     (per-day) width and the sticky day column 76px — names breathe, and
-     a wide week still scrolls sideways INSIDE its wrapper instead of
-     squeezing. */
-  table.tt-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;table-layout:fixed}
+  /* v2.6.0 — PROPER COLUMN WIDTHS. v2.12 — WIDER: the new start–end time
+     line needs room to stay on ONE line inside every card, otherwise it
+     wrapped unevenly and cards stopped matching in height. Session columns
+     are 140px now, sticky day column 76px; a wide week still scrolls
+     sideways INSIDE its wrapper instead of squeezing. */
+  table.tt-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;table-layout:fixed}
   .tt-grid th,.tt-grid td{border-bottom:1px solid var(--bd);border-inline-end:1px solid var(--bd);
-    padding:8px 7px;text-align:center;vertical-align:top;font-size:12.5px;min-width:108px}
-  .tt-grid th{background:var(--b3);font-weight:700;color:var(--t1);width:108px}
+    padding:8px 7px;text-align:center;vertical-align:top;font-size:12.5px;min-width:140px}
+  .tt-grid th{background:var(--b3);font-weight:700;color:var(--t1);width:140px}
   .tt-grid th:first-child,.tt-grid td:first-child{border-inline-start:1px solid var(--bd)}
   .tt-grid tr:first-child th{border-top:1px solid var(--bd)}
   .tt-grid th .gn{display:block;font-size:12.5px;font-weight:800;color:var(--bl)}
   .tt-grid th .gt{display:block;font-size:11px;font-weight:600;color:var(--t1);white-space:nowrap}
   .tt-grid th .gte{display:block;font-size:9.5px;font-weight:600;color:var(--t2);white-space:nowrap;line-height:1.3}
-  /* v2.11 — each grid card/cell prints its own start – end line */
-  .tt-grid .ctm{display:block;font-size:9.5px;font-weight:700;color:var(--t2);white-space:normal;
-    line-height:1.28;margin-bottom:2px;font-variant-numeric:tabular-nums;direction:ltr}
+  /* v2.11 — each grid card/cell prints its own start – end line.
+     v2.12 — ONE line always (cards are wider for it) + fixed line box so
+     every card keeps the exact same height whatever the time text is. */
+  .tt-grid .ctm{display:block;font-size:9px;font-weight:700;color:var(--t2);white-space:nowrap;
+    line-height:1.35;min-height:1.35em;margin-bottom:2px;font-variant-numeric:tabular-nums;direction:ltr;
+    letter-spacing:-.01em;overflow:visible}
   .tt-cellbox .ctm{text-align:center;font-weight:700;margin-bottom:0;font-size:9px}
   .tt-grid td.dayname,.tt-grid th.dayname{font-weight:800;color:var(--t0);text-align:start;
     position:sticky;left:0;background:var(--b2);min-width:76px;width:76px;white-space:nowrap;z-index:1}
@@ -2308,7 +2321,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.11.0';
+  window.__HTML_VER = '2.12.0';
 </script>
 <script src="/app.js?v=55"></script>
 </body>

@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.11.0';
+const APP_VERSION   = '2.12.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -688,6 +688,7 @@ const T = {
     wizDont: "Don't show again",
     wizDontDone: "Won't show again",
     wizGuide: 'Show me the steps (screenshots)',
+    wizShotOpen: 'Tap to open the screenshot full size',
     wz1T: 'Open the schedule → “Class alarms & settings”',
     wz1X: 'The calendar sync lives inside the alarms screen of your schedule.',
     wz2T: 'Pick your reminder minutes, then tap “Sync calendar now”',
@@ -1457,6 +1458,7 @@ const T = {
     wizDont: 'لا تظهر مرة أخرى',
     wizDontDone: 'لن تظهر مرة أخرى',
     wizGuide: 'اشرح لي الخطوات (بالصور)',
+    wizShotOpen: 'اضغط لعرض الصورة بحجمها الكامل',
     wz1T: 'افتح الجدول ← «منبّهات الحصص والإعدادات»',
     wz1X: 'المزامنة مع التقويم داخل شاشة المنبهات في جدولك.',
     wz2T: 'اختر دقائق التنبيه ثم اضغط «مزامنة التقويم الآن»',
@@ -6807,10 +6809,76 @@ function schedJumpTarget(box) {
          box.querySelector('td.is-next') ||
          box.querySelector('.tt-day.today') ||
          box.querySelector('.tt-daycard.today') ||
-         /* v2.6.3: today's card may be GONE (its sessions finished — the
-            schedule starts at the next day) → land on the first card */
+         /* v2.12 — nothing runs now and today is over: land on the first
+            upcoming day's HEADER (not its first row) so the Tomorrow /
+            Next week chip is visible when the jump settles. */
+         box.querySelector('.tt-day') ||
+         box.querySelector('.tt-daycard') ||
+         box.querySelector('.tt-grid tr.today') ||
          box.querySelector('.tt-row') ||
-         box.querySelector('.tt-daycard');
+         box.querySelector('.tt-gridwrap');
+}
+/* ── v2.12 — THE TOP NOW CHIP FOLLOWS TODAY / TOMORROW / NEXT WEEK ─────
+ * The chip used to say «NOW» forever, even when today's classes were over
+ * and the schedule had rolled over to tomorrow or next week. It now wears
+ * the same state the user sees in the schedule: NOW (a lesson runs now),
+ * NEXT (a lesson is still ahead today), TOMORROW, or NEXT WEEK. */
+function ttNowChipState(days) {
+  const now = new Date();
+  const todayNum = now.getDay();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const all = days || [];
+  let running = false;
+  let nextToday = false;
+  all.forEach((d) => {
+    const dayNum = Number(d.dayNum) || 0;
+    if (dayNum !== todayNum) return;
+    (d.sessions || []).forEach((s) => {
+      const w = nnSessionWindow(s, dayNum);
+      if (!w) return;
+      if (w.start <= nowMin && nowMin < w.end) running = true;
+      else if (w.start > nowMin) nextToday = true;
+    });
+  });
+  if (running) return 'now';
+  if (nextToday) return 'next';
+  const ahead = all.filter((d) => (d.sessions || []).length)
+    .map((d) => ({ off: (((Number(d.dayNum) || 0) - todayNum) + 7) % 7 || 7 }))
+    .sort((a, b) => a.off - b.off);
+  if (!ahead.length) return 'next';
+  const off = ahead[0].off;
+  if (off === 7) return 'nextweek';
+  let nextWeek = false;
+  for (let k = 1; k < off; k++) { const wd = (todayNum + k) % 7; if (wd === 5 || wd === 6) { nextWeek = true; break; } }
+  if (off === 1) return 'tomorrow';
+  return nextWeek ? 'nextweek' : 'next';
+}
+function ttNowChipLabelKey(state) {
+  if (state === 'now') return 'myClNow';
+  if (state === 'tomorrow') return 'myClTomorrow';
+  if (state === 'nextweek') return 'myClNextWeek';
+  return 'myClNext';
+}
+function ttSyncNowChip(days) {
+  const state = ttNowChipState(days);
+  const label = String(t(ttNowChipLabelKey(state)) || '');
+  const setOne = (btnId, lblId) => {
+    const b = $(btnId);
+    if (!b) return;
+    const lbl = (lblId && $(lblId)) || b.querySelector('span');
+    if (lbl) lbl.textContent = label;
+    b.dataset.state = state;
+    b.title = t('nnJump');
+    b.setAttribute('aria-label', t('nnJump'));
+  };
+  setOne('msNow', 'msNowLbl');
+  setOne('myClNow', 'myClNowLbl');
+}
+function ttSyncNowChipFromCache() {
+  try {
+    const c = ttCacheGet();
+    if (c && Array.isArray(c.days) && c.days.length) ttSyncNowChip(ttDaysWithDuty(c.days));
+  } catch (e) {}
 }
 function schedJumpToNow(box) {
   if (!box) return false;
@@ -7411,6 +7479,80 @@ const CAL_SYNC_STEPS = [
   { k: 'wz9', mk: 'banner' }
 ];
 let calSyncWizIdx = 0;
+/* ── v2.12 — REAL SCREENSHOTS FROM THE /screenshots/ FOLDER ──────────
+ * Put the real manual-sync screenshots next to index.html in a folder
+ * named `screenshots` (also accepted: `shots`), named 1.jpg, 2.jpg, 3.jpg
+ * … (jpg / jpeg / png / webp). Wizard step N shows screenshots/N.* when
+ * the file exists; when the folder is missing every step keeps its
+ * built-in drawn mock, so the guide always works. There is no manifest
+ * to maintain: the files are probed once per page load (1, 2, 3 … stops
+ * at the first missing number). */
+const CAL_SHOT_DIRS = ['screenshots/', 'shots/'];
+const CAL_SHOT_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
+const CAL_SHOT_MAX = 20;
+let calShotList = null;
+let calShotPromise = null;
+function calShotProbe(url) {
+  return new Promise((resolve) => {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) {} done(false); }, 5000);
+    const check = (r) => {
+      const ct = String(r.headers.get('content-type') || '').toLowerCase();
+      return !!r.ok && !/text\/html/.test(ct);
+    };
+    try {
+      fetch(url, { method: 'HEAD', cache: 'force-cache', signal: ctl ? ctl.signal : undefined })
+        .then((r) => {
+          if ((r.status === 405 || r.status === 501) && !settled) {
+            try {
+              fetch(url, { cache: 'force-cache' }).then((r2) => done(check(r2))).catch(() => done(false));
+              return;
+            } catch (eR) {}
+          }
+          done(check(r));
+        })
+        .catch(() => done(false));
+    } catch (e) { done(false); }
+  });
+}
+async function calShotFindAll() {
+  let dir = '', ext = '';
+  const urls = [];
+  for (const d of CAL_SHOT_DIRS) {
+    for (const e of CAL_SHOT_EXTS) {
+      if (await calShotProbe(d + '1.' + e)) { dir = d; ext = e; urls.push(d + '1.' + e); break; }
+    }
+    if (urls.length) break;
+  }
+  if (!urls.length) return urls;
+  for (let i = 2; i <= CAL_SHOT_MAX; i++) {
+    let hit = '';
+    const order = [ext].concat(CAL_SHOT_EXTS.filter((e) => e !== ext));
+    for (const e of order) {
+      const u = dir + i + '.' + e;
+      if (await calShotProbe(u)) { hit = u; ext = e; break; }
+    }
+    if (!hit) break;
+    urls.push(hit);
+  }
+  return urls;
+}
+function calShotsEnsure() {
+  if (calShotList) return Promise.resolve(calShotList);
+  if (!calShotPromise) {
+    calShotPromise = calShotFindAll()
+      .then((list) => { calShotList = list || []; return calShotList; })
+      .catch(() => { calShotList = []; return calShotList; });
+  }
+  return calShotPromise;
+}
 function calSyncWizardMock(kind) {
   /* drawn screenshots — tiny mockups of the real screens, RTL aware */
   const btnRow = (label, hi) => '<div class="mk-btn' + (hi ? ' mk-hi' : '') + '">' + label + '</div>';
@@ -7485,7 +7627,19 @@ function calSyncWizard() {
   const paint = () => {
     const s = CAL_SYNC_STEPS[calSyncWizIdx];
     const shot = $('wizShot');
-    if (shot) shot.innerHTML = calSyncWizardMock(s.mk);
+    if (shot) {
+      /* v2.12 — a real screenshot for this step if screenshots/N.* exists,
+       * else the built-in drawn mock */
+      const real = (calShotList && calShotList[calSyncWizIdx]) || '';
+      if (real) {
+        shot.innerHTML =
+          '<a class="wiz-real" href="' + escapeHtml(real) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
+            '<img src="' + escapeHtml(real) + '" alt="' + escapeHtml(t('wizStep', { n: String(calSyncWizIdx + 1), m: String(CAL_SYNC_STEPS.length) })) + '" loading="lazy">' +
+          '</a>';
+      } else {
+        shot.innerHTML = calSyncWizardMock(s.mk);
+      }
+    }
     const ttl = $('wizTtl'); if (ttl) ttl.textContent = t(s.k + 'T');
     const txt = $('wizTxt'); if (txt) txt.textContent = t(s.k + 'X');
     const cnt = $('wizCount'); if (cnt) cnt.textContent = t('wizStep', { n: String(calSyncWizIdx + 1), m: String(CAL_SYNC_STEPS.length) });
@@ -7499,6 +7653,12 @@ function calSyncWizard() {
     }
   };
   paint();
+  /* v2.12 — probe for real screenshots in the background; repaint when found */
+  try {
+    calShotsEnsure().then((list) => {
+      if (list && list.length && $('wizOv')) paint();
+    });
+  } catch (eShots) {}
   $('wizClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
   $('wizBack').addEventListener('click', () => { if (calSyncWizIdx > 0) { calSyncWizIdx--; paint(); } });
@@ -8705,6 +8865,7 @@ function myScheduleHtml(days, opts) {
    * v2.6.1: one slim "what's next" line under the saved-copy line —
    * classes coming today, or "done for today — next tomorrow / next
    * week (Sunday)" after the last session ends. */
+  try { ttSyncNowChip(days); } catch (eChip1) {}
   return ttSavedLine(opts) + ttNextStatusLine(days) + out;
 }
 /* ── v2.3.1 — TWO SCHEDULE VIEWS ────────────────────────────────────
@@ -9090,6 +9251,7 @@ function myScheduleGridHtml(days, opts) {
    * (auto-scroll) instead of under a panel that repeated it.
    * v2.6.1: the same slim "what's next" line — "done for today — next
    * tomorrow / next week (Sunday)" — sits under the saved-copy line. */
+  try { ttSyncNowChip(days); } catch (eChip2) {}
   return ttSavedLine(opts) + ttNextStatusLine(days) + tableHtml;
 }
 async function fetchMyTimetable() {
@@ -9229,7 +9391,7 @@ function myScheduleModal(full) {
       '<b style="flex:1">' + escapeHtml(t('mySchedTitle')) + '</b>' +
       '<span class="vseg" role="group">' +
         (full ? '' :
-          '<button id="msNow" class="vbtn vbtn-now" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '"><svg class="ic"><use href="#i-focus"/></svg>' + escapeHtml(t('myClNow')) + '</button>') +
+          '<button id="msNow" class="vbtn vbtn-now" type="button" title="' + escapeHtml(t('nnJump')) + '" aria-label="' + escapeHtml(t('nnJump')) + '"><svg class="ic"><use href="#i-focus"/></svg><span id="msNowLbl">' + escapeHtml(t('myClNow')) + '</span></button>') +
         '<button id="msViewList" class="vbtn" type="button" title="' + escapeHtml(t('schedViewList')) + '" aria-label="' + escapeHtml(t('schedViewList')) + '">☰</button>' +
         '<button id="msViewGrid" class="vbtn" type="button" title="' + escapeHtml(t('schedViewGrid')) + '" aria-label="' + escapeHtml(t('schedViewGrid')) + '">▦</button>' +
       '</span>' +
@@ -9569,13 +9731,7 @@ wire('myClNow', 'click', () => { try { schedJumpToNow($('myClList')); } catch (e
  * modal chip is rebuilt on every open with the live language, so only its
  * tooltip needs refreshing here; the settings card's label span updates
  * in place. */
-[['msNow'], ['myClNow']].forEach(([id]) => {
-  const b = $(id);
-  if (!b) return;
-  const lbl = b.querySelector('span');
-  try { if (lbl) lbl.textContent = t('myClNow'); } catch (eNl) {}
-  try { b.title = t('nnJump'); b.setAttribute('aria-label', t('nnJump')); } catch (eNa) {}
-});
+try { ttSyncNowChipFromCache(); } catch (eNl0) {}
 try { schedViewButtonsSync(); } catch (eSv) {}
 /* v2.3.0: grade timings — same modal as the schedule's button */
 wire('myClTplBtn', 'click', () => { try { gradeTemplatesModal(); } catch (eTpl) {} });
@@ -10308,12 +10464,9 @@ function notifApplyTexts() {
   $('myClRefreshLbl').textContent = t('myClRefresh');
   $('myClTestLbl').textContent = t('myClTestLbl');
   $('myClNote').textContent = t('myClNote');
-  /* v2.6.0: the NOW chip on the settings card follows the language */
-  try {
-    $('myClNowLbl').textContent = t('myClNow');
-    $('myClNow').title = t('nnJump');
-    $('myClNow').setAttribute('aria-label', t('nnJump'));
-  } catch (eNwL) {}
+  /* v2.6.0/v2.12: the NOW chip on the settings card follows the language
+   * AND the live schedule state (NOW / NEXT / TOMORROW / NEXT WEEK) */
+  try { ttSyncNowChipFromCache(); } catch (eNwL) {}
   /* v1.5.2: offline-reminder self-test labels + state line */
   try { $('remTestHd').textContent = t('remTestHd'); } catch (eRT0) {}
   try { $('remTestInLbl').textContent = t('remTestInLbl'); } catch (eRT1) {}
