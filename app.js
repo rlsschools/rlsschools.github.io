@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '3.9.0';
+const APP_VERSION   = '4.0.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -6290,7 +6290,7 @@ const TT_DAY_NAMES = {
  *     fresh fetch from the school succeeds and replaces it.
  * Both the Settings card and the home-screen modal render from the same
  * function and the same cache, so they always agree. */
-const LS_TT_CACHE = 'rls_pwa_ttcache_v1';
+const LS_TT_CACHE = 'rls_pwa_ttcache_v2';   /* v4.0: bumped — old copies carry the stretched 80-minute sessions + shifted breaks */
 const LS_GRADE_TPL = 'rls_pwa_gradetpl_v1';   /* v2.3.0: cached grade-timings list */
 function ttCacheGet() {
   try {
@@ -6601,8 +6601,9 @@ function ttCatchUp() { ttRemTick(); }   /* kept for older call sites — the tic
  *     one-file update (updates changed classes + deletes removed ones).
  * The rules arrive ONCE from the school server (calmeta) and are cached on
  * the phone — everything after that is built locally and works offline. */
-const LS_CALMETA   = 'rls_pwa_calmeta_v2';   /* v2: carries the OFF DAYS list */
+const LS_CALMETA   = 'rls_pwa_calmeta_v3';   /* v4.0: bumped — v2 cached the stretched session minutes; v3 carries the plan's own slot times */
 const LS_CALMETA_V1 = 'rls_pwa_calmeta_v1';
+const LS_CALMETA_V2 = 'rls_pwa_calmeta_v2';   /* v4.0: removed at open — carried the 80-minute stretched sessions */
 const LS_ICS_STATE = 'rls_pwa_icsstate_v1';
 let calMetaLive = null;
 
@@ -6674,10 +6675,11 @@ async function calMetaRefresh() {
  * the key was never bumped when the per-session fix landed, and
  * specialRefresh only ran at login. v3 discards every payload without
  * the _v marker (stale) and re-fetches fresh from the backend. */
-const LS_SPECIAL = 'rls_pwa_special_v3';
+const LS_SPECIAL = 'rls_pwa_special_v4';   /* v4.0: bumped — v3 carried the stretched minutes + doubled break notes */
 const LS_SPECIAL_V1 = 'rls_pwa_special_v1';
 const LS_SPECIAL_V2 = 'rls_pwa_special_v2';   /* v2.3.1: removed at open — carried the old repeated-name list */
-const SPECIAL_DATA_V = 4;
+const LS_SPECIAL_V3 = 'rls_pwa_special_v3';   /* v4.0: removed at open — carried the 80-minute stretched sessions */
+const SPECIAL_DATA_V = 5;
 let specialLive = null;
 function specialGet() {                       /* cache-first, offline-safe */
   if (specialLive) return specialLive;
@@ -11969,7 +11971,10 @@ wire('uploadBtn', 'click', async () => {
   try {
     if (localStorage.getItem(LS_SPECIAL_V1)) { localStorage.removeItem(LS_SPECIAL_V1); appLog('info', 'special classes cache upgraded (v2) — names now come fresh from the school'); }
     if (localStorage.getItem(LS_SPECIAL_V2)) { localStorage.removeItem(LS_SPECIAL_V2); appLog('info', 'special classes cache upgraded (v3) — stale repeated-name list discarded'); }
+    if (localStorage.getItem(LS_SPECIAL_V3)) { localStorage.removeItem(LS_SPECIAL_V3); appLog('info', 'special classes cache upgraded (v4) — stretched 80-minute sessions discarded'); }
     if (localStorage.getItem(LS_CALMETA_V1)) { localStorage.removeItem(LS_CALMETA_V1); appLog('info', 'school rules cache upgraded (v2) — off days now included'); }
+    if (localStorage.getItem(LS_CALMETA_V2)) { localStorage.removeItem(LS_CALMETA_V2); appLog('info', 'school rules cache upgraded (v3) — the plan\'s own slot times now included'); }
+    if (localStorage.getItem('rls_pwa_ttcache_v1')) { localStorage.removeItem('rls_pwa_ttcache_v1'); appLog('info', 'timetable cache upgraded (v2) — stretched sessions + shifted breaks discarded'); }
     if (localStorage.getItem(LS_REMLEAD_V1)) appLog('info', 'reminder times migrated (v2): old "after break" minutes now belong to the prayer break');
   } catch (eMig) {}
 
