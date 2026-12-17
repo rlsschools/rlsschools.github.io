@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.13.0';
+const APP_VERSION   = '3.7.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -6688,10 +6688,14 @@ async function specialRefresh() {
   ]);
   try {
     let r = null;
-    try { r = await tryFetch(12000); }
+    /* v3.7 — LONGER timeouts + the backend cache: the old 12 s/9 s cut
+     * off a cold Apps Script run and the special teacher saw NOTHING.
+     * The backend now answers in ~1 s from cache; 25 s + one 15 s retry
+     * keeps even a cold first run harmless. */
+    try { r = await tryFetch(25000); }
     catch (e1) {
       try { appLog('warn', 'special classes: first try failed (' + ((e1 && e1.message) || e1) + ') — retrying once'); } catch (eL) {}
-      r = await tryFetch(9000);
+      r = await tryFetch(15000);
     }
     if (r && r.ok) {
       r._ts = Date.now();
