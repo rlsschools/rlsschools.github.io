@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '3.8.0';
+const APP_VERSION   = '3.9.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -9579,6 +9579,24 @@ function myScheduleGridHtml(days, opts) {
   const todayNum = now.getDay();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const weekOrder = (days || []).slice().sort((a, b) => (Number(a.dayNum) || 0) - (Number(b.dayNum) || 0));
+  /* v3.9 — THE GRID IS THE PAPER TABLE: every school day of the week gets
+   * its row / day card — Sunday to Thursday, plus any extra day the data
+   * carries (a school that also teaches Friday/Saturday). A day with no
+   * sessions shows an empty row / «لا حصص» bar — exactly like the printed
+   * general table, so a free day is visible instead of MISSING (the
+   * «where is Monday?» complaint). The list stays upcoming-only. */
+  const weekDays = (function () {
+    if (!weekOrder.length) return weekOrder;
+    const have = {};
+    weekOrder.forEach((d) => { have[Number(d.dayNum) || 0] = d; });
+    const seq = [0, 1, 2, 3, 4];                    /* Sunday–Thursday */
+    weekOrder.forEach((d) => {
+      const n = Number(d.dayNum) || 0;
+      if (seq.indexOf(n) < 0) seq.push(n);          /* Fri/Sat data days ride at the end */
+    });
+    seq.sort((a, b) => a - b);
+    return seq.map((n) => have[n] || { dayNum: n, day: '', sessions: [] });
+  })();
   /* ── v2.3.2/3 — THE HEADER QUESTION ── a special teacher's week mixes
    * times from SEVERAL grade templates (own class 8:00, duty 8:15…), so
    * ONE header row cannot label every day. Duty present → ONE CLEAN CARD
@@ -9589,7 +9607,26 @@ function myScheduleGridHtml(days, opts) {
   /* ── shared cell painter ── parallel / duty slots: one bordered box per
    * session (duty dashed purple with a one-tap 📞), own lesson sorts
    * FIRST, duty after; a plain own-only cell stays flat. */
-  const cellHtml = (rawList, dayNum, isToday) => {
+  /* v3.9 — THE SESSION'S OWN NUMBER, ON THE CARD: every session carries
+   * the school's own period number (the general table's session number,
+   * riding from the server). The card prints it as a tiny chip beside the
+   * time — inline, so every card keeps the exact same size — and the
+   * header above the column prints the same number (joined «2·3» when one
+   * wall-clock minute hosts two different periods). The order-number
+   * («first column = 1») is dead everywhere. */
+  const sessPeriodNo = (s) => {
+    const p = String((s && s.period) || '').trim();
+    return /^\d+$/.test(p) ? String(Number(p)) : '';
+  };
+  /* one shared painter for the inline «number + time» line */
+  const timeRowHtml = (s, dayNum, withNo) => {
+    const no = withNo ? sessPeriodNo(s) : '';
+    return '<span class="crow">' +
+      '<span class="ctm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, dayNum).end || null) + '</span>' +
+      (no ? '<span class="cno">' + no + '</span>' : '') +
+      '</span>';
+  };
+  const cellHtml = (rawList, dayNum, isToday, colPs) => {
     const list = (rawList || []).slice()
       .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty));
     if (!list.length) return '<td></td>';
@@ -9639,7 +9676,7 @@ function myScheduleGridHtml(days, opts) {
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + afterBrk + '"' +
         (s.afterBreak && s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>' +
         brkCell +
-        '<span class="ctm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, dayNum).end || null) + '</span>' +
+        timeRowHtml(s, dayNum, true) +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
         contactRow +
@@ -9660,8 +9697,12 @@ function myScheduleGridHtml(days, opts) {
        * v3.6 — the pill is the FIRST element (on top, like the boxed
        * cards) and the time line is bidi-built. */
       const brkFlat = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'cell') : '<span class="tt-cellbrk ghost" aria-hidden="true"></span>';
+      /* v3.9 — the flat cell shows its own number chip ONLY when the
+       * column itself is mixed («2·3») — a clean single-template column
+       * already says the number once in the header, the paper-table way */
+      const mixedCol = Array.isArray(colPs) && colPs.length > 1;
       inner = brkFlat +
-        '<span class="ctm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, dayNum).end || null) + '</span>' +
+        timeRowHtml(s, dayNum, mixedCol) +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class']));
     }
@@ -9676,19 +9717,17 @@ function myScheduleGridHtml(days, opts) {
     (endTm ? '<span class="gte"' + tDirAttr() + '>– ' + tTimeHtml(endTm) + '</span>' : '') + '</th>';
   let tableHtml;
   if (perDay) {
-    /* v2.6.1: the per-day cards follow the SAME today-first order as the
-     * list — today on top (NOW marked in place), then the next day, then
-     * the next; days that already passed this week are dropped here too
-     * (the classic weekly table below keeps the whole week). */
-    const gridOrder = ttScheduleDaysInOrder(weekOrder, todayNum);
-    const gridRolled = gridOrder.length > 0 && ttTodayFirstDays(weekOrder).length === 0;
-    tableHtml = gridOrder.map((d) => {
+    /* v3.9 — THE ENTIRE WEEK, ALWAYS: the per-day cards used to follow
+     * the list's today-first order and DROP the days that already passed
+     * — late in the school week that left only one or two day cards, and
+     * the timetable read as «only today». The grid is the WHOLE paper
+     * table: every day of the week in its natural order (Sunday first),
+     * past days included, today highlighted and auto-scrolled to. The
+     * list keeps its today-first upcoming order — that is its job. */
+    tableHtml = weekDays.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
-      const isToday = !gridRolled && dayNum === todayNum;
-      const meta = ttDayMeta(d, todayNum, gridRolled);
-      const relChip = meta.rel === 'today' ? '<span class="dtdy">' + escapeHtml(t('myClToday')) + '</span>'
-        : meta.rel === 'tomorrow' ? '<span class="dtdy dtmrw">' + escapeHtml(t('myClTomorrow')) + '</span>'
-        : meta.rel === 'nextweek' ? '<span class="dtdy dnw">' + escapeHtml(t('myClNextWeek')) + '</span>' : '';
+      const isToday = dayNum === todayNum;
+      const relChip = isToday ? '<span class="dtdy">' + escapeHtml(t('myClToday')) + '</span>' : '';
       const slots = [];
       (d.sessions || []).slice()
         .sort((a, b) => _ttMin(a.time) - _ttMin(b.time) || (!!a.duty) - (!!b.duty))
@@ -9713,11 +9752,21 @@ function myScheduleGridHtml(days, opts) {
         } catch (e) {}
         return '';
       };
-      /* v2.13 — the header number = the school's own PERIOD number of the
-       * slot (rides on the sessions); distinct-start numbering as fallback */
+      /* v3.9 — the header number = the slot's own PERIOD numberS (the
+       * school's session numbers riding on every session): one number
+       * when the slot agrees, joined «2·3» when two grades share the same
+       * wall-clock minute with different period numbers — each card
+       * below carries its own number chip, so nothing is ambiguous.
+       * Order numbering (1,2,3…) ONLY as the legacy fallback when the
+       * data carries no periods at all. */
       const slotNum = (g, i) => {
-        const first = (g.list || [])[0] || {};
-        if (first.period && /^\d+$/.test(String(first.period).trim())) return String(Number(String(first.period).trim()));
+        const ps = [];
+        (g.list || []).forEach((s) => {
+          const p = sessPeriodNo(s);
+          if (p && ps.indexOf(Number(p)) < 0) ps.push(Number(p));
+        });
+        ps.sort((a, b) => a - b);
+        if (ps.length) return ps.join('·');
         return String(i + 1);
       };
       return '<div class="tt-daycard' + (isToday ? ' today' : '') + '">' +
@@ -9743,7 +9792,7 @@ function myScheduleGridHtml(days, opts) {
      * leave it to each cell's own time line) */
     const colEnd = (tm) => {
       let found = null;
-      weekOrder.forEach((d) => {
+      weekDays.forEach((d) => {
         const dayNum = Number(d.dayNum) || 0;
         (d.sessions || []).forEach((s) => {
           if (String(s.time || '') !== tm) return;
@@ -9758,9 +9807,30 @@ function myScheduleGridHtml(days, opts) {
       });
       return (found && found !== 'mixed') ? found : '';
     };
+    /* v3.9 — THE HEADER NUMBER IS THE SESSION'S OWN NUMBER: for each
+     * time column, collect the period numbers of every session that sits
+     * in it across the week. One number → the header shows exactly the
+     * general table's session number (a teacher whose subject never runs
+     * in period 1 sees «2» first, never «1»). Two grades sharing the same
+     * start minute with different periods → the honest «2·3». The old
+     * column ORDER number (1,2,3…) is dead — that was the wrong-number
+     * bug. Order numbering only returns as the legacy fallback when no
+     * session carries a period at all. */
+    const colPsMap = {};
+    const anyPeriodNum = weekDays.some((d) => (d.sessions || []).some((s) => sessPeriodNo(s)));
+    cols.forEach((tm) => {
+      const ps = [];
+      weekDays.forEach((d) => (d.sessions || []).forEach((s) => {
+        if (String(s.time || '') !== tm) return;
+        const p = sessPeriodNo(s);
+        if (p && ps.indexOf(Number(p)) < 0) ps.push(Number(p));
+      }));
+      ps.sort((a, b) => a - b);
+      colPsMap[tm] = ps;
+    });
     const head = '<tr><th class="dayname">' + escapeHtml(ar ? 'اليوم' : 'Day') + '</th>' +
-      cols.map((tm, i) => hdCell(i + 1, tm, colEnd(tm))).join('') + '</tr>';
-    const rows = weekOrder.map((d) => {
+      cols.map((tm, i) => hdCell((anyPeriodNum && colPsMap[tm] && colPsMap[tm].length) ? colPsMap[tm].join('·') : String(i + 1), tm, colEnd(tm))).join('') + '</tr>';
+    const rows = weekDays.map((d) => {
       const dayNum = Number(d.dayNum) || 0;
       const isToday = dayNum === todayNum;
       const byTime = {};
@@ -9772,7 +9842,7 @@ function myScheduleGridHtml(days, opts) {
       });
       return '<tr' + (isToday ? ' class="today"' : '') + '><td class="dayname">' +
         escapeHtml(names[dayNum] || d.day || '') + '</td>' +
-        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday)).join('') + '</tr>';
+        cols.map((tm) => cellHtml(byTime[tm], dayNum, isToday, colPsMap[tm])).join('') + '</tr>';
     }).join('');
     tableHtml = '<div class="tt-gridwrap"><table class="tt-grid">' + head + rows + '</table></div>';
   }

@@ -1251,6 +1251,17 @@
     line-height:1.35;min-height:1.35em;margin-bottom:2px;font-variant-numeric:tabular-nums;
     letter-spacing:-.01em;overflow:visible}
   .tt-cellbox .ctm{text-align:center;font-weight:700;margin-bottom:0;font-size:9px}
+  /* v3.9 — THE SESSION'S OWN NUMBER on the grid card: a tiny chip inline
+     with the time line (every boxed card carries it, so all cards keep
+     the exact same size); the column header prints the same number. */
+  .tt-grid .crow{display:flex;align-items:center;justify-content:center;gap:4px}
+  .tt-grid .cno{flex-shrink:0;font-size:8.5px;font-weight:800;color:var(--bl);
+    background:var(--acc-soft);border:1px solid var(--bd2);border-radius:5px;
+    min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
+    padding:0 3px;box-sizing:border-box;font-variant-numeric:tabular-nums;line-height:1}
+  .tt-grid td.is-now .cno,.tt-cellbox.is-now .cno{color:var(--gn);background:rgba(62,207,142,.12);
+    border-color:rgba(62,207,142,.4)}
+  .tt-grid td.is-next .cno,.tt-cellbox.is-next .cno{border-color:rgba(94,139,255,.45)}
   .tt-grid td.dayname,.tt-grid th.dayname{font-weight:800;color:var(--t0);text-align:start;
     position:sticky;left:0;background:var(--b2);min-width:76px;width:76px;white-space:nowrap;z-index:1}
   .tt-grid th.dayname{background:var(--b3)}
@@ -2409,9 +2420,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '3.8.0';
+  window.__HTML_VER = '3.9.0';
 </script>
-<script src="/app.js?v=60"></script>
+<script src="/app.js?v=61"></script>
 </body>
 </html>
 
