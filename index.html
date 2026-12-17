@@ -77,8 +77,8 @@
     border-bottom:1px solid var(--bd);
     position:sticky;top:0;z-index:10;
   }
-  .hd-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .hd-titles{flex:1 1 170px;min-width:0}
+  .hd-top{display:flex;align-items:flex-start;gap:12px}
+  .hd-titles{flex:1;min-width:0}
   .hd h1{font-size:19px;font-weight:700;letter-spacing:-.01em;
     display:flex;align-items:center;gap:10px;line-height:1.25}
   .logo-mark{
@@ -89,23 +89,20 @@
   }
   .logo-mark{background:none;box-shadow:none;overflow:hidden}
   .logo-mark img{width:100%;height:100%;display:block;border-radius:inherit}
-  /* v2.13 — THE HEADER TEXT TAKES THE SCREEN. The subtitle and the
-   * destination line (Print · name / Send files to the school Drive
-   * folders / the folder name) now wrap up to TWO lines and use every
-   * pixel of free width, while the action buttons shrink on narrow
-   * screens — switching between Print request and Send-to-school-folders
-   * can no longer trim the words mid-way. */
-  .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* v2.3.4 — the folder pill is gone: the active folder reads as a quiet
-     small line under the subtitle instead of an inline-flex chip */
+     small line under the subtitle instead of an inline-flex chip
+     v3.5 — NO CLIPPING when switching Print ⇄ School folders: the line
+     WRAPS to two lines instead of being cut by the ellipsis — the text
+     uses the full screen width and every word stays readable. */
   .hd .folder{
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    font-size:11.5px;color:var(--t1);font-weight:600;margin-top:6px;
-    max-width:100%;white-space:normal;word-break:break-word;
+    display:block;font-size:11.5px;color:var(--t1);font-weight:600;margin-top:6px;
+    max-width:100%;white-space:normal;overflow:visible;
+    overflow-wrap:anywhere;word-break:break-word;line-height:1.45;
   }
+  .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450;
+    max-width:100%;overflow-wrap:anywhere;white-space:normal}
   .hd .folder .ic{width:12px;height:12px;flex-shrink:0;vertical-align:-2px}
-  .hd-actions{display:flex;gap:7px;flex-shrink:0;align-items:center}
+  .hd-actions{display:flex;gap:7px;flex-shrink:0}
   .icon-btn{
     width:38px;height:38px;border-radius:var(--r-sm);border:1px solid var(--bd);
     background:var(--b2);color:var(--t0);
@@ -117,22 +114,6 @@
   .icon-btn:active{transform:scale(.93);background:var(--b3)}
   .icon-btn .ic{width:18px;height:18px}
   .icon-btn.lang{letter-spacing:.02em}
-  /* v2.13 — narrow phones: the buttons make room for the text. The pair
-   * button becomes icon-only, the icons shrink a touch; the print and
-   * send-to-school-folders texts keep the width they need. */
-  @media (max-width:430px){
-    .hd{padding:12px 14px 10px}
-    .hd-top{gap:8px}
-    .hd-actions{gap:5px}
-    .icon-btn{width:34px;height:34px;border-radius:9px}
-    .icon-btn .ic{width:16px;height:16px}
-    #pairBtn{width:34px;padding:0}
-    #pairBtnLbl{display:none}
-  }
-  @media (max-width:360px){
-    .hd-actions{gap:4px}
-    .icon-btn{width:31px;height:31px}
-  }
 
   /* ── svg icon system ── */
   .ic{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;
@@ -150,12 +131,21 @@
     border-radius:11px;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     transition:.16s;padding:8px 6px;border:1px solid transparent;
+    /* v3.5 — the header never clips: the button can shrink and the text
+       wraps inside the full column width, so «Print request» and «Send to
+       school folders» stay whole on every screen size */
+    min-width:0;max-width:100%;
   }
   .mode-btn:hover{background:var(--b3)}
   .mode-btn:active{transform:scale(.975)}
   .mode-btn .mi{width:22px;height:22px;color:var(--t2);transition:.16s}
-  .mode-btn .mt{font-size:13.5px;font-weight:650;letter-spacing:-.005em;line-height:1.2}
-  .mode-btn .ms{font-size:11px;color:var(--t2);font-weight:500;line-height:1}
+  .mode-btn .mt{font-size:13.5px;font-weight:650;letter-spacing:-.005em;line-height:1.2;
+    /* v3.5: wrap on two lines, never clip a word */
+    white-space:normal;overflow-wrap:anywhere;word-break:break-word;
+    width:100%;text-align:center}
+  .mode-btn .ms{font-size:11px;color:var(--t2);font-weight:500;line-height:1;
+    /* v3.5: small line stays one line — shrinks before it clips */
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .mode-btn.active{background:var(--acc-soft);border-color:rgba(94,139,255,.45);color:var(--t0)}
   .mode-btn.active .mi{color:var(--bl)}
   .mode-btn.active .ms{color:var(--bl)}
@@ -877,11 +867,6 @@
   .dlg-actions{display:flex;gap:8px;margin-top:12px}
   .dlg-actions .btn2{flex:1}
   .dlg-body{font-size:13px;line-height:1.65;color:var(--t1);white-space:pre-line}
-  /* v2.13 — the name-confirmation step of the teacher-code dialog: the
-   * name the school's sheet returned, big and unmistakable, before the
-   * code + phone are saved (anti-overwrite guard) */
-  .tc-name{font-size:22px;font-weight:850;color:var(--t0);text-align:center;
-    margin-top:14px;line-height:1.3;word-break:break-word}
 
   /* ── v1.4.2: “My schedule” modal + compact chip grid (theme-aware) ── */
   .ms-ov{position:fixed;inset:0;background:rgba(4,5,8,.62);backdrop-filter:blur(3px);
@@ -902,13 +887,6 @@
     padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
   .ms-ov.fullscr .ms-hd{padding-bottom:2px}
   /* v2.7.0 — CALENDAR SYNC WIZARD: next-next steps with drawn screenshots */
-  /* v2.13 — three guides in one dialog: sync · install · remove (tabs)
-   * v2.14 — FOUR guides now (sync · install · remove · detach) → 2×2 */
-  .wiz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;
-    background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:5px}
-  .wiz-tab{min-height:36px;border:1px solid transparent;background:transparent;color:var(--t1);
-    font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;cursor:pointer;transition:.15s;padding:4px}
-  .wiz-tab.on{background:var(--acc-soft);border-color:rgba(94,139,255,.45);color:var(--t0)}
   .wiz-count{font-size:11px;font-weight:800;color:var(--t2);margin-top:8px;letter-spacing:.4px;text-align:center}
   .wiz-body{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .wiz-ttl{font-size:14.5px;font-weight:800;color:var(--t0)}
@@ -916,9 +894,8 @@
   .wiz-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 2px}
   .wiz-dot{width:7px;height:7px;border-radius:99px;background:var(--bd2)}
   .wiz-dot.on{background:var(--bl);width:18px}
-  /* v2.13 — real screenshots dropped into guide/sync/1.jpg, guide/install/1.jpg,
-     guide/remove/1.jpg … replace the drawn mock for that step; tap opens the
-     full-size image */
+  /* v2.12 — real screenshots dropped into /screenshots/1.jpg … replace the
+     drawn mock for that step; tap opens the full-size image */
   .wiz-real{display:flex;justify-content:center;margin:0 auto;max-width:100%;text-decoration:none}
   .wiz-real img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;
     border:1px solid var(--bd2);border-radius:14px;background:var(--b2);
@@ -1081,22 +1058,6 @@
   .tt-row.is-now .pnum{color:var(--gn);background:rgba(62,207,142,.12);
     border-color:rgba(62,207,142,.4)}
   .tt-row.is-next .pnum{border-color:rgba(94,139,255,.45)}
-  /* v2.14 — THE BREAK, MENTIONED WHERE IT HAPPENS: a small dashed chip
-     between the two sessions it separates (list row + grid cell chip) */
-  .tt-break{display:flex;align-items:center;gap:6px;margin-block:5px;margin-inline-start:30px;margin-inline-end:14px;padding:4px 10px;
-    background:var(--acc-soft);border:1px dashed rgba(94,139,255,.45);
-    border-radius:99px;font-size:11px;font-weight:800;color:var(--bl);
-    width:fit-content;max-width:calc(100% - 44px);line-height:1.35}
-  .tt-break.prayer{background:rgba(62,207,142,.09);border-color:rgba(62,207,142,.5);color:var(--gn)}
-  .tt-break .bkn{white-space:nowrap}
-  .tt-break .bktm{font-size:10.5px;font-weight:700;color:var(--t2);white-space:nowrap}
-  .tt-break .bkmin{font-size:10px;font-weight:700;color:var(--t2);white-space:nowrap}
-  .tt-cellbox .bk,td .bk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;
-    box-sizing:border-box;font-size:9px;font-weight:800;color:var(--bl);
-    background:var(--acc-soft);border:1px dashed rgba(94,139,255,.45);
-    border-radius:8px;padding:2px 7px;margin:0 0 4px}
-  .bk.prayer{color:var(--gn);background:rgba(62,207,142,.09);border-color:rgba(62,207,142,.5)}
-  .bk .bktm{font-size:8.5px;font-weight:700;color:var(--t2)}
   /* v2.6.1 — the slim WHAT'S NEXT line (one line, not a panel): classes
      still coming today, or "done for today — next tomorrow / next week
      (Sunday)" once the last session ends */
@@ -1287,6 +1248,34 @@
      each session in its own box; duty boxes dashed purple so "mine" and
      "where I'm sent" never blur into one blob */
   .tt-grid td.has-multi{padding:5px 6px}
+  /* ══ v3.5 — THE BREAK BADGE ══
+     A SMALL element, exactly where the general table prints the break:
+     right AFTER the session that sits before it.
+     · list view → .tt-brk, a slim dashed amber pill row under the row;
+     · grid view → .tt-cellbrk, a tiny one-line pill inside the card.
+     EVERY card carries the SAME break row (an invisible .ghost reserves
+     the space when the card has no break) — so all cards stay exactly
+     the same size with or without a break, and the pill may widen its
+     column to fit the text instead of squeezing the card. */
+  .tt-brk{
+    display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;
+    margin:3px 0 2px;padding:3px 10px;border-radius:9px;
+    border:1px dashed rgba(234,146,26,.55);background:rgba(234,146,26,.08);
+    font-size:11px;font-weight:600;color:var(--t1);line-height:1.35;
+  }
+  .tt-brk b{font-weight:800}
+  .tt-brk .tt-brk-t{opacity:.8;font-weight:700;font-variant-numeric:tabular-nums}
+  .tt-cellbrk{
+    display:flex;align-items:center;justify-content:center;gap:3px;
+    margin:4px auto 0;padding:2px 7px;border-radius:8px;
+    border:1px dashed rgba(234,146,26,.5);background:rgba(234,146,26,.1);
+    font-size:9px;font-weight:700;line-height:1.4;min-height:16px;
+    white-space:nowrap;overflow:hidden;width:fit-content;max-width:100%;
+  }
+  .tt-cellbrk i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+  .tt-cellbrk b{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+  .tt-cellbrk.ghost{visibility:hidden;border-color:transparent;background:transparent}
+  .tt-cellbox .tt-cellbrk{margin-top:4px}
   /* v2.4.0 — session cards inside a grid cell: clean mini-cards with a
      clear hierarchy (subject on top, class + duty info below, status flags
      bottom). now/next/duty states are distinct, never color-only. */
@@ -2374,9 +2363,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.14.0';
+  window.__HTML_VER = '2.12.0';
 </script>
-<script src="/app.js?v=57"></script>
+<script src="/app.js?v=58"></script>
 </body>
 </html>
 
