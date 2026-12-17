@@ -28,3 +28,9 @@ is used automatically (guide/ → shots/ → screenshots/ → shots/).
     في الأدلة — انفصلت تمامًا.
     The PWA store screenshots (shots/shot-01 … shot-06) are NOT part of
     the guides — fully separated.
+  • الصور اختيارية تمامًا — أضفها أو احذفها متى شئت؛ بلا صور تظهر الرسوم
+    التوضيحية المدمجة دائمًا، ومع صورك تحل مكانها مباشرة (بعد إعادة فتح
+    التطبيق). الدليل لا يتوقف أبدًا.
+    Shots are FULLY OPTIONAL — add or remove them anytime. With no shots
+    the built-in drawn fillers always show; when you add yours, yours
+    replace the fillers (from the next app open). The guide never breaks.

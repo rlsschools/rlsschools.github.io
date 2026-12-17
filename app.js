@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '3.7.0';
+const APP_VERSION   = '3.8.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -833,6 +833,14 @@ const T = {
     spNoPhone: 'no number yet',
     spOwn: 'your session',
     spErr: 'Could not load your classes — will retry on the next open',
+    /* v3.8 — the ALWAYS-HONEST special status (even when empty or failed) */
+    spStOk: 'Duty classes: {c} · sessions: {s}{v}',
+    spStNone: 'No duty classes are assigned to your code right now. If you ARE a special teacher, ask the school to save your code in the SpecialTeachers sheet — then press Check.',
+    spStFail: 'Could not check your duty classes (slow server or no connection).',
+    spStDiagBtn: 'Check',
+    spStDiagRun: 'Checking with the school server…',
+    spStDiagOk: 'School server says: {v}',
+    spStDiagErr: 'The diagnosis call failed: {e}',
     admSpecialLbl: 'Special teachers — assign classes',
     admSpecialHd: 'Special teachers — responsible for classes',
     admSpecialIntro: 'Enter a teacher code and the classes that teacher is responsible for (up to 3). That teacher gets one reminder per class at each class’s time, each carrying the class teacher’s name and phone — ready to call or copy. Leave the classes empty to remove.',
@@ -1627,6 +1635,14 @@ const T = {
     spNoPhone: 'لا رقم بعد',
     spOwn: 'حصتك أنت',
     spErr: 'تعذّر تحميل صفوفك — سنعيد المحاولة عند الفتح القادم',
+    /* v3.8 — حالة المعلم الخاص الصادقة دائمًا (حتى عند الفراغ أو الفشل) */
+    spStOk: 'الفصول المكلّف بها: {c} · الحصص: {s}{v}',
+    spStNone: 'لا توجد فصول مكلّف بها لكودك حاليًا. إن كنت معلمًا خاصًا فاطلب من الإدارة حفظ كودك في ورقة SpecialTeachers ثم اضغط فحص.',
+    spStFail: 'تعذّر التحقق من الفصول المكلّف بها (السيرفر بطيء أو لا يوجد اتصال).',
+    spStDiagBtn: 'فحص',
+    spStDiagRun: 'جارٍ الفحص من سيرفر المدرسة…',
+    spStDiagOk: 'يقول سيرفر المدرسة: {v}',
+    spStDiagErr: 'فشل الاتصال بالفحص: {e}',
     admSpecialLbl: 'المعلمون الخاصون — تعيين الصفوف',
     admSpecialHd: 'المعلمون الخاصون — المسؤولون عن الصفوف',
     admSpecialIntro: 'أدخل كود المعلم والصفوف التي يكون مسؤولًا عنها (حتى 3 صفوف). يحصل على تذكير لكل صف في وقت حصته، وكل تذكير يحمل اسم معلم الصف ورقمه — جاهز للاتصال أو النسخ. اترك الصفوف فارغة للإزالة.',
@@ -6841,20 +6857,82 @@ try {
     saved.forEach((o) => { try { o.el.scrollTop = o.top; } catch (e2) {} });
   }, 15000);
 } catch (eTick) {}
-/* the special-teacher card — hidden for normal teachers. v2.1.0: it is
- * the FULL picture the special teacher asked for: every duty class with
- * its contact, and under it ALL the class's sessions — each one with the
- * day, the time and the TEACHER OF THAT SESSION (name + phone, one tap
- * to call, one tap to copy). Sessions the special teacher teaches
- * himself show without a contact (own sessions need no phone back). */
+/* the special-teacher card — v2.1.0: the FULL picture the special teacher
+ * asked for: every duty class with its contact, and under it ALL the
+ * class's sessions — each one with the day, the time and the TEACHER OF
+ * THAT SESSION (name + phone, one tap to call, one tap to copy). Sessions
+ * the special teacher teaches himself show without a contact (own
+ * sessions need no phone back).
+ * v3.8 — THE CARD IS ALWAYS HONEST when a teacher code is saved:
+ *   loaded   → green status (classes · sessions · api version) + rows;
+ *   assigned but every class came back empty → status + the Check button
+ *              asks action=specialdiag and shows the server's VERDICT
+ *              ("the sheet exists but your id has no readable row" /
+ *              "the Timetable sheet has no rows for these classes" …);
+ *   not assigned → "no duty classes for your code" + Check;
+ *   unreachable → "could not check" + Check.
+ * "None of them get any timetable" can never again be a silent blank. */
+function specialStatusPaint(mode, extraHtml) {
+  const stEl = $('spStatus'), actEl = $('spStatusAct');
+  if (!stEl) return;
+  const g = LANG === 'ar';
+  const ico = mode === 'ok' ? '✅' : (mode === 'none' ? 'ℹ️' : (mode === 'diag' ? '🩺' : '⚠️'));
+  let txt = '';
+  if (mode === 'ok') {
+    const sp = specialGet();
+    const nCls = (sp && Array.isArray(sp.classes)) ? sp.classes.length : 0;
+    const nSess = specialDutyList().length;
+    const ver = (sp && sp.v) ? ' · api v' + sp.v : '';
+    txt = t('spStOk', { c: String(nCls), s: String(nSess), v: ver });
+  } else if (mode === 'none') txt = t('spStNone');
+  else if (mode === 'fail') txt = t('spStFail');
+  else if (mode === 'diag') txt = extraHtml || '';
+  stEl.innerHTML = ico + ' ' + txt;
+  stEl.style.display = 'block';
+  if (actEl) actEl.style.display = (mode === 'ok') ? 'none' : 'flex';
+  try { $('spCheckLbl').textContent = t('spStDiagBtn'); } catch (eL) {}
+}
+/* v3.8 — ONE tap asks the school server WHY: action=specialdiag returns
+ * the sheet state, the parsed classes, per-class session counts and a
+ * plain-language verdict (English + Arabic) — shown right in the card. */
+async function specialDiagRun() {
+  const id = notifTeacherId();
+  if (!id) return;
+  const stEl = $('spStatus');
+  if (stEl) { stEl.innerHTML = '🩺 ' + escapeHtml(t('spStDiagRun')); stEl.style.display = 'block'; }
+  try {
+    const r = await notifyGet('action=specialdiag&id=' + encodeURIComponent(id));
+    if (r && r.ok) {
+      const g = LANG === 'ar';
+      const verdict = String((g ? (r.verdictAr || r.verdict) : (r.verdict || r.verdictAr)) || '');
+      specialStatusPaint('diag', escapeHtml(t('spStDiagOk', { v: verdict })));
+      appLog('info', 'special diag: sheet=' + String(r.sheet) + ' classes=' + (r.classes || []).length +
+        ' sessions=' + String(r.totalSessions) + ' teacher=' + String(r.teacherSheet));
+    } else {
+      specialStatusPaint('diag', escapeHtml(t('spStDiagErr', { e: String((r && r.error) || '?').slice(0, 120) })));
+    }
+  } catch (eD) {
+    specialStatusPaint('diag', escapeHtml(t('spStDiagErr', { e: String((eD && eD.message) || eD).slice(0, 120) })));
+  }
+}
 function renderSpecialCard() {
   const card = $('spCard');
   if (!card) return;
+  const id = notifTeacherId();
   const sp = specialGet();
   const on = !!(sp && sp.special && Array.isArray(sp.classes) && sp.classes.length);
-  card.style.display = on ? 'block' : 'none';
-  if (!on) return;
+  /* v3.8 — no teacher code saved → the card stays hidden (nothing to be
+   * honest about yet); otherwise the card ALWAYS shows with a status. */
+  if (!id) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  if (on) specialStatusPaint('ok');
+  else if (sp && sp.ok && sp.special === false) specialStatusPaint('none');
+  else specialStatusPaint('fail');
   const rowsEl = $('spRows');
+  if (!on) { if (rowsEl) rowsEl.innerHTML = ''; return; }
   const dayNames = TT_DAY_NAMES[LANG === 'ar' ? 'ar' : 'en'];
   const rows = sp.classes.map((c) => {
     const cls = String(c.cls || c.classId || '');
@@ -10221,6 +10299,20 @@ async function notifScheduleReminders() {
 }
 wire('notifRemindBtn', 'click', notifScheduleReminders);
 wire('myClRefresh', 'click', () => { notifMyClassesLoad(true); try { specialRefresh(); } catch (eSpR) {} });
+/* v3.8: the special card's Check button — one tap asks the school server
+ * WHY the duty classes are empty/missing and shows the verdict inline. */
+wire('spCheck', 'click', async () => {
+  const b = $('spCheck');
+  if (b) b.disabled = true;
+  try {
+    await specialRefresh();          /* fresh myspecial first — may fix it alone */
+    const sp = specialGet();
+    if (!(sp && sp.special && Array.isArray(sp.classes) && sp.classes.length)) {
+      await specialDiagRun();        /* still nothing → the honest verdict */
+    }
+  } catch (eSpD) {}
+  if (b) b.disabled = false;
+});
 /* v2.3.1: the settings card carries the same list ⇄ table switch */
 wire('myClViewList', 'click', () => scheduleViewSet('list'));
 wire('myClViewGrid', 'click', () => scheduleViewSet('grid'));

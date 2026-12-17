@@ -2096,9 +2096,17 @@
             <input type="text" id="setName" maxlength="60" placeholder="Your name" autocomplete="off" spellcheck="false">
             <div class="set-note" id="setNameNote">Teacher Files uploads go into your own folder with this name. Saved on this phone only.</div>
           </div>
-          <!-- SPECIAL TEACHERS — every session with ITS OWN teacher -->
+          <!-- SPECIAL TEACHERS — every session with ITS OWN teacher.
+               v3.8: the card ALWAYS shows an honest status line (loaded /
+               none assigned / unreachable) with a Check button that asks
+               the school server WHY — "none of them get any timetable"
+               can never again be a silent mystery. -->
           <div class="set-card" id="spCard" style="display:none;background:var(--acc-soft)">
             <div class="set-hd"><svg class="ic"><use href="#i-user"/></svg><span id="spHd">Special teacher — my classes</span></div>
+            <div class="set-note" id="spStatus" style="display:none;font-weight:600"></div>
+            <div class="set-actions" id="spStatusAct" style="display:none;margin-top:6px">
+              <button class="btn2" id="spCheck" type="button"><svg class="ic"><use href="#i-monitor"/></svg> <span id="spCheckLbl">Check</span></button>
+            </div>
             <div id="spRows"></div>
           </div>
         </div>
@@ -2401,9 +2409,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.13.0';
+  window.__HTML_VER = '3.8.0';
 </script>
-<script src="/app.js?v=59"></script>
+<script src="/app.js?v=60"></script>
 </body>
 </html>
 
