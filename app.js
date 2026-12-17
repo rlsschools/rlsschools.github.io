@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.0.0';
+const APP_VERSION   = '4.0.1';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -881,6 +881,9 @@ const T = {
     /* v1.5.3 — guaranteed-visible fire + capability line */
     remTestEvenHidden: 'When it fires you get ALL of: the notification (if the OS allows), a big alarm banner inside the app, a vibration and a chime — so you always see something.',
     capsThis: 'This device:',
+    /* v4.0.1 — stale-backend warning (the handshake banner) */
+    bevWarn: 'School server needs an update — session times may still look stretched. Ask the admin to republish the Apps Script backend (v4.0).',
+    bevWarnToast: 'School server is older than this app — times may look stretched until the backend is republished (v4.0).',
     capsTrig: 'browser alarm — fires offline, app closed OK',
     capsTimer: 'in-app timer — fires offline while the app is open (keep the screen on for the test)',
     capsPush: 'server push — fires when online, even app closed',
@@ -1683,6 +1686,9 @@ const T = {
     /* v1.5.3 — إطلاق مضمون الظهور + سطر إمكانات الجهاز */
     remTestEvenHidden: 'عندما يظهر التنبيه ستحصل على كل شيء معًا: الإشعار نفسه (إن سمح النظام)، شريط تنبيه كبير داخل التطبيق، اهتزاز، ونغمة — فلا يمكن ألا ترى شيئًا.',
     capsThis: 'هذا الجهاز:',
+    /* v4.0.1 — تنبيه خادم المدرسة القديم (لافتة المصافحة) */
+    bevWarn: 'خادم المدرسة يحتاج تحديثًا — قد تظل أوقات الحصص تظهر ممدّدة. اطلب من المسؤول إعادة نشر تطبيق السكربتات (v4.0).',
+    bevWarnToast: 'خادم المدرسة أقدم من هذا التطبيق — قد تظهر الأوقات ممدّدة حتى تُعاد نشر السكربتات (v4.0).',
     capsTrig: 'منبّه المتصفح — يعمل بدون إنترنت ومع التطبيق مغلقًا',
     capsTimer: 'مؤقّت داخل التطبيق — يعمل بدون إنترنت أثناء فتح التطبيق (اترك الشاشة تعمل أثناء التجربة)',
     capsPush: 'إشعار الخادم — يعمل عند وجود الإنترنت حتى مع التطبيق مغلقًا',
@@ -6648,6 +6654,7 @@ async function calMetaRefresh() {
     ]);
     if (r && r.ok && Array.isArray(r.sessions)) {
       r._ts = Date.now();
+      ttBevCheck(r.bev, 'school rules');   /* v4.0.1 — backend version handshake */
       calMetaCacheSet(r);
       appLog('info', 'school rules loaded: ' + r.sessions.length + ' sessions · reminder ' +
         (Number(r.reminderMinutes) || 0) + ' min' +
@@ -6717,6 +6724,7 @@ async function specialRefresh() {
     }
     if (r && r.ok) {
       r._ts = Date.now();
+      ttBevCheck(r.bev, 'special classes');   /* v4.0.1 — backend version handshake */
       specialCacheSet(r);
       appLog('info', 'special classes: ' + (r.special ? (r.classes || []).length + ' class(es)' : 'not a special teacher') + (r.v ? ' (api v' + r.v + ')' : ''));
       try { renderSpecialCard(); } catch (eS0) {}
@@ -9383,7 +9391,44 @@ function scheduleViewSet(v) {
 }
 /* one wrapper so EVERY paint point follows the saved preference */
 function scheduleHtmlFor(days, opts) {
-  return (scheduleViewGet() === 'grid') ? myScheduleGridHtml(days, opts) : myScheduleHtml(days, opts);
+  const body = (scheduleViewGet() === 'grid') ? myScheduleGridHtml(days, opts) : myScheduleHtml(days, opts);
+  /* v4.0.1 — THE STALE-BACKEND BANNER: when the school server answers with
+   * an older version than this app was built for, the stretched times come
+   * back no matter how new the phone's app is. SAY IT, on the schedule
+   * itself — nobody has to guess which side needs updating. */
+  return ttBevBannerHtml() + body;
+}
+/* ── v4.0.1 — THE BACKEND VERSION HANDSHAKE ─────────────────────────
+ * Every schedule payload (mytimetable · myspecial · calmeta) now carries
+ * `bev` — the backend's own version number. The app was built to read
+ * the plan's own slot times (backend 40+). An older backend keeps
+ * stretching double sessions and shifting breaks — the phone could
+ * never tell which side was stale until now. ttBevCheck lights the
+ * flag; the schedule paints a small amber banner above the days. */
+const TT_BACKEND_BEV = 40;
+let ttBevStale = false;
+function ttBevCheck(bev, src) {
+  const v = Number(bev) || 0;
+  if (v >= TT_BACKEND_BEV) {
+    if (ttBevStale) appLog('info', 'backend handshake: server is now v' + v + ' — stretched-times warning cleared (' + src + ')');
+    ttBevStale = false;
+    try { localStorage.removeItem('rls_pwa_bevwarn_' + localDateIso(new Date())); } catch (eC) {}
+    return;
+  }
+  ttBevStale = true;
+  appLog('warn', 'backend handshake: school server is v' + (v || '?') + ' but this app needs v' + TT_BACKEND_BEV + ' (' + src + ') — stretched session times may still appear until the Apps Script backend is republished');
+  try {
+    const k = 'rls_pwa_bevwarn_' + localDateIso(new Date());
+    if (localStorage.getItem(k) !== '1') {
+      localStorage.setItem(k, '1');
+      toast(t('bevWarnToast'), 'warn');
+    }
+  } catch (eT) {}
+}
+function ttBevBannerHtml() {
+  if (!ttBevStale) return '';
+  return '<div class="tt-bev" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '">' +
+    '<svg class="ic"><use href="#i-alert"/></svg>' + escapeHtml(t('bevWarn')) + '</div>';
 }
 /* light the active side of both toggle pairs (modal + settings card) */
 function schedViewButtonsSync() {
@@ -9921,6 +9966,7 @@ async function ttLoadInto(box, force, opts) {
       r = await tryFetch(12000);                       /* second try — throws through if it fails too */
     }
     if (!r || !r.ok) throw new Error((r && r.error) || 'bad response');
+    ttBevCheck(r && r.bev, 'timetable');   /* v4.0.1 — is the school server new enough for the plan's own slot times? */
     const days = (r && r.days) || [];
     if (!days.length) {
       /* v2.0.0 — a special teacher with NO own timetable sees their duty
