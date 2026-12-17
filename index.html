@@ -10,6 +10,27 @@
 <meta name="apple-mobile-web-app-title" content="RLS Upload">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="RLS Uploader — the RLS Schools app for teachers: send files to the school Drive, get class reminders, view your weekly timetable offline, and sync it to Google Calendar.">
+<script>
+/* v2.12 — RTL/LANGUAGE BEFORE FIRST PAINT: Arabic users must never see
+ * an English LTR flash. This runs before any CSS/layout: it reads the
+ * saved language and sets <html dir> + <lang> right away (default ar,
+ * exactly like the app). The tab title follows the language too.
+ * v3.6 — RESTORED: it was accidentally dropped and Arabic phones opened
+ * on an LTR flash before the app language applied. */
+(function () {
+  try {
+    var _l = localStorage.getItem('rls_pwa_lang_v1');
+    if (_l !== 'ar' && _l !== 'en') _l = 'ar';
+    var h = document.documentElement;
+    h.setAttribute('dir', _l === 'ar' ? 'rtl' : 'ltr');
+    h.setAttribute('lang', _l);
+    document.title = 'RLS Uploader';
+  } catch (e) {
+    document.documentElement.setAttribute('dir', 'rtl');
+    document.documentElement.setAttribute('lang', 'ar');
+  }
+})();
+</script>
 <!-- ═══════════════════════════════════════════════════════════
      DOMAIN / OAUTH VERIFICATION — paste your Search Console tag here
      (Google Auth Platform brand verification checks THIS homepage):
@@ -1014,7 +1035,10 @@
   .tt-row .tm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.22;
     min-width:78px;flex-shrink:0;font-variant-numeric:tabular-nums;white-space:nowrap}
   .tt-row .tm .tms{font-size:13.5px;font-weight:750;color:var(--bl)}
-  .tt-row .tm .tme{font-size:10.5px;font-weight:700;color:var(--t2);direction:ltr}
+  /* v3.6 — no forced direction here anymore: the spans carry their own
+   * dir attribute (rtl in Arabic, ltr in English) so ص/م always sits
+   * AFTER the time and the range reads start → end naturally */
+  .tt-row .tm .tme{font-size:10.5px;font-weight:700;color:var(--t2)}
   .tt-row.has-cls{border-inline-start:3px solid hsl(var(--ch,210), 72%, 55%)}
   .tt-row.is-now .tm .tms{color:var(--gn)}
   .tt-row.is-now .tm .tme{color:var(--gn);opacity:.85}
@@ -1224,7 +1248,7 @@
      v2.12 — ONE line always (cards are wider for it) + fixed line box so
      every card keeps the exact same height whatever the time text is. */
   .tt-grid .ctm{display:block;font-size:9px;font-weight:700;color:var(--t2);white-space:nowrap;
-    line-height:1.35;min-height:1.35em;margin-bottom:2px;font-variant-numeric:tabular-nums;direction:ltr;
+    line-height:1.35;min-height:1.35em;margin-bottom:2px;font-variant-numeric:tabular-nums;
     letter-spacing:-.01em;overflow:visible}
   .tt-cellbox .ctm{text-align:center;font-weight:700;margin-bottom:0;font-size:9px}
   .tt-grid td.dayname,.tt-grid th.dayname{font-weight:800;color:var(--t0);text-align:start;
@@ -1267,15 +1291,29 @@
   .tt-brk .tt-brk-t{opacity:.8;font-weight:700;font-variant-numeric:tabular-nums}
   .tt-cellbrk{
     display:flex;align-items:center;justify-content:center;gap:3px;
-    margin:4px auto 0;padding:2px 7px;border-radius:8px;
+    margin:0 auto 4px;padding:2px 7px;border-radius:8px;
     border:1px dashed rgba(234,146,26,.5);background:rgba(234,146,26,.1);
     font-size:9px;font-weight:700;line-height:1.4;min-height:16px;
     white-space:nowrap;overflow:hidden;width:fit-content;max-width:100%;
   }
   .tt-cellbrk i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:52%}
-  .tt-cellbrk b{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+  .tt-cellbrk b{font-weight:800;font-variant-numeric:tabular-nums}
   .tt-cellbrk.ghost{visibility:hidden;border-color:transparent;background:transparent}
-  .tt-cellbox .tt-cellbrk{margin-top:4px}
+  /* v3.6 — the badge rides ON TOP of the card now (first element), so
+   * its outer margin sits under it instead of above it */
+  .tt-cellbox .tt-cellbrk{margin-bottom:3px}
+  /* v3.6 — THE SESSION AFTER THE BREAK: a thin amber edge on the top of
+   * the card/row (no height change — every card stays exactly the same
+   * size) marks where the break just ended; the school's come-early
+   * note rides in the title and, in the list, under the row */
+  .tt-cellbox.after-brk{box-shadow:inset 0 2px 0 rgba(234,146,26,.45)}
+  td.after-brk{box-shadow:inset 0 2px 0 rgba(234,146,26,.45)}
+  .tt-row .abrk{flex-shrink:0;font-size:10px;font-weight:800;color:#a3690a;
+    background:rgba(234,146,26,.12);border:1px dashed rgba(234,146,26,.5);
+    border-radius:7px;padding:2px 7px;white-space:nowrap}
+  .tt-abrk-note{font-size:10.5px;color:var(--t2);opacity:.85;margin:-2px 0 3px;
+    display:flex;align-items:center;gap:5px}
+  .tt-abrk-note::before{content:'☕';font-size:10px}
   /* v2.4.0 — session cards inside a grid cell: clean mini-cards with a
      clear hierarchy (subject on top, class + duty info below, status flags
      bottom). now/next/duty states are distinct, never color-only. */
@@ -2363,9 +2401,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '2.12.0';
+  window.__HTML_VER = '2.13.0';
 </script>
-<script src="/app.js?v=58"></script>
+<script src="/app.js?v=59"></script>
 </body>
 </html>
 

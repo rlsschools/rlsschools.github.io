@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '2.12.0';
+const APP_VERSION   = '2.13.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -694,6 +694,13 @@ const T = {
     tcYes: 'Yes, this is me',
     tcNo: "That's not me",
     tcNotMe: 'Nothing was saved — check the code and try again.',
+    /* v3.6 — the after-the-break marker + the honest empty-duty note */
+    afterBrkChip: 'After the break',
+    spDutyNoSess: 'Your classes: {c} — the school timetable has no sessions for them yet. Ask the admin to check the timetable, then refresh.',
+    /* v3.6 — restored: header tooltips + the iOS install pill label */
+    themeBtnT: 'Theme',
+    langBtnT: 'Language',
+    instAppIos: 'Install on iPhone',
     /* v3.5 — install steps first, then the sync steps */
     wzInstallAndT: 'First — install the app (Android)',
     wzInstallAndX: 'Open rlsschools.github.io in Chrome → menu ⋮ → "Add to Home screen" → Install. The app then opens like any installed app — reminders work better too.',
@@ -1483,6 +1490,13 @@ const T = {
     tcYes: 'نعم، هذا أنا',
     tcNo: 'ليس أنا',
     tcNotMe: 'لم يُحفظ شيء — تأكد من الكود وحاول مرة أخرى.',
+    /* v3.6 — علامة ما بعد الفسحة + رسالة الصفوف بلا حصص */
+    afterBrkChip: 'بعد الفسحة',
+    spDutyNoSess: 'صفوفك: {c} — لم يُسجّل لها أي حصص في جدول المدرسة بعد. اطلب من الإدارة التحقق من الجدول ثم حدّث.',
+    /* v3.6 — مستعاد: تلميحات الأزرار + زر تثبيت الآيفون */
+    themeBtnT: 'المظهر',
+    langBtnT: 'اللغة',
+    instAppIos: 'التثبيت على الآيفون',
     /* v3.5 — خطوات التثبيت أولًا ثم خطوات المزامنة */
     wzInstallAndT: 'أولًا — ثبّت التطبيق (Android)',
     wzInstallAndX: 'افتح rlsschools.github.io في Chrome ← القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية» ← «تثبيت». بعدها يفتح التطبيق كأي تطبيق مثبّت — والتنبيهات تعمل أفضل.',
@@ -1899,12 +1913,19 @@ function loadLang() {
   } catch (e) {}
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
+  applyDocTitle();
+}
+/* v3.6 — restored: the tab title follows the app language too — English
+ * stays English, Arabic stays Arabic, everywhere, even the browser tab */
+function applyDocTitle() {
+  try { document.title = t('appTitle'); } catch (e) {}
 }
 wire('langBtn', 'click', () => {
   LANG = LANG === 'ar' ? 'en' : 'ar';
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
   try { localStorage.setItem(LS_LANG, LANG); } catch (e) {}
+  applyDocTitle();
   applyStaticTranslations();
   if (CFG) {
     autoSetTypeForSubject({ keepSel: true });
@@ -1945,6 +1966,13 @@ function applyStaticTranslations() {
     const dcl = document.getElementById('diagClearLbl'); if (dcl) dcl.textContent = t('diagClear');
     const dn = document.getElementById('diagNote'); if (dn) dn.textContent = t('diagNote'); }
   { const ip = document.getElementById('installPillLbl'); if (ip) ip.textContent = t('instApp'); }
+  /* v3.6 — restored: the iOS pill label was NEVER translated (its span
+   * kept the hardcoded English), plus the header tooltips follow the
+   * language like everything else */
+  { const ip2 = document.getElementById('iosInstallPillLbl'); if (ip2) ip2.textContent = t('instAppIos'); }
+  { const sb = document.getElementById('settingsBtn'); if (sb) sb.title = t('setTopTitle');
+    const tb = document.getElementById('themeBtn'); if (tb) tb.title = t('themeBtnT');
+    const lb = document.getElementById('langBtn'); if (lb) lb.title = t('langBtnT'); }
   $('modeSubSchool').textContent = t('modeSubDrive');
   $('modeSubPrint').textContent = t('modeSubDrive');
   $('modeSubTfiles').textContent = t('modeSubPc');
@@ -6209,6 +6237,28 @@ function fmtTime12(v) {
   const h12 = h % 12 || 12;
   return h12 + ':' + m[2] + ' ' + (h >= 12 ? (LANG === 'ar' ? 'م' : 'PM') : (LANG === 'ar' ? 'ص' : 'AM'));
 }
+/* ── v3.6 — THE RTL TIME FIX («الوقت مكانته الصحيح») ───────────────────
+ * The grid used to print its time line with dir="ltr", and in Arabic the
+ * bidi algorithm scrambled the range: ص jumped to the wrong side of the
+ * digits and the END time landed where the START belongs. Now:
+ *   · the CONTAINER follows the app language (tDirAttr: rtl in Arabic,
+ *     ltr in English) — so a range reads start → end in the reader's
+ *     own direction (start on the right in Arabic, on the left in
+ *     English);
+ *   · every TIME VALUE sits in its own <bdi> island — digits stay
+ *     digits and ص/م sits AFTER the time (to the left of the digits in
+ *     Arabic, to the right of AM/PM in English), exactly the general
+ *     table's shape, in every browser bidi engine. */
+function tDirAttr() {
+  return LANG === 'ar' ? ' dir="rtl"' : ' dir="ltr"';
+}
+function tTimeHtml(v) {
+  return '<bdi>' + escapeHtml(fmtTime12(v)) + '</bdi>';
+}
+function tRangeHtml(a, b) {
+  if (!b) return tTimeHtml(a);
+  return tTimeHtml(a) + '<span class="tsep"> – </span>' + tTimeHtml(b);
+}
 const TT_DAY_NAMES = {
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -6685,6 +6735,10 @@ function specialDutyList() {
          * belongs: on the class header of the special card. */
         teacherName: own ? '' : String(s.teacherName || ''),
         phone: own ? '' : String(s.phone || ''),
+        /* v3.6 — the school's OWN period number rides along, so the list
+         * numbers the special teacher's rows with the same session
+         * numbers the general table prints (never 1,2,3) */
+        period: String(s.period || ''),
         afterBreak: !!s.afterBreak, breakEarlyMin: Number(s.breakEarlyMin) || 0,
         breakName: String(s.breakName || ''),
         postBreakNote: String(s.postBreakNote || ''),
@@ -6719,9 +6773,14 @@ function ttDaysWithDuty(days) {
     if (dup) return;                       /* own session covers it */
     /* the break rule rides ON the duty session (myspecial carries
      * afterBreak / breakEarlyMin) — calmeta only lists the teacher's own
-     * classes, so the merged view must be self-sufficient */
+     * classes, so the merged view must be self-sufficient.
+     * v3.6 — the school's own mytimetable duty rows carry duty:true +
+     * dutyTeacherName/Phone (not an object) — normalized here once, so
+     * both views always read duty:{name,phone}. */
+    const dutyObj = (s.duty && typeof s.duty === 'object') ? s.duty
+      : { name: String(s.teacherName || s.dutyTeacherName || ''), phone: String(s.phone || s.dutyTeacherPhone || '') };
     d.sessions.push({ time: s.time, subject: s.subject, subjectAr: s.subjectAr || s.subject,
-      'class': s.cls, duty: { name: s.teacherName, phone: s.phone },
+      'class': s.cls, period: s.period || '', duty: dutyObj,
       afterBreak: !!s.afterBreak, breakEarlyMin: Number(s.breakEarlyMin) || 0,
       postBreakNote: String(s.postBreakNote || ''),
       durationMinutes: Number(s.durationMinutes) || 40,
@@ -6825,7 +6884,9 @@ function renderSpecialCard() {
             '<button class="btn2" data-spcopy="' + escapeHtml(sph) + '" type="button">⧉ ' + escapeHtml(t('actCopy')) + '</button>'
           : (!own ? '<span class="sp-who subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '');
         return '<div class="sp-sess">' +
-                 '<span class="sp-tm" dir="ltr">' + escapeHtml(ttTimeRange(s, Number(d))) + '</span>' +
+                 /* v3.6 — bidi-built time range: ص/م sits after the time,
+                  * the range reads start → end in the reader's direction */
+                 '<span class="sp-tm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, Number(d)).end || null) + '</span>' +
                  '<span class="sp-sb">' + escapeHtml((LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '')) + '</span>' +
                  who + tel +
                '</div>';
@@ -8986,7 +9047,9 @@ function ttNextStatusLine(days) {
   if (!allDays.length) return '';
   const kept = ttTodayFirstDays(allDays);
   const dayOff = (d) => (((Number(d.dayNum) || 0) - todayNum) + 7) % 7;
-  const fmtRange = (w) => (w ? fmtTime12(_min2hhmm_(w.start)) + ' – ' + fmtTime12(_min2hhmm_(w.end)) : '');
+  /* v3.6 — the range is HTML now: rtl container + <bdi> islands in
+   * Arabic so ص/م sits after the time and the order reads naturally */
+  const fmtRange = (w) => (w ? '<span' + tDirAttr() + '>' + tRangeHtml(_min2hhmm_(w.start), _min2hhmm_(w.end)) + '</span>' : '');
   let best = null;
   kept.forEach((d) => {
     const off = dayOff(d);
@@ -9128,21 +9191,29 @@ function myScheduleHtml(days, opts) {
         ? String(Number(String(s.period).trim()))
         : (slotNo[String(s.time || '')] || '');
       const pnum = no ? '<span class="pnum">' + no + '</span>' : '';
-      /* v2.11 — start on the first line, end on the second */
+      /* v2.11 — start on the first line, end on the second
+       * v3.6 — bidi-built: in Arabic the container is rtl and each time
+       * sits in its own <bdi>, so ص/م sits AFTER the time and the range
+       * reads start → end in the reader's direction */
       const tr = ttTimeRangeParts(s, dayNum);
-      const tmHtml = '<span class="tm"><span class="tms" dir="ltr">' + escapeHtml(tr.start) + '</span>' +
-        (tr.end ? '<span class="tme" dir="ltr">– ' + escapeHtml(tr.end) + '</span>' : '') + '</span>';
+      const tmHtml = '<span class="tm"><span class="tms"' + tDirAttr() + '>' + tTimeHtml(tr.start) + '</span>' +
+        (tr.end ? '<span class="tme"' + tDirAttr() + '>– ' + tTimeHtml(tr.end) + '</span>' : '') + '</span>';
       /* v2.0.0 — special-teacher DUTY row: under the class line, the class
-       * teacher's name + phone — one tap to CALL */
+       * teacher's name + phone — one tap to CALL.
+       * v3.6 — duty rides in TWO shapes: the myspecial merge sends
+       * duty:{name,phone}; the school's own mytimetable duty rows send
+       * duty:true + dutyTeacherName/dutyTeacherPhone — both normalized. */
       let dutyHtml = '';
-      if (s.duty) {
-        const dph = String(s.duty.phone || '').replace(/[^+\d]/g, '');
+      const dObj = (s.duty && typeof s.duty === 'object') ? s.duty
+        : (s.duty ? { name: String(s.dutyTeacherName || ''), phone: String(s.dutyTeacherPhone || '') } : null);
+      if (dObj) {
+        const dph = String(dObj.phone || '').replace(/[^+\d]/g, '');
         dutyHtml = '<div class="tt-duty">' +
           (dph
-            ? '<a href="tel:' + escapeHtml(dph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(s.duty.phone) + '</a>'
+            ? '<a href="tel:' + escapeHtml(dph) + '" class="sp-tel" dir="ltr">📞 ' + escapeHtml(dObj.phone) + '</a>'
             : '') +
-          (s.duty.name ? '<span class="subtext">' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(s.duty.name) + '</b></span>' : '') +
-          (!dph && !s.duty.name ? '<span class="subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '') +
+          (dObj.name ? '<span class="subtext">' + escapeHtml(t('spContact')) + ': <b>' + escapeHtml(dObj.name) + '</b></span>' : '') +
+          (!dph && !dObj.name ? '<span class="subtext">' + escapeHtml(t('spNoPhone')) + '</span>' : '') +
           '</div>';
       }
       /* v2.11 — the row wears a thin rail in the class color, matching
@@ -9150,15 +9221,21 @@ function myScheduleHtml(days, opts) {
       const info = _clsColorInfo_(s['class']);
       const rowStyle = info ? ' style="--ch:' + info.h + ';--cl:' + info.l + '%"' : '';
       /* v3.5 — THE BREAK AFTER THIS SESSION (the small badge, exactly
-       * where the general table prints it: after the session before it) */
+       * where the general table prints it: after the session before it).
+       * v3.6 — a session that starts right after a break carries its own
+       * small amber marker + the school's note (come-early rule) under
+       * the row, so both sides of the break are visible. */
       const brkRow = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'list') : '';
-      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + '"' + rowStyle + '>' +
+      const abrkChip = s.afterBreak ? '<span class="abrk"' + (s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>☕ ' + escapeHtml(t('afterBrkChip')) + '</span>' : '';
+      const abrkNote = (s.afterBreak && s.postBreakNote) ? '<div class="tt-abrk-note"' + tDirAttr() + '>' + escapeHtml(s.postBreakNote) + '</div>' : '';
+      return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + (s.afterBreak ? ' after-brk' : '') + '"' + rowStyle + '>' +
              tmHtml +
              pnum +
              '<span class="sb">' + escapeHtml(subj) + '</span>' +
              badge +
              (_clsBadge_(s['class'])) +
-             '</div>' + dutyHtml + brkRow;
+             abrkChip +
+             '</div>' + dutyHtml + abrkNote + brkRow;
     }).join('');
     const relChip = meta.rel === 'today' ? '<span class="tdy">' + escapeHtml(t('myClToday')) + '</span>'
       : meta.rel === 'tomorrow' ? '<span class="tdy tdy-tmrw">' + escapeHtml(t('myClTomorrow')) + '</span>'
@@ -9249,13 +9326,13 @@ function ttBreakBadgeHtml(ba, where) {
   const ic = ba.divideMode ? '🤲' : '☕';
   if (where === 'cell') {
     if (ba.ghost) return '<span class="tt-cellbrk ghost" aria-hidden="true"></span>';
-    const tm = fmtTime12(ba.start) + '–' + fmtTime12(ba.end);
-    return '<span class="tt-cellbrk">' + ic + ' <i>' + escapeHtml(nm) + '</i>' +
-      '<b dir="ltr">' + escapeHtml(tm) + '</b></span>';
+    /* v3.6 — the range is bidi-built (dir follows the language, each
+     * time in its own <bdi>) so ص never jumps around inside the pill */
+    return '<span class="tt-cellbrk"' + tDirAttr() + '>' + ic + ' <i>' + escapeHtml(nm) + '</i>' +
+      '<b>' + tRangeHtml(ba.start, ba.end) + '</b></span>';
   }
-  const tm = fmtTime12(ba.start) + ' – ' + fmtTime12(ba.end);
-  return '<div class="tt-brk">' + ic + ' <b>' + escapeHtml(nm) + '</b>' +
-    '<span class="tt-brk-t" dir="ltr">' + escapeHtml(tm) + '</span></div>';
+  return '<div class="tt-brk"' + tDirAttr() + '>' + ic + ' <b>' + escapeHtml(nm) + '</b>' +
+    '<span class="tt-brk-t">' + tRangeHtml(ba.start, ba.end) + '</span></div>';
 }
 /* ── v2.11 — START + END TIME OF EVERY SESSION ────────────────────────
  * The schedule used to print only the start minute. The real end comes
@@ -9446,30 +9523,43 @@ function myScheduleGridHtml(days, opts) {
       const isDuty = !!s.duty;
       const boxNow = !!marks.now[i];
       const boxNext = !boxNow && !!marks.next[i];
-      const ph = isDuty && s.duty ? String(s.duty.phone || '').replace(/[^+\d]/g, '') : '';
+      /* v3.6 — duty rides in TWO shapes: duty:{name,phone} (myspecial
+       * merge) or duty:true + dutyTeacherName/Phone (school mytimetable
+       * duty rows) — both normalized here like the list does */
+      const dObj = (s.duty && typeof s.duty === 'object') ? s.duty
+        : (isDuty ? { name: String(s.dutyTeacherName || ''), phone: String(s.dutyTeacherPhone || '') } : null);
+      const ph = dObj ? String(dObj.phone || '').replace(/[^+\d]/g, '') : '';
       /* v2.6.3 — IDENTICAL CARD SIZES: every box carries the same
-       * skeleton — time line + subject block + class band + contact row +
-       * call row; own sessions carry an invisible ghost of the contact
-       * rows so every card in the grid is exactly the same height */
-      const callRow = isDuty && s.duty && s.duty.name
+       * skeleton — break pill on top + time line + subject block + class
+       * band + contact row; own sessions carry an invisible ghost of the
+       * contact rows so every card in the grid is exactly the same height */
+      const callRow = dObj && dObj.name
         ? (ph
-          ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(s.duty.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>'
+          ? '<a href="tel:' + escapeHtml(ph) + '" class="dtel" dir="ltr" title="' + escapeHtml(String(dObj.phone)) + '" aria-label="' + escapeHtml(t('spContact')) + '">📞</a>'
           : '<span class="dtel dtel-none" aria-hidden="true">' + escapeHtml(t('spNoPhone')) + '</span>')
         : '';
-      const contactRow = isDuty && s.duty && s.duty.name
-        ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(s.duty.name) + '</span>' + callRow + '</span>'
+      const contactRow = dObj && dObj.name
+        ? '<span class="dty">👤 <span class="dtn">' + escapeHtml(dObj.name) + '</span>' + callRow + '</span>'
         : '<span class="dty dty-ghost" aria-hidden="true"><span class="dtn"></span><span class="dtel"></span></span>';
       /* v3.5 — THE BREAK PILL: every card carries the SAME break row —
        * the real pill when a break follows this session, an invisible
        * ghost when it does not — so EVERY card is exactly the same size
        * with or without a break. The pill can widen the column to fit
        * its text; that keeps the card perfect, never squeezed. */
+      /* v3.6 — THE BREAK PILL ON TOP: the badge rides as the FIRST
+       * element of the card (above the time line) for the session that
+       * sits right BEFORE the break — exactly where the school asked
+       * for it. A session that starts right AFTER a break wears a thin
+       * amber top edge (after-brk) so the boundary is visible on both
+       * sides; the ghost keeps every card the same size. */
       const brkCell = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'cell') : '<span class="tt-cellbrk ghost" aria-hidden="true"></span>';
-      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + '">' +
-        '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+      const afterBrk = s.afterBreak ? ' after-brk' : '';
+      return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + afterBrk + '"' +
+        (s.afterBreak && s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>' +
+        brkCell +
+        '<span class="ctm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, dayNum).end || null) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
         (_clsBadge_(s['class'])) +
-        brkCell +
         contactRow +
         '</div>';
     };
@@ -9484,20 +9574,24 @@ function myScheduleGridHtml(days, opts) {
       const subj = (LANG === 'ar') ? (s.subjectAr || s.subject || '') : (s.subject || s.subjectAr || '');
       /* v3.5 — the flat cell carries the SAME break row skeleton (real
        * pill or invisible ghost) so every row of the classic weekly grid
-       * keeps one uniform height, with or without breaks */
+       * keeps one uniform height, with or without breaks.
+       * v3.6 — the pill is the FIRST element (on top, like the boxed
+       * cards) and the time line is bidi-built. */
       const brkFlat = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'cell') : '<span class="tt-cellbrk ghost" aria-hidden="true"></span>';
-      inner = '<span class="ctm" dir="ltr">' + escapeHtml(ttTimeRange(s, dayNum)) + '</span>' +
+      inner = brkFlat +
+        '<span class="ctm"' + tDirAttr() + '>' + tRangeHtml(s.time, ttTimeRangeParts(s, dayNum).end || null) + '</span>' +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
-        (_clsBadge_(s['class'])) +
-        brkFlat;
+        (_clsBadge_(s['class']));
     }
-    const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : '', nextCell ? 'is-next' : ''].filter(Boolean).join(' ');
+    const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : '', nextCell ? 'is-next' : '',
+      list.some((s0) => s0.afterBreak) ? 'after-brk' : ''].filter(Boolean).join(' ');
     return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</td>';
   };
-  /* v2.11 — header = period number + start time (+ end time when known) */
+  /* v2.11 — header = period number + start time (+ end time when known)
+   * v3.6 — bidi-built times (rtl container + <bdi> islands in Arabic) */
   const hdCell = (n, tm, endTm) => '<th><span class="gn">' + n + '</span>' +
-    '<span class="gt" dir="ltr">' + escapeHtml(fmtTime12(tm)) + '</span>' +
-    (endTm ? '<span class="gte" dir="ltr">– ' + escapeHtml(fmtTime12(endTm)) + '</span>' : '') + '</th>';
+    '<span class="gt"' + tDirAttr() + '>' + tTimeHtml(tm) + '</span>' +
+    (endTm ? '<span class="gte"' + tDirAttr() + '>– ' + tTimeHtml(endTm) + '</span>' : '') + '</th>';
   let tableHtml;
   if (perDay) {
     /* v2.6.1: the per-day cards follow the SAME today-first order as the
@@ -9686,8 +9780,38 @@ async function ttLoadInto(box, force, opts) {
         box.innerHTML = scheduleHtmlFor(dutyDays, { savedTs: Date.now() });
         box.dataset.done = '1';
         if (wantJump) ttJumpAfterPaint(box);   /* v2.6.0: special teacher's duty-only schedule lands on NOW */
-      } else if (!cacheMine) {
-        box.innerHTML = '<div class="empty">' + escapeHtml(t('myClNone') + ((r && r.note) ? ' — ' + r.note : '')) + '</div>';
+      } else {
+        /* v3.6 — NEVER conclude "no classes" while the special list is
+         * still in flight: the boot refresh used to fire 3.5 s later, so
+         * a special teacher opened an empty screen every single time
+         * (and forever when that one call failed). Now the schedule load
+         * itself waits for ONE special refresh before giving up. */
+        try { await specialRefresh(); } catch (eSR) {}
+        const dutyDays2 = ttDaysWithDuty([]);
+        if (dutyDays2.length) {
+          ttCacheSet(id, dutyDays2);
+          try { ttScheduleLocalReminders(); } catch (eDS3) {}
+          try { calMetaRefresh(); } catch (eDS4) {}
+          box.innerHTML = scheduleHtmlFor(dutyDays2, { savedTs: Date.now() });
+          box.dataset.done = '1';
+          if (wantJump) ttJumpAfterPaint(box);
+          return;
+        }
+        const sp0 = specialGet();
+        const spCls0 = (sp0 && sp0.special && Array.isArray(sp0.classes))
+          ? sp0.classes.map((c0) => String(c0.cls || c0.classId || '')).filter(Boolean) : [];
+        if (spCls0.length) {
+          /* v3.6 — the teacher IS special and the school knows it, but
+           * the timetable sheet has no rows for the assigned classes yet.
+           * SAY SO — which classes, and what fixes it — never a bare
+           * "no classes found" that reads like a broken app. */
+          box.innerHTML = '<div class="empty">' + escapeHtml(t('spDutyNoSess', { c: spCls0.join(' · ') })) + '</div>';
+          box.dataset.done = '1';
+          return;
+        }
+        if (!cacheMine) {
+          box.innerHTML = '<div class="empty">' + escapeHtml(t('myClNone') + ((r && r.note) ? ' — ' + r.note : '')) + '</div>';
+        }
       }
       return;
     }
@@ -11652,7 +11776,7 @@ wire('uploadBtn', 'click', async () => {
      drive the calendar file and the reminder timing — never blocking */
   setTimeout(() => { try { phoneRetryIfDirty(); phoneHealSheetCopy(); phoneTagOneSignal(); } catch (ePh0) {} }, 3400);  /* v2.2.2: heal re-save inside */
   setTimeout(() => { try { calMetaRefresh(); } catch (ePh1) {} }, 3600);
-  setTimeout(() => { try { specialRefresh(); } catch (ePh2) {} }, 3800);   /* v1.9.0 */
+  setTimeout(() => { try { specialRefresh(); } catch (ePh2) {} }, 8000);   /* v3.6: late safety re-check (cold server) */
   setTimeout(() => { try { renderCalUpdBanner(); } catch (ePh2) {} }, 1200);
   /* v2.6.2: most people open the app FOR the schedule — when the
      full-screen schedule MODE is on and this phone already knows the
@@ -11752,10 +11876,14 @@ wire('uploadBtn', 'click', async () => {
      gets checked quietly on open — the real name arrives and every
      row / tag / link refreshes itself, still with zero user work */
   setTimeout(() => { notifVerifySaved(); notifHeartbeat(); }, 2500);
-  /* v2.3.1: EVERY app open re-fetches the special classes (fire-and-forget,
-   * ~3.5s in) — a logged-in special teacher no longer needs to log out/in
-   * to pick up corrected data from the school server. */
-  setTimeout(() => { try { specialRefresh(); } catch (eSpO) {} }, 3500);
+  /* v2.3.1: EVERY app open re-fetches the special classes — a logged-in
+   * special teacher no longer needs to log out/in to pick up corrected
+   * data from the school server.
+   * v3.6: it runs at 500 ms (was 3.5 s) — the schedule can open before
+   * the special list is even cached, and the duty classes must be there
+   * when it does. The load path awaits one refresh too, so the two
+   * paths cannot race into an empty screen. */
+  setTimeout(() => { try { specialRefresh(); } catch (eSpO) {} }, 500);
 
   /* v1.2: ask for permission automatically when the app opens.
    * v1.2.1: notifHealthCheck() runs FIRST and repairs a lost push
