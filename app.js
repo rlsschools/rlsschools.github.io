@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.1.0';
+const APP_VERSION   = '4.1.1';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -11798,7 +11798,7 @@ const TASK_L = {
   ar: {
     hd: 'مهام المدرسة', sub: 'مهام · قواعد وملاحظات · متابعة أسبوعية',
     needCode: 'أضف كود المعلم أولًا ليعمل قسم المهام — من الإعدادات ← «كود المعلم والهاتف».',
-    backendOld: 'سيرفر المدرسة يحتاج تحديثًا (ملف Tasks.js لم يُرَفع بعد) — أبلغ الإدارة، ثم ارجع.',
+    backendOld: 'سيرفر المدرسة يحتاج تحديثًا (انسخ Code.js الجديد في تطبيق السكربتات وانشره) — أبلغ الإدارة، ثم ارجع.',
     errLoad: 'تعذّر تحميل المهام — تحقق من الإنترنت وأعد المحاولة',
     refresh: 'تحديث', close: 'إغلاق', cancel: 'إلغاء', save: 'حفظ', saved: 'تم الحفظ ✓',
     savedErr: 'تعذّر الحفظ', del: 'حذف', delAsk: 'حذف هذه المهمة؟', delDone: 'حُذفت المهمة',
@@ -11850,7 +11850,7 @@ const TASK_L = {
   en: {
     hd: 'School tasks', sub: 'Tasks · notes · weekly progress',
     needCode: 'Add your teacher code first (Settings → teacher code) to use Tasks.',
-    backendOld: 'The school server needs an update (Tasks.js not deployed yet) — tell the admin, then come back.',
+    backendOld: 'The school server needs an update (paste the new Code.js in Apps Script and deploy) — tell the admin, then come back.',
     errLoad: 'Could not load tasks — check the internet and retry',
     refresh: 'Refresh', close: 'Close', cancel: 'Cancel', save: 'Save', saved: 'Saved ✓',
     savedErr: 'Could not save', del: 'Delete', delAsk: 'Delete this task?', delDone: 'Task deleted',
@@ -11907,7 +11907,7 @@ function tl(k, vars) {
   return s;
 }
 
-/* Saturday week start — mirrors Tasks.js on the server exactly */
+/* Saturday week start — mirrors the tasks module (Code.js) on the server exactly */
 function tasksWeekKey(d) {
   const x = d ? new Date(d.getTime()) : new Date();
   x.setHours(12, 0, 0, 0);
