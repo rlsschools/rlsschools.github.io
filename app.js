@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.0.4';
+const APP_VERSION   = '4.1.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -542,6 +542,9 @@ const T = {
     myClTestSent: 'TEST reminder sent — check your phone',
     mySchedLbl: 'My schedule',
     mySchedSub: 'This week’s classes',
+    /* v4.1.0 — the school tasks home button */
+    tasksLbl: 'School tasks',
+    tasksSub: 'Tasks · notes · weekly progress',
     mySchedTitle: 'My schedule — this week',
     /* v1.5 — clear timetable + local saved copy */
     myClSaved: 'Saved on this phone · updated {d}',
@@ -625,24 +628,11 @@ const T = {
     gcalHd: 'My classes → phone calendar',
     gcalCount: '{n} weekly classes in your saved timetable:',
     gcalNone: 'No saved classes yet — open “My schedule” once while the internet is on, then come back here.',
-    gcalIcsBtn: 'One file — all classes (.ics)',
-    gcalIcsHintIos: 'iPhone: the share sheet opens — scroll to CALENDAR → “Add All”. If you saved it in Files instead: open Files → tap the file → “Add All”.',
-    gcalIcsHintAnd: 'Android: the file downloads — open it from the notification (or Files app) and Google Calendar imports ALL classes in one step.',
-    gcalIcsHintPc: 'PC: open the downloaded file — it imports into Google Calendar / Outlook / Apple Calendar.',
-    gcalIosNoShare: 'Saved: rls-class-alarms.ics — open the Files app, tap the file → “Add All”',
-    gcalAfterChange: 'Timetable changed? Add the classes again — same classes are UPDATED, not duplicated.',
-    /* v1.6.0 */
-    icsHd: 'Class alarms on your phone',
-    icsNote: 'One small file — every class with YOUR alarm times, repeating every week until the term end. Rings even when the app is closed. Do it again after a timetable change.',
-    icsLbl: 'One file — all classes (.ics)',
-    icsNone: 'Open “My schedule” once while online first — then the alarms can be built from the saved timetable.',
-    icsDone: 'Saved {n} weekly classes — open the file to add them to your calendar',
-    icsFail: 'Could not create the calendar file',
-    /* v1.8.0 — the EASY manual way: one file, no accounts, no approvals */
-    calEasyBtn: 'Add ALL my classes at once — opens the calendar app',
-    calEasyNote: 'One tap: the calendar app opens with EVERY class already filled in — all weeks until term end, each with its own reminder time. Press Save / Add-all there once and you are done. No account, no approval, works offline.',
-    calAddShort: 'Add ALL to calendar',
-    calRemoveShort: 'Remove all',
+    /* v4.1.0 — the .ics file path is RETIRED everywhere: the school uses
+     * the real Google sync only. Every ics/easy-file string is gone. */
+    /* v1.6.0 — the settings card is the calendar+sync card now */
+    icsHd: 'Calendar & alarms on your phone',
+    icsNote: 'One Google sync — every class lands in your calendar with the school’s reminder rule, repeating every week until the term end. Re-sync after a timetable change.',
     calTestClearBtn: 'Remove test reminder',
     calTestClearNote: 'Cancels the offline-reminder test and clears every test notification.',
     calTestClearDone: 'Test reminder removed — notifications cleared',
@@ -682,9 +672,6 @@ const T = {
     /* v4.0.2 — THE GOOGLE FIRST-ACCOUNT BUG (nothing we can fix) */
     acctFirstNote: 'A known Google bug (cannot be fixed from our side): in the account chooser pick your FIRST (default) account — the grant can fail with another one.',
     calSyncAcctOpened: 'Opening Google account chooser — pick the account, then confirm the sync',
-    calLegacyHd: 'Old method — the alarms file (.ics)',
-    calLegacyRemove: 'Remove the old alarms file',
-    calLegacyNote: 'Only for phones that imported the .ics file before the sync existed.',
     /* v2.7.0/1 — the sync wizard (screenshot steps, EVERY Google screen) */
     wizTitle: 'Sync your timetable to Google Calendar',
     wizStep: 'Step {n} of {m}',
@@ -768,17 +755,9 @@ const T = {
     admSpNo: 'Cancel',
     admSpSaving: 'Saving…',
     admSpCancelled: 'Cancelled — nothing was saved',
-    calRemoveBtn: 'Remove all my class alarms',
-    calRemoveNote: 'Makes a remove-file with the SAME classes — importing it deletes them from your calendar. iPhone tip: if you added them into their own “RLS classes” calendar, just delete that calendar instead.',
-    calRemoveDone: 'Remove-file saved — open it (Files → tap the file → Add/Import) and the classes will be deleted from your calendar',
-    calRemoveNone: 'No class alarms were exported from this phone yet — nothing to remove',
-    calUpdBanner: 'Your timetable changed — the alarms you added to your calendar are outdated.',
-    calUpdBtn: 'Update calendar alarms',
-    calUpdDone: 'Update file saved — open it to refresh your calendar: changed classes are UPDATED, removed ones are deleted — nothing duplicates',
-    calToastChanged: 'Timetable changed — update your calendar alarms (Settings → My classes)',
-    icsRemind: 'alarm {n} min before (school rule)',
-    icsTerm: 'repeats weekly until {d} — term end from the school settings',
-    icsTermNoCfg: 'repeats weekly for {n} weeks',
+    /* v4.1.0 — the ICS update/remove strings are GONE with the file path;
+     * the timetable-change toast now points at the ONE re-sync path. */
+    calToastChanged: 'Timetable changed — re-sync your Google Calendar (Settings → My classes)',
     breakBefore: 'break before this class',
     comeEarly: 'come {n} min early',
     actCall: 'Call',
@@ -813,7 +792,7 @@ const T = {
     logLine: '{n} lines · kept 7 days, then removed by itself',
     /* v2.2.0 — OFF DAYS: one date stops every session notification for everyone */
     admOffHd: 'Off days',
-    admOffIntro: 'Mark a day off and every class reminder for everyone stops: the phones’ own alarms, the calendar file and the school pushes.',
+    admOffIntro: 'Mark a day off and every class reminder for everyone stops: the phones’ own alarms and the school pushes. The Google Calendar series stays on the phone but that day’s reminders are paused.',
     admOffDateLbl: 'Off day',
     admOffNotePh: 'Note (optional) — e.g. Eid holiday',
     admOffAdd: 'Mark off day',
@@ -860,14 +839,10 @@ const T = {
     admSpecialRow: '{id} → {c}',
     calRules: 'Reminder rule: normal {r} min before · prayer break {p} min before · other breaks {b} min before (with an “after break” note) · weekly until {d}',
     calWeeks: 'Covers {n} weeks — every school week until {d} (term end). After that: add once more for the new term.',
-    calPushWeeks: 'Push reminders: the school server re-schedules EVERY school week by itself — nothing for you to manage; the calendar file covers the whole term at once.',
+    calPushWeeks: 'Push reminders: the school server re-schedules EVERY school week by itself — nothing for you to manage; one Google sync covers the whole term at once.',
     /* v2.1.0 → v4.0.4 — the calendar modal is a settings screen; the
      * «Reminder before class» AND the «مدة تكرار الحصص» editors are gone
      * (reminders → the sync page; range → school-level default) */
-    diagIcsState: 'Calendar alarms: {n} exported from this phone · built from {f}',
-    diagIcsFresh: 'the CURRENT timetable',
-    diagIcsStale: 'an OLDER timetable — press “Update calendar alarms”',
-    diagIcsNone: 'Calendar alarms: not exported from this phone yet',
     diagRefreshLbl: 'Refresh',
     diagSubOffByUser: 'Notifications are switched OFF in the app — press Enable notifications',
     diagSubRepaired: 'Push subscription was lost — repaired just now ✓',
@@ -1353,6 +1328,9 @@ const T = {
     myClTestSent: 'تم إرسال تنبيه تجريبي — تحقق من هاتفك',
     mySchedLbl: 'جدولي',
     mySchedSub: 'حصص هذا الأسبوع',
+    /* v4.1.0 — زر مهام المدرسة في الشاشة الرئيسية */
+    tasksLbl: 'مهام المدرسة',
+    tasksSub: 'مهام · قواعد وملاحظات · متابعة أسبوعية',
     mySchedTitle: 'جدولي — هذا الأسبوع',
     /* v1.5 — الجدول الواضح + النسخة المحفوظة */
     myClSaved: 'محفوظ على هذا الهاتف · تحديث {d}',
@@ -1432,24 +1410,11 @@ const T = {
     gcalHd: 'حصصي ← تقويم الهاتف',
     gcalCount: '{n} حصة أسبوعية في الجدول المحفوظ:',
     gcalNone: 'لا توجد حصص محفوظة بعد — افتح «جدولي» مرة واحدة والإنترنت يعمل، ثم ارجع هنا.',
-    gcalIcsBtn: 'ملف واحد بكل الحصص (.ics)',
-    gcalIcsHintIos: 'آيفون: تُفتح قائمة المشاركة — انزل إلى «التقويم» ← «إضافة الكل». إن حفظته في «الملفات»: افتح الملفات ← اضغط الملف ← «إضافة الكل».',
-    gcalIcsHintAnd: 'أندرويد: يُنزَّل الملف — افتحه من الإشعار (أو تطبيق الملفات) ويستورده تقويم Google دفعة واحدة.',
-    gcalIcsHintPc: 'الكمبيوتر: افتح الملف الذي نُزّل — يُستورد إلى تقويم Google / Outlook / Apple.',
-    gcalIosNoShare: 'تم الحفظ: rls-class-alarms.ics — افتح تطبيق «الملفات»، اضغط الملف ← «إضافة الكل»',
-    gcalAfterChange: 'تغيّر الجدول؟ أضف الحصص من جديد — الحصص نفسها تُحدَّث ولا تتكرر.',
-    /* v1.6.0 */
-    icsHd: 'منبّهات الحصص على هاتفك',
-    icsNote: 'ملف صغير واحد — كل حصصك بأوقات التذكير التي تختارها، تتكرر أسبوعيًا حتى نهاية الفصل ويرنّ حتى والتطبيق مغلق. أعد ذلك بعد أي تعديل في الجدول.',
-    icsLbl: 'ملف واحد بكل الحصص (.ics)',
-    icsNone: 'افتح «جدولي» مرة واحدة أثناء وجود الإنترنت أولًا — ثم تُبنى المنبّهات من الجدول المحفوظ.',
-    icsDone: 'تم حفظ {n} حصة أسبوعية — افتح الملف لإضافتها إلى تقويمك',
-    icsFail: 'تعذّر إنشاء ملف التقويم',
-    /* v1.8.0 — الطريقة اليدوية السهلة: ملف واحد بلا حسابات وبلا موافقات */
-    calEasyBtn: 'أضف كل حصصي مرة واحدة — يفتح تطبيق التقويم',
-    calEasyNote: 'بضغطة واحدة: يفتح تطبيق التقويم وكل حصصك جاهزة فيه — كل الأسابيع حتى نهاية الفصل، ولكل حصة وقت تذكيرها. اضغط «حفظ / إضافة الكل» هناك مرة واحدة وينتهي الأمر. بلا حساب، وبلا موافقات، ويعمل بدون إنترنت.',
-    calAddShort: 'أضف الكل إلى التقويم',
-    calRemoveShort: 'أزل الكل',
+    /* v4.1.0 — مسار ملف الـ .ics أُزيل بالكامل: مزامنة Google الحقيقية هي
+     * التكامل الوحيد — كل نصوص الملف والإزالة اليدوية أُزيلت */
+    /* v1.6.0 — بطاقة الإعدادات صارت بطاقة التقويم والمزامنة */
+    icsHd: 'التقويم والتنبيهات على هاتفك',
+    icsNote: 'مزامنة Google واحدة — كل حصصك تدخل تقويمك بقاعدة تذكير المدرسة، تتكرر أسبوعيًا حتى نهاية الفصل. أعد المزامنة بعد أي تغيير في الجدول.',
     calTestClearBtn: 'حذف تنبيه التجربة',
     calTestClearNote: 'يلغي اختبار المنبهات المحلية ويحذف جميع إشعارات التجربة.',
     calTestClearDone: 'أُزيل تنبيه التجربة — تم تنظيف الإشعارات',
@@ -1483,9 +1448,6 @@ const T = {
     acctFirstNote: 'عطل معروف في Google (لا يمكن إصلاحه من جهتنا): في شاشة اختيار الحساب اختر حسابك الأول (الافتراضي) — قد يفشل التفويض عند اختيار حساب آخر.',
     /* v4.0.3 — إدخال إزالة واحد: يفتح صفحة الإزالة في المساعد حيث الخطوتان معًا */
     calSyncRemoveEntry: 'إزالة المزامنة — خطوتان في صفحة واحدة',
-    calLegacyHd: 'الطريقة القديمة — ملف التنبيهات (ICS)',
-    calLegacyRemove: 'إزالة ملف التنبيهات القديم',
-    calLegacyNote: 'للهواتف التي استوردت ملف ICS قبل وجود المزامنة فقط.',
     /* v2.7.0/1 — دليل المزامنة (خطوات بالصور، كل شاشات Google بالتفصيل) */
     wizTitle: 'كيف تزامن جدولك مع Google Calendar',
     wizStep: 'الخطوة {n} من {m}',
@@ -1569,17 +1531,9 @@ const T = {
     admSpNo: 'إلغاء',
     admSpSaving: 'جارٍ الحفظ…',
     admSpCancelled: 'أُلغي — لم يُحفظ أي تغيير',
-    calRemoveBtn: 'أزل كل منبّهات حصصي',
-    calRemoveNote: 'يُنشئ ملف إزالة بنفس الحصص — استورده فتُحذف من التقويم. ملاحظة آيفون: إن أضفتها في تقويم «حصص RLS» الخاص، احذف ذلك التقويم كله بضغطة واحدة.',
-    calRemoveDone: 'تم حفظ ملف الإزالة — افتحه (الملفات ← اضغط الملف ← إضافة/استيراد) فتُحذف الحصص من تقويمك',
-    calRemoveNone: 'لم يُصدَّر أي ملف منبّهات من هذا الهاتف بعد — لا يوجد ما يُزال',
-    calUpdBanner: 'تغيّر جدولك — المنبّهات التي أضفتها إلى التقويم أصبحت قديمة.',
-    calUpdBtn: 'حدّث منبّهات التقويم',
-    calUpdDone: 'تم حفظ ملف التحديث — افتحه لتحديث التقويم: الحصص المتغيّرة تُحدَّث والمحذوفة تُزال — بلا تكرار',
-    calToastChanged: 'تغيّر الجدول — حدّث منبّهات التقويم (الإعدادات ← حصصي)',
-    icsRemind: 'تنبيه قبلها بـ {n} دقيقة (قاعدة المدرسة)',
-    icsTerm: 'تتكرر أسبوعيًا حتى {d} — نهاية الفصل حسب إعدادات المدرسة',
-    icsTermNoCfg: 'تتكرر أسبوعيًا لمدة {n} أسبوعًا',
+    /* v4.1.0 — نصوص ملفات التحديث/الإزالة أُزيلت مع مسار الـ ICS؛
+     * تنبيه تغيّر الجدول يشير الآن إلى مسار إعادة المزامنة الوحيد */
+    calToastChanged: 'تغيّر الجدول — أعد مزامنة تقويم Google (الإعدادات ← حصصي)',
     breakBefore: 'فسحة قبل هذه الحصة',
     comeEarly: 'احضر قبلها بـ {n} دقيقة',
     actCall: 'اتصال',
@@ -1611,7 +1565,7 @@ const T = {
     logLine: '{n} سطر · يُحفظ 7 أيام ثم يُحذف تلقائيًا',
     /* v2.2.0 — أيام الإيقاف: تاريخ واحد يوقف كل تذكيرات الحصص للجميع */
     admOffHd: 'أيام الإيقاف',
-    admOffIntro: 'حدّد يومًا كيوم إيقاف فتتوقف كل تذكيرات الحصص للجميع: منبّهات الهواتف نفسها، وملف التقويم، وإشعارات المدرسة.',
+    admOffIntro: 'حدّد يومًا كيوم إيقاف فتتوقف كل تذكيرات الحصص للجميع: منبّهات الهواتف نفسها وإشعارات المدرسة. سلاسل Google Calendar تبقى على الهاتف لكن تذكيرات ذلك اليوم تتوقف.',
     admOffDateLbl: 'يوم الإيقاف',
     admOffNotePh: 'ملاحظة (اختياري) — مثل: عطلة العيد',
     admOffAdd: 'تعيين يوم إيقاف',
@@ -1658,12 +1612,8 @@ const T = {
     admSpecialRow: '{id} ← {c}',
     calRules: 'قاعدة التذكير: عادي {r} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · الفسح الأخرى {b} دقائق قبلها (مع ملاحظة «بعد الفسحة») · أسبوعي حتى {d}',
     calWeeks: 'يغطي {n} أسبوعًا — كل أسبوع دراسي حتى {d} (نهاية الفصل). بعدها: أضف مرة واحدة من جديد للفصل الجديد.',
-    calPushWeeks: 'إشعارات المدرسة: السيرفر يعيد جدولة كل أسبوع دراسي تلقائيًا — لا شيء تديره أنت؛ ملف التقويم يغطي الفصل كله دفعة واحدة.',
+    calPushWeeks: 'إشعارات المدرسة: السيرفر يعيد جدولة كل أسبوع دراسي تلقائيًا — لا شيء تديره أنت؛ مزامنة Google واحدة تغطي الفصل كله دفعة واحدة.',
     /* v2.1.0 → v4.0.4 — نافذة التقويم شاشة إعدادات؛ محررا «ذكرني قبل الحصة» و«مدة تكرار الحصص» أُزيلا */
-    diagIcsState: 'منبّهات التقويم: صُدِّر منها {n} من هذا الهاتف · مبنية على {f}',
-    diagIcsFresh: 'الجدول الحالي',
-    diagIcsStale: 'جدول أقدم — اضغط «حدّث منبّهات التقويم»',
-    diagIcsNone: 'منبّهات التقويم: لم تُصدَّر بعد من هذا الهاتف',
     diagRefreshLbl: 'تحديث',
     diagSubOffByUser: 'الإشعارات مُغلقة من داخل التطبيق — اضغط «تشغيل الإشعارات»',
     diagSubRepaired: 'كان اشتراك الإشعارات مفقودًا — تم إصلاحه الآن ✓',
@@ -6296,14 +6246,14 @@ function ttCacheGet() {
   return null;
 }
 function ttCacheSet(id, days) {
-  /* v1.8.0: the fingerprint rides IN the cache, and the moment the school's
-   * timetable differs from the one the calendar alarms were built from, the
-   * teacher is told ONCE — banner + toast — with a one-tap update file. */
+  /* v1.8.0 → v4.1.0: the fingerprint rides IN the cache; the moment the
+   * school's timetable differs from the last SYNC, the resync banner and
+   * the one-line toast tell the teacher ONCE per timetable change. */
   const fp = ttFingerprint(days, id);
   try { localStorage.setItem(LS_TT_CACHE, JSON.stringify({ ts: Date.now(), id: String(id || ''), fp: fp, days: days })); } catch (e) {}
   try {
-    const st = icsStateGet();
-    if (st && st.fp && st.uids && st.uids.length &&
+    const st = calSyncGet();
+    if (st && !st.removed && st.fp &&
         (String(st.fp) !== fp || String(st.id || '') !== String(id || ''))) {
       let key = 'rls_pwa_toastchg_';
       let seen = '';
@@ -6314,7 +6264,7 @@ function ttCacheSet(id, days) {
       }
     }
   } catch (e) {}
-  try { renderCalUpdBanner(); } catch (e3b) {}
+  try { renderCalSyncBanner(); } catch (e3b) {}
 }
 function ttCacheClearIfTeacher(id) {
   try {
@@ -6575,14 +6525,12 @@ function ttRemShownAdd(ts) {
   try { localStorage.setItem(LS_REM_SHOWN, JSON.stringify(a.slice(-50))); } catch (e) {}
 }
 function ttCatchUp() { ttRemTick(); }   /* kept for older call sites — the tick does the work */
-/* ── v1.8.0 — THE GUARANTEED OFFLINE ALARM, rebuilt on THE SCHOOL'S OWN RULES
- * A website cannot wake a phone at an exact minute (no alarm API), but the
- * calendar app can — no internet, no browser, no app open. The EASY MANUAL
- * WAY stays the default and the ONLY required step:
- *     one tap → one small .ics file → open it → ALL classes are in the
- *     calendar, repeating every week. No account, no approval, no GAS trip.
- * What changed under the hood — the file now follows the SCHOOL'S RULES
- * (the same engine the school's own ICS server uses):
+/* ── v1.8.0 → v4.1.0 — THE REMINDER ENGINE ON THE SCHOOL'S OWN RULES
+ * The reminders follow the SCHOOL'S RULES end to end: the three numbers
+ * (before class / after a break / after the prayer break), the term end,
+ * and the cancelled-break shifts. The classes reach the teacher's phone
+ * calendar through the REAL Google sync (the helper page) — the .ics file
+ * path is retired (v4.1.0). The school rules engine still drives
  *   • the weekly repeat runs until the TERM end (semesterStartDate +
  *     semesterWeeks from the school settings) — not a fixed 26 weeks;
  *   • each class carries the school's alert rule: default reminder minutes,
@@ -6600,7 +6548,7 @@ function ttCatchUp() { ttRemTick(); }   /* kept for older call sites — the tic
 const LS_CALMETA   = 'rls_pwa_calmeta_v3';   /* v4.0: bumped — v2 cached the stretched session minutes; v3 carries the plan's own slot times */
 const LS_CALMETA_V1 = 'rls_pwa_calmeta_v1';
 const LS_CALMETA_V2 = 'rls_pwa_calmeta_v2';   /* v4.0: removed at open — carried the 80-minute stretched sessions */
-const LS_ICS_STATE = 'rls_pwa_icsstate_v1';
+/* v4.1.0 — LS_ICS_STATE is gone with the ICS path */
 let calMetaLive = null;
 
 function calMetaGet() {                       /* cache-first, offline-safe */
@@ -7267,40 +7215,11 @@ function ttFingerprint(days, id) {
   for (let i = 0; i < str.length; i++) { h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; }
   return h.toString(36);
 }
-/* what was exported, so "remove" and "outdated" know exactly what exists */
-function icsStateGet() {
-  try {
-    const v = JSON.parse(localStorage.getItem(LS_ICS_STATE) || 'null');
-    if (v && Array.isArray(v.uids)) return v;
-  } catch (e) {}
-  return null;
-}
-function icsStateSet(uids, fp, id) {
-  try { localStorage.setItem(LS_ICS_STATE, JSON.stringify({ uids: (uids || []).slice(0, 400), fp: String(fp || ''), id: String(id || ''), ts: Date.now() })); } catch (e) {}
-}
-function icsStale() {
-  const st = icsStateGet();
-  if (!st || !st.fp || !st.uids.length) return false;
-  const c = ttCacheGet();
-  if (!c) return false;
-  return String(st.fp) !== ttFingerprint(c.days, c.id) || String(st.id || '') !== String(c.id || '');
-}
+/* v4.1.0 — icsStateGet/icsStateSet/icsStale and the ICS update banner are
+ * GONE with the file path. renderCalUpdBanner keeps its name (six call
+ * sites) but now renders ONLY the Google-sync banner. */
+function icsStale() { return false; }   /* retired — kept for safety */
 function renderCalUpdBanner() {
-  const b = $('calUpdBanner');
-  if (!b) return;
-  const show = icsStale();
-  b.style.display = show ? 'flex' : 'none';
-  if (show) { const x = $('calUpdTxt'); if (x) x.textContent = t('calUpdBanner'); }
-  /* v4.0.2 — the legacy ICS remove button shows ONLY for phones that
-   * actually imported the old file: the Google-sync path has its own
-   * remove guide now, and the button must not duplicate it. */
-  try {
-    const lg = $('calLegacyIcsBox');
-    if (lg) {
-      const st = icsStateGet();
-      lg.style.display = (st && st.uids && st.uids.length) ? '' : 'none';
-    }
-  } catch (eLg) {}
   try { renderCalSyncBanner(); } catch (eSB) {}
 }
 /* ── v2.7.0 — GOOGLE CALENDAR SYNC (the school's helper app) ─────────
@@ -8017,24 +7936,10 @@ function calSyncWizard() {
  * or the timetable changed and a re-sync is due). "Don't show again"
  * silences only the CURRENT timetable — a changed timetable re-enables
  * the guide. Manual reopen is always available (calSyncWizardOpen). */
-function calSyncWizardMaybe() {
-  try {
-    if (calSyncWizSilenced()) return;
-    if (calSyncWizSeenToday()) return;
-    if (!ttAlarmSessions().length) return;
-    const st = calSyncGet();
-    /* v4.0.4 — the screenshots auto-open ONLY for the FIRST sync (never
-     * synced, or the sync was removed). A re-sync (timetable changed)
-     * NEVER replays the guide: the ONE banner with its ONE «Re-sync now»
-     * button carries it — the guide stays opt-in under «Sync guide». */
-    const firstTime = !st || st.removed;
-    if (!firstTime) return;
-    calSyncWizMarkSeen();
-    setTimeout(() => {
-      try { calSyncWizard(); } catch (eWz) {}
-    }, 500);
-  } catch (e) {}
-}
+/* v4.1.0 — calSyncWizardMaybe() is GONE: the app NEVER auto-opens the
+ * sync guide popup again — not on the first sync, not on a re-sync.
+ * The teacher opens the guide from «دليل المزامنة» (sync guide) when he
+ * WANTS it; the one-click re-sync button carries everything else. */
 /* v2.7.1: the guide button — reopen the steps ANYTIME, even after
  * "don't show again" (dismissed guides never lock the manual entry) */
 function calSyncWizardOpen() {
@@ -8120,197 +8025,12 @@ function ttAlarmSessions() {
   list.sort((a, b) => a.dayNum - b.dayNum || _ttMin(a.time) - _ttMin(b.time));
   return list;
 }
-function icsEsc(v) {
-  return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-}
-function icsFold(line) {
-  const enc = new TextEncoder();
-  let out = '', cur = '', bytes = 0;
-  for (const ch of line) {
-    const b = enc.encode(ch).length;
-    if (bytes + b > 74) { out += cur + '\r\n '; cur = ch; bytes = 1 + b; }
-    else { cur += ch; bytes += b; }
-  }
-  return out + cur;
-}
-function icsStamp(d) {
-  const p = (n) => (n < 10 ? '0' : '') + n;
-  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
-}
-function icsUtc(d) {
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}$/, '');
-}
-/* cancelled stubs — importing a file that carries these DELETES the matching
- * events (same UIDs): this is what makes "remove" and "update" one-tap jobs */
-function calCancelStubs(uids) {
-  const now = new Date();
-  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RLS Schools//Uploader//EN', 'CALSCALE:GREGORIAN', 'METHOD:CANCEL',
-               'X-WR-CALNAME:' + icsEsc(LANG === 'ar' ? 'حصص RLS' : 'RLS classes')];
-  let n = 0;
-  (uids || []).forEach((u) => {
-    const base = new Date(); base.setHours(0, 0, 0, 0);
-    [
-      'BEGIN:VEVENT', 'UID:' + u, 'DTSTAMP:' + icsUtc(now),
-      'DTSTART:' + icsStamp(base), 'DTEND:' + icsStamp(new Date(base.getTime() + 60000)),
-      'SUMMARY:' + icsEsc(LANG === 'ar' ? 'حصة RLS (ملغاة)' : 'RLS class (cancelled)'), 'STATUS:CANCELLED', 'TRANSP:TRANSPARENT',
-      'END:VEVENT'
-    ].forEach((l) => out.push(l)); n++;
-  });
-  out.push('END:VCALENDAR');
-  return n ? out.map(icsFold).join('\r\n') + '\r\n' : '';
-}
-function ttBuildIcsFrom(list) {
-  if (!list || !list.length) return '';
-  const now = new Date();
-  const term = calTermEnd();
-  /* v2.2.0 — OFF DAYS become EXDATEs: a recurring event SKIPS the dates
-   * the admin marked off, so no alarm rings on an off day either. */
-  const hols = calHolidays();
-  /* UNTIL = term end, 23:59 local → clean UTC (exclusive-safe for the last week) */
-  const until = icsUtc(new Date(term.end.getTime() + (23 * 60 + 59) * 60000));
-  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RLS Schools//Uploader//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-               'X-WR-CALNAME:' + icsEsc(LANG === 'ar' ? 'حصص RLS' : 'RLS classes'),
-               'X-WR-TIMEZONE:Africa/Cairo'];
-  let exTotal = 0;
-  list.forEach((a) => {
-    const end = new Date(a.start.getTime() + a.dur * 60000);
-    const title = [a.subj, a.cls].filter(Boolean).join(' · ') || 'RLS class';
-    /* v1.9.0: the teacher's OWN name and phone stay out of the events —
-       only a special teacher's DUTY class carries the class teacher. */
-    const desc = [
-      fmtTime12(a.time) + (a.cls ? ' · ' + a.cls : ''),
-      t('icsRemind', { n: String(a.shift) }),
-      a.breakNote ? '🔔 ' + a.breakNote : '',
-      a.contact ? ((LANG === 'ar' ? 'معلم الصف: ' : 'Class teacher: ') + a.contact) : '',
-      a.contactPhone ? '📞 ' + a.contactPhone : '',
-      t('icsTerm', { d: term.end.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) })
-    ].filter(Boolean);
-    /* the EXDATE lines for this event: every off day that falls on the
-     * SAME weekday, between today and the term end, at this event's time */
-    const exdates = [];
-    hols.forEach((h) => {
-      const hp = String(h).split('-');
-      if (hp.length !== 3) return;
-      const hd = new Date(Number(hp[0]), Number(hp[1]) - 1, Number(hp[2]), a.start.getHours(), a.start.getMinutes(), 0, 0);
-      if (hd.getDay() !== a.start.getDay()) return;          // only this event's weekday
-      if (hd.getTime() < now.getTime() - 60000) return;       // already past
-      if (hd.getTime() > term.end.getTime() + 86399000) return; // beyond the term end
-      exdates.push('EXDATE:' + icsStamp(hd));
-    });
-    exTotal += exdates.length;
-    [
-      'BEGIN:VEVENT',
-      'UID:' + a.uid,
-      'DTSTAMP:' + icsUtc(now),
-      'DTSTART:' + icsStamp(a.start),
-      'DTEND:' + icsStamp(end),
-      'RRULE:FREQ=WEEKLY;BYDAY=' + ICS_DAYS[a.dayNum] + ';UNTIL=' + until,
-    ].concat(exdates).concat([
-      'SUMMARY:' + icsEsc(title),
-      'DESCRIPTION:' + icsEsc(desc.join('\n')),
-      a.cls ? 'LOCATION:' + icsEsc(a.cls) : '',
-      'STATUS:CONFIRMED',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + a.shift + 'M',
-        'DESCRIPTION:' + icsEsc(title + (a.breakNote ? ' — ' + a.breakNote : '')),
-      'END:VALARM',
-      'END:VEVENT'
-    ]).forEach((l) => { if (l) out.push(l); });
-  });
-  out.push('END:VCALENDAR');
-  if (exTotal) appLog('info', 'calendar file: ' + exTotal + ' off-day date(s) excluded (EXDATE) — no alarms on off days');
-  return out.map(icsFold).join('\r\n') + '\r\n';
-}
-function ttBuildIcs() { return ttBuildIcsFrom(ttAlarmSessions()); }   /* compat wrapper */
-/* share-or-download: iPhone gets the share sheet (Calendar → Add All),
- * everything else downloads the file — the teacher just OPENS it */
-async function icsDeliver(text, filename, okMsg) {
-  try {
-    const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
-    const file = new File([blob], filename, { type: 'text/calendar' });
-    if (detectIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); appLog('info', 'calendar file shared: ' + filename); return; }
-      catch (eSh) {
-        if (eSh && eSh.name === 'AbortError') { appLog('info', 'share sheet closed by user'); return; }
-        appLog('warn', 'share failed (' + ((eSh && eSh.name) || '?') + ') — falling back to download');
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast(okMsg, 'ok');
-  } catch (e) {
-    toast(t('icsFail'), 'er');
-    appLog('err', 'calendar file failed: ' + (e && e.message));
-  }
-}
-/* THE EASY WAY — one file, all classes, school rules, no accounts */
-function ttExportIcs() {
-  const list = ttAlarmSessions();
-  if (!list.length) { toast(t('icsNone'), 'warn'); appLog('warn', 'calendar alarms: no saved timetable yet'); return; }
-  const ics = ttBuildIcsFrom(list);
-  const n = list.length;
-  const cache = ttCacheGet();
-  icsStateSet(list.map((a) => a.uid),
-              cache ? ttFingerprint(cache.days, cache.id) : '',
-              cache ? cache.id : notifTeacherId());
-  appLog('info', 'calendar alarms: file built (' + n + ' weekly classes · alert per school rule · until term end)');
-  try { renderCalUpdBanner(); } catch (eB) {}
-  icsDeliver(ics, 'rls-class-alarms.ics', detectIOS() ? t('gcalIosNoShare') : t('icsDone', { n: String(n) }));
-}
-/* after a timetable change: ONE file that updates changed classes and
- * deletes the removed ones (fresh events + cancelled old UIDs, one import) */
-function ttExportIcsUpdate() {
-  const list = ttAlarmSessions();
-  const st = icsStateGet();
-  if (!list.length) { toast(t('icsNone'), 'warn'); return; }
-  const cache = ttCacheGet();
-  const newUids = list.map((a) => a.uid);
-  const gone = (st && Array.isArray(st.uids)) ? st.uids.filter((u) => newUids.indexOf(u) === -1) : [];
-  const head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RLS Schools//Uploader//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-                'X-WR-CALNAME:' + icsEsc(LANG === 'ar' ? 'حصص RLS' : 'RLS classes'), 'X-WR-TIMEZONE:Africa/Cairo'];
-  let ics = ttBuildIcsFrom(list);
-  if (gone.length) {
-    /* merge at the LINE level: everything from the first VEVENT of each part */
-    const evLines = ttBuildIcsFrom(list).split('\r\n');
-    const evOnly = evLines.slice(evLines.indexOf('BEGIN:VEVENT'), evLines.lastIndexOf('END:VCALENDAR'));
-    const ccLines = calCancelStubs(gone).split('\r\n');
-    const ccOnly = ccLines.slice(ccLines.indexOf('BEGIN:VEVENT'), ccLines.lastIndexOf('END:VCALENDAR'));
-    ics = head.concat(evOnly, ccOnly, ['END:VCALENDAR']).join('\r\n') + '\r\n';
-  }
-  icsStateSet(newUids,
-              cache ? ttFingerprint(cache.days, cache.id) : '',
-              cache ? cache.id : notifTeacherId());
-  appLog('info', 'calendar alarms UPDATED: ' + list.length + ' classes' + (gone.length ? ' · ' + gone.length + ' removed' : ''));
-  try { renderCalUpdBanner(); } catch (eB) {}
-  icsDeliver(ics, 'rls-class-alarms-update.ics', t('calUpdDone'));
-}
-/* REMOVE — one file that deletes every alarm this phone exported */
-function ttExportIcsRemove() {
-  const st = icsStateGet();
-  let uids = (st && st.uids && st.uids.length) ? st.uids.slice() : [];
-  if (!uids.length) {
-    /* never exported? still allow removing what the CURRENT timetable would have created */
-    uids = ttAlarmSessions().map((a) => a.uid);
-  }
-  if (!uids.length) { toast(t('calRemoveNone'), 'warn'); return; }
-  const ics = calCancelStubs(uids);
-  icsStateSet([], '', '');
-  appLog('info', 'calendar alarms REMOVE file: ' + uids.length + ' class(es)');
-  try { renderCalUpdBanner(); } catch (eB) {}
-  icsDeliver(ics, 'rls-class-alarms-remove.ics', t('calRemoveDone'));
-}
-
-/* ── v2.0.0 — THE CALENDAR MODAL: direct-to-calendar only ──
- * Everything here opens the PHONE'S calendar app (no accounts, no web
- * import paths, no per-class quick-add):
- *   1) ONE small file → every class, the school's alert rule (3 min /
- *      10 min after a break), every week until term end — the calendar
- *      app opens it with "Add All";
- *   2) the "how many weeks" answer, in plain text;
- *   3) REMOVE — one cancel-file deletes every alarm this phone exported;
- *   4) an update banner when the timetable changed. ── */
+/* v4.1.0 — THE ICS ENGINE IS GONE (icsEsc · icsFold · icsStamp · icsUtc ·
+ * calCancelStubs · ttBuildIcsFrom · ttBuildIcs · icsDeliver ·
+ * ttExportIcs/Update/Remove): the school no longer uses ANY .ics file —
+ * the real Google sync is the ONE calendar integration. The alarm
+ * session list (ttAlarmSessions) stays: the sync flow + the calendar
+ * settings screen still count the classes from it. */
 /* ── v2.1.0 — THE CALENDAR SETTINGS SCREEN (was: the "confirm" modal) ──
  * The old calendar modal was a wall of text — the user asked for THE
  * SETTINGS with simple details instead. It is now a real settings
@@ -8334,8 +8054,7 @@ function gcalModal() {
   const lead = remLeadGet();
   const term = calTermEnd();
   const fmtD = (d) => d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const hintKey = detectIOS() ? 'gcalIcsHintIos' : (detectAndroid() ? 'gcalIcsHintAnd' : 'gcalIcsHintPc');
-  const stale = icsStale();
+  /* v4.1.0 — the legacy ICS block + its hint/stale vars are GONE */
   /* the one-line summary — always the CURRENT three numbers + term end */
   const summary = () => {
     const el = $('gcSummary');
@@ -8385,24 +8104,6 @@ function gcalModal() {
           '<div class="set-note" id="gcSummary" style="font-weight:700">' + escapeHtml(t('calRules', {
             r: String(lead.normal), p: String(lead.prayer), b: String(lead.brk), d: fmtD(term.end)
           })) + '</div>' +
-          /* v2.7.0 — LEGACY: the old ICS-file flow stays only for phones
-             that imported the file before the sync existed (update /
-             remove the old file; the hint explains the old import) */
-          (function () {
-            const ic = icsStateGet();
-            if (!ic || !ic.uids || !ic.uids.length) return '';
-            return '<div class="gc-or">—</div>' +
-              '<div class="set-note" style="font-weight:700">' + escapeHtml(t('calLegacyHd')) + '</div>' +
-              (stale
-                ? '<div id="gcUpdBanner" class="rb" style="display:flex;flex-direction:column;gap:8px;background:var(--or)">' +
-                  '<div class="rb-t">⏰ ' + escapeHtml(t('calUpdBanner')) + '</div>' +
-                  '<button id="gcUpd" class="btn2" type="button">' + escapeHtml(t('calUpdBtn')) + '</button>' +
-                  '</div>'
-                : '') +
-              '<button id="gcLegacyRm" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calLegacyRemove')) + '</button>' +
-              '<div class="set-note">' + escapeHtml(t('calLegacyNote')) + '</div>' +
-              '<div class="set-note" id="gcIcsHint">' + escapeHtml(t(hintKey)) + '</div>';
-          })() +
           /* v2.6.3 — remove ALL test notifications: cancels the pending
              offline-reminder test, clears its saved fire time and closes
              every notification carrying the test tag (incl. triggered) */
@@ -8418,12 +8119,8 @@ function gcalModal() {
   document.body.appendChild(ov);
   $('gcClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
   ov.addEventListener('click', (eO) => { if (eO.target === ov) { try { ov.remove(); } catch (e) {} } });
-  const easyBtn = $('gcEasy');
-  if (easyBtn) easyBtn.addEventListener('click', () => { try { ttExportIcs(); } catch (eIc) {} });
-  const updBtn = $('gcUpd');
-  if (updBtn) updBtn.addEventListener('click', () => { try { ttExportIcsUpdate(); } catch (eUd) {} });
-  const rmBtn = $('gcRemove');
-  if (rmBtn) rmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eRm) {} });
+  /* v4.1.0 — the old gcEasy/gcUpd/gcRemove ICS listeners are GONE with
+   * the file path; the sync box above is the ONE integration. */
   /* v2.6.3 — remove ALL test notifications: cancel the pending offline
    * test, clear its saved fire time and close every test-tagged
    * notification (the toast confirms even when nothing was armed) */
@@ -8444,8 +8141,6 @@ function gcalModal() {
   /* v4.0.3 — إزالة المزامنة: the helper page does both steps (in order) */
   const rmEntryBtn = $('gcRmEntry');
   if (rmEntryBtn) rmEntryBtn.addEventListener('click', () => { try { calSyncRemove(); } catch (eRm3) {} });
-  const legRmBtn = $('gcLegacyRm');
-  if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
   try { renderCalSyncStatus(); } catch (eRs) {}
   if (!n) return;
   /* v4.0.4 — the repeat-range editor is GONE (school-level setting;
@@ -9221,7 +8916,7 @@ function scheduleHtmlFor(days, opts) {
  * stretching double sessions and shifting breaks — the phone could
  * never tell which side was stale until now. ttBevCheck lights the
  * flag; the schedule paints a small amber banner above the days. */
-const TT_BACKEND_BEV = 40;
+const TT_BACKEND_BEV = 42;
 let ttBevStale = false;
 function ttBevCheck(bev, src) {
   const v = Number(bev) || 0;
@@ -9971,10 +9666,8 @@ async function loadMyScheduleBox(force) {
   /* v2.6.0: opening the schedule ALWAYS lands on the correct position —
    * the class running now, else the next one, else today. */
   await ttLoadInto($('msList'), !!force, { jump: true });
-  /* v2.7.0: the sync wizard — when this phone never synced its calendar
-   * (or the timetable changed and a re-sync is due), the schedule opens
-   * with the step-by-step screenshot guide (next-next, don't-show-again) */
-  try { calSyncWizardMaybe(); } catch (eWz) {}
+  /* v4.1.0 — no auto-popup here anymore: the guide opens only when the
+   * teacher asks for it; the resync banner lives in the settings card. */
 }
 /* ── v2.3.0 — GRADE TEMPLATES ("grade timings") ───────────────────────
  * One button on the schedule opens a modal with EVERY grade's general
@@ -10572,9 +10265,8 @@ wire('notifPhone', 'keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefa
 
 /* v4.0.4 — the term editor is gone: no calTermMode/calTermSave wires */
 
-/* ── v1.8.0: calendar-alarm banner + remove (Settings card) ── */
-wire('calUpdBtn', 'click', () => { try { ttExportIcsUpdate(); } catch (eU) {} });
-wire('calRemoveBtn', 'click', () => { try { ttExportIcsRemove(); } catch (eR) {} });
+/* v4.1.0 — the calUpdBtn/calRemoveBtn/icsBtn wires are GONE with the
+ * ICS path — the calendar card is sync-only now. */
 
 /* ── v1.8.0: admin — teachers' phone numbers (tap to call, one tap to copy) ── */
 /* v4.0.2 — the admin output (phones / special / send) lives INSIDE the
@@ -11033,15 +10725,8 @@ async function notifDiag() {
   }
   add('na', t('diagPeriodic', { s: ttPeriodicState || (('periodicSync' in ServiceWorkerRegistration.prototype) ? 'ready' : 'not supported on this browser') }));
   add('na', t('diagCal'));
-  /* v1.8.0: what the calendar-alarms state is on this phone */
-  try {
-    const stIcs = icsStateGet();
-    if (stIcs && stIcs.uids && stIcs.uids.length) {
-      add('na', t('diagIcsState', { n: String(stIcs.uids.length), f: icsStale() ? t('diagIcsStale') : t('diagIcsFresh') }));
-    } else {
-      add('na', t('diagIcsNone'));
-    }
-  } catch (eDI) {}
+  /* v4.1.0 — the diagnostic no longer reports ICS export state: the file
+   * path is retired; the sync status lives in the calendar settings. */
   add(notifIsOn() ? 'ok' : 'na', t('diagLocalOn') + ': ' + (notifIsOn() ? 'ON' : 'OFF') + (notifIsOn() ? '' : ' — ' + t('diagSwitchHint')));
   } catch (eDiag) {
     /* v2.2.2: a crash is itself a diagnostic line — never an empty panel */
@@ -11083,11 +10768,9 @@ function notifApplyTexts() {
   $('notifEnableLbl').textContent = t('notifEnableLbl');
   $('notifDisableLbl').textContent = t('notifDisableLbl');
   try { $('icsHd').textContent = t('icsHd'); $('icsNote').textContent = t('icsNote'); } catch (eIcs) {}
-  /* v1.8.0 — the easy-way calendar card labels */
-  try { $('icsLbl').textContent = t('calEasyBtn'); } catch (eC0) {}
+  /* v4.1.0 — the icsLbl/calRemoveLbl/calRemoveNote labels are GONE with
+   * the ICS card buttons — the card carries the sync banner + settings */
   try { $('calRulesNote').textContent = calRulesText(); } catch (eC2) {}
-  try { $('calRemoveLbl').textContent = t('calRemoveBtn'); } catch (eC3) {}
-  try { $('calRemoveNote').textContent = t('calRemoveNote'); } catch (eC4) {}
   try { $('gcalLbl').textContent = t('gcalBtn'); } catch (eGc0) {}
   /* v2.7.0 — the calendar-sync resync banner label */
   try { $('calSyncBannerLbl').textContent = t('calSyncBannerGo'); } catch (eSb) {}
@@ -11180,6 +10863,9 @@ function notifApplyTexts() {
   try { $('wsBuildNextLbl').textContent = t('wsBuildNextBtn'); } catch (eW3) {}
   try { $('mySchedLbl').textContent = t('mySchedLbl'); } catch (eMS1) {}
   try { $('mySchedSub').textContent = t('mySchedSub'); } catch (eMS2) {}
+  /* v4.1.0 — the school-tasks button labels */
+  try { $('tasksLbl').textContent = t('tasksLbl'); } catch (eTk1) {}
+  try { $('tasksSub').textContent = t('tasksSub'); } catch (eTk2) {}
   $('notifNote').textContent = t('notifNote');
   renderNotifModes();
   renderNotifValues();
@@ -11367,7 +11053,6 @@ function notifAdminToggle() {
 }
 wire('notifEnable', 'click', notifEnable);
 wire('notifDisable', 'click', notifDisable);
-wire('icsBtn', 'click', () => { try { ttExportIcs(); } catch (eIc) {} });
 /* v1.7.0 — the REAL calendar integration (Settings card button) */
 wire('gcalBtn', 'click', () => { try { gcalModal(); } catch (eGc) { appLog('err', 'gcal modal failed: ' + (eGc && eGc.message)); } });
 wire('notifTest', 'click', notifTest);
@@ -12079,3 +11764,862 @@ wire('uploadBtn', 'click', async () => {
     applyMode();
   }
 })();
+
+/* ═════════════════════════════════════════════════════════════════════════
+   v4.1.0 — SCHOOL TASKS «مهام المدرسة» — the Trello-like workflow station
+   ═════════════════════════════════════════════════════════════════════════
+   WHAT IT IS
+     One tap from home (بجانب «جدولي»). The school's three kinds of people
+     work in ONE place:
+       • الإدارة (admin)           — everything + the roles manager
+       • مشرف عام (general)       — creates/assigns tasks & rules in his stages
+       • مشرف مادة (subject)      — the same, inside one subject
+       • معلم (teacher)           — his own tasks: progress + weekly repeats
+   FEATURES (exactly what the school asked)
+     • tasks on a 3-column board (قائمة · جاري · منجزة)
+     • weekly progress (متابعة أسبوعية) — this week's % per teacher & stage
+     • repeating weekly tasks — done-fresh-every-week with a streak
+     • rules & notes (قواعد وملاحظات) — audience: everyone / supervisors /
+       teachers / ONE teacher («for specifics to see or all»)
+   DATA — one GET (action=taskboard) returns everything; writes are small
+   POSTs (taskadd/taskedit/taskmove/taskdel/taskweek/noteadd/notedel/
+   staffsave). Auth = the teacher code; the SERVER decides the role and
+   the scope — the UI only mirrors it. i18n is self-contained (TASK_L)
+   so the main STR dictionaries stay untouched. */
+/* ═══════════════════════════════════════════════════════════════════════ */
+
+const TASKS_LS = 'rls_pwa_tasks_v1';
+let tasksLive = null;            /* the last board payload (cached too) */
+let tasksView = 'board';         /* board | week | notes | staff */
+let tasksMineOnly = false;
+
+/* ── labels: Arabic-first, English mirror ── */
+const TASK_L = {
+  ar: {
+    hd: 'مهام المدرسة', sub: 'مهام · قواعد وملاحظات · متابعة أسبوعية',
+    needCode: 'أضف كود المعلم أولًا ليعمل قسم المهام — من الإعدادات ← «كود المعلم والهاتف».',
+    backendOld: 'سيرفر المدرسة يحتاج تحديثًا (ملف Tasks.js لم يُرَفع بعد) — أبلغ الإدارة، ثم ارجع.',
+    errLoad: 'تعذّر تحميل المهام — تحقق من الإنترنت وأعد المحاولة',
+    refresh: 'تحديث', close: 'إغلاق', cancel: 'إلغاء', save: 'حفظ', saved: 'تم الحفظ ✓',
+    savedErr: 'تعذّر الحفظ', del: 'حذف', delAsk: 'حذف هذه المهمة؟', delDone: 'حُذفت المهمة',
+    confirm: 'تأكيد',
+    tabBoard: 'البورد', tabWeek: 'الأسبوع', tabNotes: 'القواعد والملاحظات', tabStaff: 'المناصب',
+    roleAdmin: 'الإدارة', roleGsup: 'مشرف عام', roleSsup: 'مشرف مادة', roleTeacher: 'معلم',
+    meLine: '{n} · {r}',
+    colTodo: 'قائمة الانتظار', colDoing: 'جاري العمل', colDone: 'منجزة',
+    weeklyHd: 'المهام الأسبوعية المتكررة',
+    weeklyNone: 'لا مهام أسبوعية في نطاقك بعد',
+    weekDone: 'أُنجزت هذا الأسبوع', weekUndo: 'إلغاء إنجاز هذا الأسبوع',
+    streak: 'تم إنجازها {n} مرة',
+    start: 'ابدأ', finish: 'أنجز', back: 'إرجاع', doneLbl: 'منجزة ✓',
+    unassigned: 'بدون إسناد', to: 'المسؤول: {n}', by: 'بواسطة {n}',
+    prioNormal: 'عادية', prioHigh: 'مهمة', prioUrgent: 'عاجلة',
+    repeatWeekly: 'أسبوعية', dueOn: 'قبل {d}',
+    boardEmpty: 'لا مهام هنا بعد',
+    mineOnly: 'مهامي فقط', allTasks: 'الكل',
+    addTask: 'مهمة جديدة', editTask: 'تعديل المهمة',
+    fTitle: 'عنوان المهمة', fTitlePh: 'مثال: تسليم خطة الفصل الأول', fDetails: 'التفاصيل (اختياري)',
+    fAssignee: 'المسؤول', fNone: '— بدون إسناد —', fStage: 'المرحلة', fSubject: 'المادة',
+    fAll: '— الكل —', fRepeat: 'التكرار', fNo: 'لا يتكرر', fYes: 'أسبوعيًا كل أسبوع',
+    fPrio: 'الأهمية', fDue: 'آخر موعد (اختياري)',
+    needTitle: 'اكتب عنوان المهمة',
+    weekHd: 'متابعة هذا الأسبوع', weekOf: 'أسبوع يبدأ {d}',
+    weekOverall: 'الإنجاز الكلي', weekBar: '{d} من {t}',
+    byTeacher: 'حسب المعلم', byStage: 'حسب المرحلة',
+    weekEmpty: 'لا مهام مفتوحة لهذا الأسبوع — كل شيء منجز ✓',
+    weekNext: 'الأسبوع القادم يبدأ من جديد للمهام الأسبوعية',
+    notesHd: 'القواعد والملاحظات',
+    rulesHd: '📌 القواعد الثابتة', notesOnlyHd: '📝 الملاحظات',
+    addNote: 'قاعدة / ملاحظة جديدة',
+    fKind: 'النوع', fRule: 'قاعدة ثابتة', fNote: 'ملاحظة',
+    fAudience: 'من يراها؟', audAll: 'الجميع', audSup: 'المشرفون والإدارة فقط', audTeach: 'كل المعلمين', audOne: 'معلم محدد…',
+    fPickTeacher: 'اختر المعلم', fText: 'النص', fTextPh: 'اكتب نص القاعدة أو الملاحظة…',
+    needText: 'اكتب النص أولًا',
+    audAllS: 'الجميع', audSupS: 'المشرفون', audTeachS: 'المعلمون',
+    notesEmpty: 'لا قواعد أو ملاحظات في نطاقك بعد',
+    noteDelAsk: 'حذف هذه الملاحظة؟', noteDelDone: 'حُذفت',
+    staffHd: 'المناصب والمشرفون',
+    staffIntro: 'حدد دور كل معلم في نظام المهام: مشرف عام (كل المواد في مراحله) أو مشرف مادة (مادة واحدة في مراحله) أو معلم عادي. من هو «الإدارة» يأتي من عمود الدور في ورقة Teacher.',
+    staffName: 'المعلم', staffRole: 'الدور', staffStages: 'المراحل (مفصولة بفاصلة)', staffSubjects: 'المواد (لمشرف المادة)',
+    staffStagesPh: 'مثال: J1,J2,J3', staffSubjectsPh: 'مثال: English',
+    staffSave: 'حفظ المناصب', staffSaved: 'حُفظت المناصب ✓',
+    staffEmpty: 'لا يوجد معلمون — تأكد من ورقة Teacher على السيرفر',
+    busying: 'جارٍ الحفظ…', loading: 'جارٍ التحميل…',
+    noPerm: 'لا تملك صلاحية ذلك', weekKeyErr: 'الأسبوع غير صالح'
+  },
+  en: {
+    hd: 'School tasks', sub: 'Tasks · notes · weekly progress',
+    needCode: 'Add your teacher code first (Settings → teacher code) to use Tasks.',
+    backendOld: 'The school server needs an update (Tasks.js not deployed yet) — tell the admin, then come back.',
+    errLoad: 'Could not load tasks — check the internet and retry',
+    refresh: 'Refresh', close: 'Close', cancel: 'Cancel', save: 'Save', saved: 'Saved ✓',
+    savedErr: 'Could not save', del: 'Delete', delAsk: 'Delete this task?', delDone: 'Task deleted',
+    confirm: 'Confirm',
+    tabBoard: 'Board', tabWeek: 'This week', tabNotes: 'Rules & notes', tabStaff: 'Roles',
+    roleAdmin: 'Admin', roleGsup: 'General supervisor', roleSsup: 'Subject supervisor', roleTeacher: 'Teacher',
+    meLine: '{n} · {r}',
+    colTodo: 'Waiting', colDoing: 'In progress', colDone: 'Done',
+    weeklyHd: 'Repeating weekly tasks',
+    weeklyNone: 'No weekly tasks in your scope yet',
+    weekDone: 'Done this week', weekUndo: 'Undo this week',
+    streak: 'completed {n} times',
+    start: 'Start', finish: 'Finish', back: 'Back', doneLbl: 'Done ✓',
+    unassigned: 'Unassigned', to: 'Assignee: {n}', by: 'by {n}',
+    prioNormal: 'Normal', prioHigh: 'Important', prioUrgent: 'Urgent',
+    repeatWeekly: 'Weekly', dueOn: 'by {d}',
+    boardEmpty: 'Nothing here yet',
+    mineOnly: 'Mine only', allTasks: 'All',
+    addTask: 'New task', editTask: 'Edit task',
+    fTitle: 'Task title', fTitlePh: 'e.g. Hand in term-1 plan', fDetails: 'Details (optional)',
+    fAssignee: 'Assignee', fNone: '— unassigned —', fStage: 'Stage', fSubject: 'Subject',
+    fAll: '— all —', fRepeat: 'Repeat', fNo: 'Does not repeat', fYes: 'Every week',
+    fPrio: 'Priority', fDue: 'Due date (optional)',
+    needTitle: 'Write the task title',
+    weekHd: 'This week', weekOf: 'week of {d}',
+    weekOverall: 'Overall progress', weekBar: '{d} of {t}',
+    byTeacher: 'By teacher', byStage: 'By stage',
+    weekEmpty: 'No open tasks this week — all done ✓',
+    weekNext: 'Next week the weekly tasks start fresh again',
+    notesHd: 'Rules & notes',
+    rulesHd: '📌 Standing rules', notesOnlyHd: '📝 Notes',
+    addNote: 'New rule / note',
+    fKind: 'Type', fRule: 'Standing rule', fNote: 'Note',
+    fAudience: 'Who sees it?', audAll: 'Everyone', audSup: 'Supervisors & admin only', audTeach: 'All teachers', audOne: 'One specific teacher…',
+    fPickTeacher: 'Pick the teacher', fText: 'Text', fTextPh: 'Write the rule or note…',
+    needText: 'Write the text first',
+    audAllS: 'Everyone', audSupS: 'Supervisors', audTeachS: 'Teachers',
+    notesEmpty: 'No rules or notes in your scope yet',
+    noteDelAsk: 'Delete this note?', noteDelDone: 'Deleted',
+    staffHd: 'Roles & supervisors',
+    staffIntro: 'Set each teacher\u2019s role: general supervisor (all subjects in his stages), subject supervisor (one subject) or plain teacher. Who is “admin” comes from the Teacher sheet role column.',
+    staffName: 'Teacher', staffRole: 'Role', staffStages: 'Stages (comma separated)', staffSubjects: 'Subjects (for subject supervisors)',
+    staffStagesPh: 'e.g. J1,J2,J3', staffSubjectsPh: 'e.g. English',
+    staffSave: 'Save roles', staffSaved: 'Roles saved ✓',
+    staffEmpty: 'No teachers — check the Teacher sheet on the server',
+    busying: 'Saving…', loading: 'Loading…',
+    noPerm: 'Not allowed', weekKeyErr: 'Invalid week'
+  }
+};
+function tl(k, vars) {
+  const d = (LANG === 'ar') ? TASK_L.ar : TASK_L.en;
+  let s = (d && d[k] != null) ? d[k] : (TASK_L.ar[k] != null ? TASK_L.ar[k] : k);
+  if (vars) Object.keys(vars).forEach((kk) => { s = s.split('{' + kk + '}').join(String(vars[kk] == null ? '' : vars[kk])); });
+  return s;
+}
+
+/* Saturday week start — mirrors Tasks.js on the server exactly */
+function tasksWeekKey(d) {
+  const x = d ? new Date(d.getTime()) : new Date();
+  x.setHours(12, 0, 0, 0);
+  const off = (x.getDay() + 1) % 7;      /* Sat→0 · Sun→1 · … */
+  x.setDate(x.getDate() - off);
+  const p = (n) => (n < 10 ? '0' : '') + n;
+  return 'w' + x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
+}
+function tasksMe() { return (tasksLive && tasksLive.me) ? tasksLive.me : null; }
+function tasksCanManage() { const m = tasksMe(); return !!m && m.role !== 'teacher'; }
+function tasksIsAdmin() { const m = tasksMe(); return !!m && m.role === 'admin'; }
+function tasksRoleLbl(role) {
+  return role === 'admin' ? tl('roleAdmin') : role === 'gsup' ? tl('roleGsup') : role === 'ssup' ? tl('roleSsup') : tl('roleTeacher');
+}
+function tasksPrioLbl(p) { return p === 'urgent' ? tl('prioUrgent') : p === 'high' ? tl('prioHigh') : tl('prioNormal'); }
+function tasksWeekDone(t) {
+  return t.repeat === 'weekly'
+    ? ((t.doneWeeks || []).indexOf(tasksWeekKey()) >= 0)
+    : (t.status === 'done');
+}
+function tasksCacheGet() {
+  try {
+    const v = JSON.parse(localStorage.getItem(TASKS_LS) || 'null');
+    if (v && v.ok && Array.isArray(v.tasks)) return v;
+  } catch (e) {}
+  return null;
+}
+function tasksCacheSet(v) {
+  try { localStorage.setItem(TASKS_LS, JSON.stringify(v)); } catch (e) {}
+  tasksLive = v;
+}
+/* the tasks styles — injected once, uses the app's own CSS variables */
+function tasksStyleOnce() {
+  if ($('tkStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'tkStyle';
+  st.textContent =
+    '.tk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}' +
+    '.tk-tab{border:1.5px solid var(--bd);background:var(--b2);color:var(--t1);border-radius:999px;padding:7px 13px;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer}' +
+    '.tk-tab.on{background:var(--acc-soft);border-color:var(--bl);color:var(--bl)}' +
+    '.tk-prog{background:var(--b3);border-radius:14px;padding:10px 12px;margin-bottom:10px}' +
+    '.tk-prog-t{display:flex;justify-content:space-between;font-weight:800;font-size:.82rem;color:var(--t1);margin-bottom:6px}' +
+    '.tk-bar{height:10px;border-radius:999px;background:var(--bd);overflow:hidden}' +
+    '.tk-bar-i{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .3s}' +
+    '.tk-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
+    '@media(max-width:640px){.tk-cols{grid-template-columns:1fr}}' +
+    '.tk-col{background:var(--b3);border-radius:14px;padding:8px;min-height:70px}' +
+    '.tk-col-h{font-weight:900;font-size:.78rem;color:var(--t1);margin:2px 2px 8px;display:flex;justify-content:space-between}' +
+    '.tk-cnt{background:var(--b2);border-radius:999px;padding:1px 8px;font-size:.72rem}' +
+    '.tk-card{background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:9px 10px;margin-bottom:8px}' +
+    '.tk-card.is-done{opacity:.72}' +
+    '.tk-t{font-weight:800;font-size:.9rem;color:var(--t0);line-height:1.5}' +
+    '.tk-d{font-size:.78rem;color:var(--t1);margin-top:3px;line-height:1.6;white-space:pre-line}' +
+    '.tk-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}' +
+    '.tk-chip{font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--b3);color:var(--t1);border:1px solid var(--bd)}' +
+    '.tk-chip.p-high{background:#fef3c7;color:#92400e;border-color:#fde68a}' +
+    '.tk-chip.p-urgent{background:#fee2e2;color:#991b1b;border-color:#fecaca}' +
+    '.tk-chip.wk{background:#e0f2fe;color:#075985;border-color:#bae6fd}' +
+    '.tk-chip.aud{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}' +
+    '.tk-meta{font-size:.68rem;color:var(--t1);opacity:.8;margin-top:6px}' +
+    '.tk-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
+    '.tk-b{border:1.5px solid var(--bd);background:var(--b3);color:var(--t0);border-radius:10px;padding:6px 11px;font:inherit;font-weight:800;font-size:.76rem;cursor:pointer}' +
+    '.tk-b.pri{background:var(--acc-soft);border-color:var(--bl);color:var(--bl)}' +
+    '.tk-b.ok{background:#e7f7ee;border-color:#b7e2c8;color:#16834b}' +
+    '.tk-b.dng{background:#fff1ed;border-color:#fecaca;color:#c2410c}' +
+    '.tk-b:disabled{opacity:.5;cursor:default}' +
+    '.tk-week-row{display:flex;align-items:center;gap:10px;background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:7px}' +
+    '.tk-week-n{font-weight:800;font-size:.82rem;color:var(--t0);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.tk-week-bar{flex:0 0 92px}' +
+    '.tk-week-c{flex:0 0 58px;text-align:center;font-weight:800;font-size:.74rem;color:var(--t1)}' +
+    '.tk-note{background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;margin-bottom:8px}' +
+    '.tk-note.rule{border-inline-start:4px solid #7c3aed;background:linear-gradient(0deg,var(--b2),var(--b2))}' +
+    '.tk-empty{text-align:center;color:var(--t1);font-size:.85rem;font-weight:700;padding:22px 8px}' +
+    '.tk-fab{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:10px}' +
+    '.tk-fab .tk-b{flex:1;min-height:44px;font-size:.9rem;border-radius:13px}' +
+    '.tk-role{font-size:.7rem;font-weight:900;border-radius:999px;padding:3px 10px;background:var(--acc-soft);color:var(--bl)}' +
+    '.tk-form{display:flex;flex-direction:column;gap:9px}' +
+    '.tk-form label{font-weight:800;font-size:.8rem;color:var(--t1);display:flex;flex-direction:column;gap:5px}' +
+    '.tk-form input,.tk-form select,.tk-form textarea{font:inherit;padding:10px;border:1.5px solid var(--bd);border-radius:11px;background:var(--b2);color:var(--t0)}' +
+    '.tk-form textarea{min-height:74px;resize:vertical}';
+  document.head.appendChild(st);
+}
+
+/* ── entry: home button → modal (asks the teacher code once if needed) ── */
+function tasksOpen() {
+  if (!notifTeacherId() && !notifCurrentName()) { teacherCodeDialog(() => tasksModal()); return; }
+  tasksModal();
+}
+function tasksModal() {
+  if ($('tkOv')) return;
+  tasksStyleOnce();
+  tasksView = 'board';
+  const cached = tasksCacheGet();
+  if (cached && !tasksLive) tasksLive = cached;
+  const ov = document.createElement('div');
+  ov.id = 'tkOv'; ov.className = 'ms-ov';
+  const card = document.createElement('div');
+  card.className = 'ms-card';
+  card.innerHTML =
+    '<div class="ms-hd">' +
+      '<svg class="ic"><use href="#i-check"/></svg>' +
+      '<b style="flex:1">' + escapeHtml(tl('hd')) + '</b>' +
+      '<span class="tk-role" id="tkRole"></span>' +
+      '<button id="tkRefresh" class="bclose" type="button" title="' + escapeHtml(tl('refresh')) + '" style="position:static"><svg class="ic"><use href="#i-refresh"/></svg></button>' +
+      '<button id="tkClose" class="bclose" type="button">✕</button>' +
+    '</div>' +
+    '<div id="tkNote" class="set-note" style="display:none;color:var(--or);font-weight:800"></div>' +
+    '<div class="tk-prog" id="tkProg"></div>' +
+    '<div class="tk-tabs" id="tkTabs"></div>' +
+    '<div id="tkBody"><div class="tk-empty">' + escapeHtml(tl('loading')) + '</div></div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  $('tkClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
+  ov.addEventListener('click', (eO) => { if (eO.target === ov) { try { ov.remove(); } catch (e) {} } });
+  $('tkRefresh').addEventListener('click', () => { tasksLoad(true); });
+  tasksRender();
+  tasksLoad(false);
+}
+function tasksNote(msg) {
+  const el = $('tkNote');
+  if (!el) return;
+  if (msg) { el.textContent = msg; el.style.display = 'block'; }
+  else el.style.display = 'none';
+}
+async function tasksLoad(force) {
+  const id = notifTeacherId();
+  if (!id) { tasksNote(tl('needCode')); tasksRender(); return; }
+  if (force) tasksNote(tl('loading'));
+  try {
+    const r = await notifyGet('action=taskboard&id=' + encodeURIComponent(id));
+    tasksNote('');
+    if (r && r.ok) {
+      try { ttBevCheck(r.bev, 'tasks'); } catch (eB) {}
+      tasksCacheSet(r);
+      tasksRender();
+      return;
+    }
+    const err = String((r && r.error) || '');
+    tasksNote(err.indexOf('Unknown action') !== -1 ? tl('backendOld') : (err || tl('errLoad')));
+  } catch (e) {
+    tasksNote(tl('errLoad'));
+  }
+}
+/* POST helper: teacher code rides along; toasts the result; reloads */
+async function tasksPost(body, okMsg) {
+  const btns = document.querySelectorAll('#tkOv .tk-b');
+  btns.forEach((b) => { b.disabled = true; });
+  try {
+    const r = await notifyPost(Object.assign({ code: notifTeacherId() }, body));
+    if (r && (r.ok || r.saved)) {
+      if (okMsg) toast(okMsg, 'ok');
+      await tasksLoad(true);
+      return true;
+    }
+    toast(((r && r.error) || tl('savedErr')) + '', 'er');
+    btns.forEach((b) => { b.disabled = false; });
+    return false;
+  } catch (e) {
+    toast(tl('savedErr'), 'er');
+    btns.forEach((b) => { b.disabled = false; });
+    return false;
+  }
+}
+
+/* ── rendering ── */
+function tasksRender() {
+  const m = tasksMe();
+  const role = $('tkRole');
+  if (role && m) role.textContent = tl('meLine', { n: m.name || '', r: tasksRoleLbl(m.role) });
+  else if (role) role.textContent = '';
+  /* tabs */
+  const tabs = $('tkTabs');
+  if (tabs) {
+    const list = [['board', tl('tabBoard')], ['week', tl('tabWeek')], ['notes', tl('tabNotes')]];
+    if (tasksIsAdmin()) list.push(['staff', tl('tabStaff')]);
+    tabs.innerHTML = '';
+    list.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tk-tab' + (tasksView === p[0] ? ' on' : '');
+      b.textContent = p[1];
+      b.addEventListener('click', () => { tasksView = p[0]; tasksRender(); });
+      tabs.appendChild(b);
+    });
+  }
+  tasksRenderProg();
+  const body = $('tkBody');
+  if (!body) return;
+  if (!tasksMe()) {
+    body.innerHTML = '<div class="tk-empty">' + escapeHtml(tl('needCode')) + '</div>';
+    return;
+  }
+  if (tasksView === 'board') tasksRenderBoard(body);
+  else if (tasksView === 'week') tasksRenderWeek(body);
+  else if (tasksView === 'notes') tasksRenderNotes(body);
+  else if (tasksView === 'staff') tasksRenderStaff(body);
+}
+function tasksVisible(list) {
+  if (!tasksMineOnly) return list;
+  const m = tasksMe();
+  if (!m) return list;
+  return list.filter((t) => t.assignee === m.id || t.createdBy === m.id);
+}
+function tasksRenderProg() {
+  const el = $('tkProg');
+  if (!el) return;
+  const m = tasksMe();
+  if (!m) { el.style.display = 'none'; return; }
+  const list = tasksVisible((tasksLive && tasksLive.tasks) || []);
+  const wk = tasksWeekKey();
+  const open = list.filter((t) => !tasksWeekDone(t)).length;
+  const total = list.length;
+  const pct = total ? Math.round(((total - open) / total) * 100) : 100;
+  el.style.display = 'block';
+  el.innerHTML =
+    '<div class="tk-prog-t"><span>' + escapeHtml(tl('weekOverall')) + '</span><span>' +
+    escapeHtml(tl('weekBar', { d: String(total - open), t: String(total) })) + ' · ' + pct + '%</span></div>' +
+    '<div class="tk-bar"><div class="tk-bar-i" style="width:' + pct + '%"></div></div>';
+}
+function tasksChips(t) {
+  const chips = [];
+  if (t.repeat === 'weekly') chips.push('<span class="tk-chip wk">🔁 ' + escapeHtml(tl('repeatWeekly')) + '</span>');
+  if (t.priority && t.priority !== 'normal') chips.push('<span class="tk-chip p-' + escapeHtml(t.priority) + '">' + escapeHtml(tasksPrioLbl(t.priority)) + '</span>');
+  if (t.stage) chips.push('<span class="tk-chip">' + escapeHtml(t.stage) + '</span>');
+  if (t.subject) chips.push('<span class="tk-chip">' + escapeHtml(t.subject) + '</span>');
+  if (t.due) chips.push('<span class="tk-chip">⏰ ' + escapeHtml(tl('dueOn', { d: t.due })) + '</span>');
+  return chips.join('');
+}
+function tasksMeta(t) {
+  const names = {};
+  ((tasksLive && tasksLive.staff) || []).forEach((s) => { names[s.id] = s.name; });
+  const asg = t.assignee ? (names[t.assignee] || t.assignee) : '';
+  return tl(asg ? 'to' : 'by', { n: asg || (t.createdByName || '') }) +
+    ' · ' + String(t.createdAt || '').slice(0, 10);
+}
+function tasksCardEl(t) {
+  const m = tasksMe();
+  const canM = tasksCanManage();
+  const own = !!(m && (t.assignee === m.id || t.createdBy === m.id));
+  const el = document.createElement('div');
+  el.className = 'tk-card' + (tasksWeekDone(t) && t.repeat !== 'weekly' ? ' is-done' : '');
+  let acts = '';
+  if (t.repeat === 'weekly') {
+    const done = (t.doneWeeks || []).indexOf(tasksWeekKey()) >= 0;
+    acts += '<button class="tk-b ' + (done ? '' : 'ok') + '" data-act="week" data-id="' + escapeHtml(t.id) + '">' +
+      (done ? '↺ ' + escapeHtml(tl('weekUndo')) : '✓ ' + escapeHtml(tl('weekDone'))) + '</button>';
+    const nW = (t.doneWeeks || []).length;
+    if (nW) acts += '<span class="tk-chip wk">' + escapeHtml(tl('streak', { n: String(nW) })) + '</span>';
+  } else {
+    if (t.status === 'todo' && (canM || own)) acts += '<button class="tk-b pri" data-act="move" data-id="' + escapeHtml(t.id) + '" data-st="doing">' + escapeHtml(tl('start')) + ' ←</button>';
+    if (t.status === 'doing' && (canM || own)) {
+      acts += '<button class="tk-b ok" data-act="move" data-id="' + escapeHtml(t.id) + '" data-st="done">✓ ' + escapeHtml(tl('finish')) + '</button>';
+      acts += '<button class="tk-b" data-act="move" data-id="' + escapeHtml(t.id) + '" data-st="todo">' + escapeHtml(tl('back')) + '</button>';
+    }
+    if (t.status === 'done' && (canM || own)) acts += '<button class="tk-b" data-act="move" data-id="' + escapeHtml(t.id) + '" data-st="doing">' + escapeHtml(tl('back')) + '</button>';
+  }
+  if (canM) {
+    acts += '<button class="tk-b" data-act="edit" data-id="' + escapeHtml(t.id) + '">✎</button>';
+    acts += '<button class="tk-b dng" data-act="del" data-id="' + escapeHtml(t.id) + '">🗑</button>';
+  }
+  el.innerHTML =
+    '<div class="tk-t">' + (tasksWeekDone(t) && t.repeat !== 'weekly' ? '✅ ' : '') + escapeHtml(t.title) + '</div>' +
+    (t.details ? '<div class="tk-d">' + escapeHtml(t.details) + '</div>' : '') +
+    '<div class="tk-chips">' + tasksChips(t) + '</div>' +
+    '<div class="tk-meta">' + escapeHtml(tasksMeta(t)) + '</div>' +
+    (acts ? '<div class="tk-acts">' + acts + '</div>' : '');
+  el.querySelectorAll('.tk-b[data-act]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const act = b.getAttribute('data-act');
+      const id = b.getAttribute('data-id');
+      const task = ((tasksLive && tasksLive.tasks) || []).find((x) => x.id === id);
+      if (!task) return;
+      if (act === 'move') tasksMove(task, b.getAttribute('data-st'));
+      else if (act === 'week') tasksWeekToggle(task);
+      else if (act === 'edit') tasksForm(task);
+      else if (act === 'del') tasksDelTask(task);
+    });
+  });
+  return el;
+}
+function tasksRenderBoard(body) {
+  const canM = tasksCanManage();
+  const list = tasksVisible((tasksLive && tasksLive.tasks) || []);
+  const wrap = document.createElement('div');
+  /* mine-only switch */
+  const seg = document.createElement('div');
+  seg.style.cssText = 'display:flex;gap:6px;margin-bottom:10px';
+  const bMine = document.createElement('button');
+  bMine.type = 'button';
+  bMine.className = 'tk-b' + (tasksMineOnly ? ' pri' : '');
+  bMine.textContent = tasksMineOnly ? '👤 ' + tl('mineOnly') : '👥 ' + tl('allTasks');
+  bMine.addEventListener('click', () => { tasksMineOnly = !tasksMineOnly; tasksRender(); });
+  seg.appendChild(bMine);
+  wrap.appendChild(seg);
+  /* weekly strip */
+  const wk = list.filter((t) => t.repeat === 'weekly');
+  if (wk.length) {
+    const hd = document.createElement('div');
+    hd.className = 'tk-col-h';
+    hd.style.margin = '0 2px 8px';
+    hd.textContent = '🔁 ' + tl('weeklyHd');
+    wrap.appendChild(hd);
+    wk.forEach((t) => wrap.appendChild(tasksCardEl(t)));
+    const gap = document.createElement('div');
+    gap.style.height = '10px';
+    wrap.appendChild(gap);
+  }
+  /* the 3 columns */
+  const cols = document.createElement('div');
+  cols.className = 'tk-cols';
+  [['todo', 'colTodo'], ['doing', 'colDoing'], ['done', 'colDone']].forEach((cd) => {
+    const col = document.createElement('div');
+    col.className = 'tk-col';
+    const items = list.filter((t) => t.repeat !== 'weekly' && t.status === cd[0]);
+    col.innerHTML = '<div class="tk-col-h"><span>' + escapeHtml(tl(cd[1])) + '</span><span class="tk-cnt">' + items.length + '</span></div>';
+    if (!items.length) {
+      const em = document.createElement('div');
+      em.className = 'tk-empty';
+      em.style.padding = '12px 4px';
+      em.textContent = tl('boardEmpty');
+      col.appendChild(em);
+    } else {
+      items.forEach((t) => col.appendChild(tasksCardEl(t)));
+    }
+    cols.appendChild(col);
+  });
+  wrap.appendChild(cols);
+  /* add button for managers */
+  if (canM) {
+    const fab = document.createElement('div');
+    fab.className = 'tk-fab';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'tk-b pri';
+    add.textContent = '＋ ' + tl('addTask');
+    add.addEventListener('click', () => tasksForm(null));
+    fab.appendChild(add);
+    wrap.appendChild(fab);
+  }
+  body.innerHTML = '';
+  body.appendChild(wrap);
+}
+function tasksMove(t, st) {
+  tasksPost({ action: 'taskmove', id: t.id, status: st }, tl('saved'));
+}
+function tasksWeekToggle(t) {
+  const wk = tasksWeekKey();
+  const done = (t.doneWeeks || []).indexOf(wk) < 0;
+  tasksPost({ action: 'taskweek', id: t.id, weekKey: wk, done: done }, tl('saved'));
+}
+function tasksDelTask(t) {
+  tasksConfirm(tl('delAsk'), tl('del'), async () => {
+    const ok = await tasksPost({ action: 'taskdel', id: t.id }, tl('delDone'));
+    return ok;
+  });
+}
+/* small confirm dialog in the app's own dlg style */
+function tasksConfirm(msg, okLbl, onOk) {
+  const old = $('tkCf');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'tkCf'; ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-alert"/></svg>' + escapeHtml(msg) + '</div>' +
+    '<div class="dlg-actions">' +
+      '<button id="tkCfOk" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(okLbl) + '</button>' +
+      '<button id="tkCfNo" class="btn2" type="button">' + escapeHtml(tl('cancel')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('tkCfOk').addEventListener('click', () => { close(); if (onOk) onOk(); });
+  $('tkCfNo').addEventListener('click', close);
+  ov.addEventListener('click', (eO) => { if (eO.target === ov) close(); });
+}
+
+/* ── task add / edit form ── */
+function tasksForm(edit) {
+  const m = tasksMe();
+  if (!m || !tasksCanManage()) { toast(tl('noPerm'), 'warn'); return; }
+  const old = $('tkForm');
+  if (old) old.remove();
+  const staff = (tasksLive && tasksLive.staff) || [];
+  const stages = (tasksLive && tasksLive.stages) || [];
+  const subjects = (tasksLive && tasksLive.subjects) || [];
+  const ov = document.createElement('div');
+  ov.id = 'tkForm'; ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  const sel = (arr, val, noneLbl) => {
+    let h = '<option value="">' + escapeHtml(noneLbl) + '</option>';
+    arr.forEach((x) => { h += '<option value="' + escapeHtml(x.id || x) + '"' + (val === (x.id || x) ? ' selected' : '') + '>' + escapeHtml(x.name || x) + '</option>'; });
+    return h;
+  };
+  const t0 = edit || {};
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-plus"/></svg>' + escapeHtml(edit ? tl('editTask') : tl('addTask')) + '</div>' +
+    '<div class="tk-form">' +
+      '<label>' + escapeHtml(tl('fTitle')) + '<input id="tkfT" maxlength="120" placeholder="' + escapeHtml(tl('fTitlePh')) + '" value="' + escapeHtml(t0.title || '') + '"></label>' +
+      '<label>' + escapeHtml(tl('fDetails')) + '<textarea id="tkfD" maxlength="800">' + escapeHtml(t0.details || '') + '</textarea></label>' +
+      '<label>' + escapeHtml(tl('fAssignee')) + '<select id="tkfA">' + sel(staff, t0.assignee, tl('fNone')) + '</select></label>' +
+      '<label>' + escapeHtml(tl('fStage')) + '<select id="tkfS">' + sel(stages, t0.stage, tl('fAll')) + '</select></label>' +
+      '<label>' + escapeHtml(tl('fSubject')) + '<select id="tkfSu">' + sel(subjects, t0.subject, tl('fAll')) + '</select></label>' +
+      '<label>' + escapeHtml(tl('fRepeat')) + '<select id="tkfR">' +
+        '<option value="none"' + (t0.repeat !== 'weekly' ? ' selected' : '') + '>' + escapeHtml(tl('fNo')) + '</option>' +
+        '<option value="weekly"' + (t0.repeat === 'weekly' ? ' selected' : '') + '>' + escapeHtml(tl('fYes')) + '</option></select></label>' +
+      '<label>' + escapeHtml(tl('fPrio')) + '<select id="tkfP">' +
+        ['normal', 'high', 'urgent'].map((p) => '<option value="' + p + '"' + ((t0.priority || 'normal') === p ? ' selected' : '') + '>' + escapeHtml(tasksPrioLbl(p)) + '</option>').join('') +
+        '</select></label>' +
+      '<label>' + escapeHtml(tl('fDue')) + '<input id="tkfDt" type="date" dir="ltr" value="' + escapeHtml(t0.due || '') + '"></label>' +
+    '</div>' +
+    '<div class="dlg-actions">' +
+      '<button id="tkfOk" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(tl('save')) + '</button>' +
+      '<button id="tkfNo" class="btn2" type="button">' + escapeHtml(tl('cancel')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('tkfNo').addEventListener('click', close);
+  ov.addEventListener('click', (eO) => { if (eO.target === ov) close(); });
+  $('tkfOk').addEventListener('click', async () => {
+    const title = String($('tkfT').value || '').trim();
+    if (!title) { toast(tl('needTitle'), 'warn'); return; }
+    const payload = {
+      action: edit ? 'taskedit' : 'taskadd',
+      title: title,
+      details: String($('tkfD').value || '').trim(),
+      assignee: String($('tkfA').value || ''),
+      stage: String($('tkfS').value || ''),
+      subject: String($('tkfSu').value || ''),
+      repeat: String($('tkfR').value || 'none'),
+      priority: String($('tkfP').value || 'normal'),
+      due: String($('tkfDt').value || '')
+    };
+    if (edit) payload.id = edit.id;
+    const okB = $('tkfOk');
+    okB.disabled = true;
+    const r = await notifyPost(Object.assign({ code: notifTeacherId() }, payload));
+    okB.disabled = false;
+    if (r && (r.ok || r.saved)) { close(); toast(tl('saved'), 'ok'); tasksLoad(true); }
+    else toast(((r && r.error) || tl('savedErr')) + '', 'er');
+  });
+  setTimeout(() => { try { $('tkfT').focus(); } catch (e) {} }, 150);
+}
+
+/* ── weekly progress view ── */
+function tasksRenderWeek(body) {
+  const list = tasksVisible((tasksLive && tasksLive.tasks) || []);
+  const wrap = document.createElement('div');
+  const d0 = tasksWeekKey().slice(1);
+  const hd = document.createElement('div');
+  hd.className = 'tk-col-h';
+  hd.style.margin = '0 2px 8px';
+  hd.textContent = '📅 ' + tl('weekHd') + ' — ' + tl('weekOf', { d: d0 });
+  wrap.appendChild(hd);
+  if (!list.length) {
+    const em = document.createElement('div');
+    em.className = 'tk-empty';
+    em.textContent = tl('weekEmpty');
+    wrap.appendChild(em);
+  } else {
+    /* per-teacher rows */
+    const per = {};
+    list.forEach((t) => {
+      const key = t.assignee || t.createdBy || '—';
+      if (!per[key]) per[key] = { done: 0, total: 0 };
+      per[key].total++;
+      if (tasksWeekDone(t)) per[key].done++;
+    });
+    const subHd = document.createElement('div');
+    subHd.className = 'tk-col-h';
+    subHd.style.margin = '2px 2px 8px';
+    subHd.textContent = tl('byTeacher');
+    wrap.appendChild(subHd);
+    const names = {};
+    ((tasksLive && tasksLive.staff) || []).forEach((s) => { names[s.id] = s.name; });
+    Object.keys(per).sort((a, b) => per[b].done - per[a].done).forEach((id) => {
+      const r = per[id];
+      const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+      const row = document.createElement('div');
+      row.className = 'tk-week-row';
+      row.innerHTML =
+        '<span class="tk-week-n">' + escapeHtml(names[id] || (id === '—' ? tl('unassigned') : id)) + '</span>' +
+        '<span class="tk-week-bar"><span class="tk-bar" style="display:block"><span class="tk-bar-i" style="display:block;width:' + pct + '%"></span></span></span>' +
+        '<span class="tk-week-c">' + escapeHtml(tl('weekBar', { d: String(r.done), t: String(r.total) })) + '</span>';
+      wrap.appendChild(row);
+    });
+    /* per-stage rows */
+    const stages = {};
+    list.forEach((t) => {
+      const key = t.stage || '—';
+      if (!stages[key]) stages[key] = { done: 0, total: 0 };
+      stages[key].total++;
+      if (tasksWeekDone(t)) stages[key].done++;
+    });
+    const sHd = document.createElement('div');
+    sHd.className = 'tk-col-h';
+    sHd.style.margin = '12px 2px 8px';
+    sHd.textContent = tl('byStage');
+    wrap.appendChild(sHd);
+    Object.keys(stages).sort().forEach((stg) => {
+      const r = stages[stg];
+      const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+      const row = document.createElement('div');
+      row.className = 'tk-week-row';
+      row.innerHTML =
+        '<span class="tk-week-n">' + escapeHtml(stg === '—' ? tl('fAll') : stg) + '</span>' +
+        '<span class="tk-week-bar"><span class="tk-bar" style="display:block"><span class="tk-bar-i" style="display:block;width:' + pct + '%"></span></span></span>' +
+        '<span class="tk-week-c">' + escapeHtml(tl('weekBar', { d: String(r.done), t: String(r.total) })) + '</span>';
+      wrap.appendChild(row);
+    });
+    const hint = document.createElement('div');
+    hint.className = 'set-note';
+    hint.style.marginTop = '8px';
+    hint.textContent = '🔁 ' + tl('weekNext');
+    wrap.appendChild(hint);
+  }
+  body.innerHTML = '';
+  body.appendChild(wrap);
+}
+
+/* ── rules & notes view ── */
+function tasksRenderNotes(body) {
+  const canM = tasksCanManage();
+  const m = tasksMe();
+  const list = ((tasksLive && tasksLive.notes) || []).slice()
+    .sort((a, b) => (a.kind === 'rule' ? 0 : 1) - (b.kind === 'rule' ? 0 : 1) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  const wrap = document.createElement('div');
+  if (!list.length) {
+    const em = document.createElement('div');
+    em.className = 'tk-empty';
+    em.textContent = tl('notesEmpty');
+    wrap.appendChild(em);
+  } else {
+    const audLbl = (n) => {
+      const a = String(n.audience || 'all');
+      if (a === 'all') return tl('audAllS');
+      if (a === 'supervisors') return tl('audSupS');
+      if (a === 'teachers') return tl('audTeachS');
+      if (a.indexOf('id:') === 0) {
+        const want = a.slice(3);
+        const s = ((tasksLive && tasksLive.staff) || []).find((x) => x.id === want);
+        return s ? s.name : want;
+      }
+      return a;
+    };
+    list.forEach((n) => {
+      const el = document.createElement('div');
+      el.className = 'tk-note' + (n.kind === 'rule' ? ' rule' : '');
+      const canDel = tasksIsAdmin() || (m && n.authorId === m.id);
+      el.innerHTML =
+        '<div class="tk-chips" style="margin:0 0 5px">' +
+          '<span class="tk-chip' + (n.kind === 'rule' ? ' aud' : '') + '">' + (n.kind === 'rule' ? '📌 ' + escapeHtml(tl('fRule')) : '📝 ' + escapeHtml(tl('fNote'))) + '</span>' +
+          '<span class="tk-chip">👤 ' + escapeHtml(audLbl(n)) + '</span>' +
+        '</div>' +
+        '<div class="tk-t" style="font-size:.86rem">' + escapeHtml(n.text) + '</div>' +
+        '<div class="tk-meta">' + escapeHtml(n.authorName || '') + ' · ' + escapeHtml(String(n.createdAt || '').slice(0, 10)) + '</div>' +
+        (canDel ? '<div class="tk-acts"><button class="tk-b dng" data-del="' + escapeHtml(n.id) + '">🗑 ' + escapeHtml(tl('del')) + '</button></div>' : '');
+      const db = el.querySelector('[data-del]');
+      if (db) db.addEventListener('click', () => {
+        tasksConfirm(tl('noteDelAsk'), tl('del'), async () => {
+          const r = await notifyPost({ code: notifTeacherId(), action: 'notedel', id: n.id });
+          if (r && (r.ok || r.saved)) { toast(tl('noteDelDone'), 'ok'); tasksLoad(true); }
+          else toast(((r && r.error) || tl('savedErr')) + '', 'er');
+        });
+      });
+      wrap.appendChild(el);
+    });
+  }
+  if (canM) {
+    const fab = document.createElement('div');
+    fab.className = 'tk-fab';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'tk-b pri';
+    add.textContent = '＋ ' + tl('addNote');
+    add.addEventListener('click', () => tasksNoteForm());
+    fab.appendChild(add);
+    wrap.appendChild(fab);
+  }
+  body.innerHTML = '';
+  body.appendChild(wrap);
+}
+function tasksNoteForm() {
+  const m = tasksMe();
+  if (!m || !tasksCanManage()) { toast(tl('noPerm'), 'warn'); return; }
+  const old = $('tkNoteF');
+  if (old) old.remove();
+  const staff = (tasksLive && tasksLive.staff) || [];
+  const ov = document.createElement('div');
+  ov.id = 'tkNoteF'; ov.className = 'dlg-ov';
+  const card = document.createElement('div');
+  card.className = 'dlg-card';
+  card.innerHTML =
+    '<div class="dlg-title"><svg class="ic"><use href="#i-book"/></svg>' + escapeHtml(tl('addNote')) + '</div>' +
+    '<div class="tk-form">' +
+      '<label>' + escapeHtml(tl('fKind')) + '<select id="tknK">' +
+        '<option value="rule">' + escapeHtml(tl('fRule')) + '</option>' +
+        '<option value="note">' + escapeHtml(tl('fNote')) + '</option></select></label>' +
+      '<label>' + escapeHtml(tl('fAudience')) + '<select id="tknA">' +
+        '<option value="all">' + escapeHtml(tl('audAll')) + '</option>' +
+        '<option value="supervisors">' + escapeHtml(tl('audSup')) + '</option>' +
+        '<option value="teachers">' + escapeHtml(tl('audTeach')) + '</option>' +
+        '<option value="_one">' + escapeHtml(tl('audOne')) + '</option></select></label>' +
+      '<label id="tknTWrap" style="display:none">' + escapeHtml(tl('fPickTeacher')) + '<select id="tknT">' +
+        staff.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name || s.id) + '</option>').join('') +
+        '</select></label>' +
+      '<label>' + escapeHtml(tl('fText')) + '<textarea id="tknX" maxlength="600" placeholder="' + escapeHtml(tl('fTextPh')) + '"></textarea></label>' +
+    '</div>' +
+    '<div class="dlg-actions">' +
+      '<button id="tknOk" class="btn2 primary" type="button" style="flex:1">' + escapeHtml(tl('save')) + '</button>' +
+      '<button id="tknNo" class="btn2" type="button">' + escapeHtml(tl('cancel')) + '</button>' +
+    '</div>';
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => { try { ov.remove(); } catch (e) {} };
+  $('tknNo').addEventListener('click', close);
+  ov.addEventListener('click', (eO) => { if (eO.target === ov) close(); });
+  $('tknA').addEventListener('change', () => {
+    const w = $('tknTWrap');
+    if (w) w.style.display = $('tknA').value === '_one' ? 'flex' : 'none';
+  });
+  $('tknOk').addEventListener('click', async () => {
+    const text = String($('tknX').value || '').trim();
+    if (!text) { toast(tl('needText'), 'warn'); return; }
+    let audience = String($('tknA').value || 'all');
+    if (audience === '_one') audience = 'id:' + String($('tknT').value || '');
+    const r = await notifyPost({
+      code: notifTeacherId(), action: 'noteadd',
+      kind: String($('tknK').value || 'note'), text: text, audience: audience
+    });
+    if (r && (r.ok || r.saved)) { close(); toast(tl('saved'), 'ok'); tasksLoad(true); }
+    else toast(((r && r.error) || tl('savedErr')) + '', 'er');
+  });
+  setTimeout(() => { try { $('tknX').focus(); } catch (e) {} }, 150);
+}
+
+/* ── roles manager (admins only) ── */
+function tasksRenderStaff(body) {
+  if (!tasksIsAdmin()) {
+    body.innerHTML = '<div class="tk-empty">' + escapeHtml(tl('noPerm')) + '</div>';
+    return;
+  }
+  const staff = (tasksLive && tasksLive.staff) || [];
+  const wrap = document.createElement('div');
+  const intro = document.createElement('div');
+  intro.className = 'set-note';
+  intro.style.marginBottom = '10px';
+  intro.textContent = tl('staffIntro');
+  wrap.appendChild(intro);
+  if (!staff.length) {
+    const em = document.createElement('div');
+    em.className = 'tk-empty';
+    em.textContent = tl('staffEmpty');
+    wrap.appendChild(em);
+  } else {
+    staff.forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'tk-week-row';
+      row.style.alignItems = 'flex-start';
+      row.style.flexWrap = 'wrap';
+      const role = s.role === 'admin' ? 'admin'
+        : (s.role === 'gsup' || s.role === 'ssup') ? s.role : 'teacher';
+      row.innerHTML =
+        '<span class="tk-week-n" style="flex:1 1 100%"><b>' + escapeHtml(s.name || s.id) + '</b>' +
+        ' <small dir="ltr" style="opacity:.7">' + escapeHtml(s.id) + '</small>' +
+        (s.role === 'admin' ? ' <span class="tk-role">' + escapeHtml(tl('roleAdmin')) + '</span>' : '') + '</span>' +
+        '<select data-staff="' + escapeHtml(s.id) + '" data-f="role" style="flex:1;min-width:130px;font:inherit;padding:7px;border:1.5px solid var(--bd);border-radius:10px;background:var(--b3);color:var(--t0)"' +
+          (s.role === 'admin' ? ' disabled' : '') + '>' +
+          '<option value="teacher"' + (role === 'teacher' ? ' selected' : '') + '>' + escapeHtml(tl('roleTeacher')) + '</option>' +
+          '<option value="gsup"' + (role === 'gsup' ? ' selected' : '') + '>' + escapeHtml(tl('roleGsup')) + '</option>' +
+          '<option value="ssup"' + (role === 'ssup' ? ' selected' : '') + '>' + escapeHtml(tl('roleSsup')) + '</option>' +
+        '</select>' +
+        '<input data-staff="' + escapeHtml(s.id) + '" data-f="stages" dir="ltr" placeholder="' + escapeHtml(tl('staffStagesPh')) + '" value="' + escapeHtml((s.stages || []).join(',')) + '" style="flex:1;min-width:120px;font:inherit;padding:7px;border:1.5px solid var(--bd);border-radius:10px;background:var(--b3);color:var(--t0)">' +
+        '<input data-staff="' + escapeHtml(s.id) + '" data-f="subjects" dir="ltr" placeholder="' + escapeHtml(tl('staffSubjectsPh')) + '" value="' + escapeHtml((s.subjects || []).join(',')) + '" style="flex:1;min-width:120px;font:inherit;padding:7px;border:1.5px solid var(--bd);border-radius:10px;background:var(--b3);color:var(--t0)">';
+      wrap.appendChild(row);
+    });
+    const fab = document.createElement('div');
+    fab.className = 'tk-fab';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'tk-b pri';
+    save.textContent = '💾 ' + tl('staffSave');
+    save.addEventListener('click', async () => {
+      const rows = [];
+      wrap.querySelectorAll('[data-staff]').forEach((inp) => {
+        const id = inp.getAttribute('data-staff');
+        const f = inp.getAttribute('data-f');
+        let r = rows.find((x) => x.id === id);
+        if (!r) { r = { id: id }; rows.push(r); }
+        r[f] = String(inp.value || '').trim();
+      });
+      const out = rows.map((r) => ({
+        id: r.id,
+        taskRole: r.role || 'teacher',
+        stages: r.stages || '',
+        subjects: r.subjects || ''
+      })).filter((r) => r.taskRole === 'gsup' || r.taskRole === 'ssup');
+      save.disabled = true;
+      const res = await notifyPost({ code: notifTeacherId(), action: 'staffsave', rows: out });
+      save.disabled = false;
+      if (res && (res.ok || res.saved)) { toast(tl('staffSaved'), 'ok'); tasksLoad(true); }
+      else toast(((res && res.error) || tl('savedErr')) + '', 'er');
+    });
+    fab.appendChild(save);
+    wrap.appendChild(fab);
+  }
+  body.innerHTML = '';
+  body.appendChild(wrap);
+}
+
+/* the ONE home entry */
+wire('tasksBtn', 'click', tasksOpen);

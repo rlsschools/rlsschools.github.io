@@ -69,10 +69,10 @@
   <div class="card">
     <p><b>Quick summary.</b> RLS Uploader is an internal school tool for the teachers and staff of
     <b>RLS Schools</b>. It sends files to the school's own Google Drive, delivers class-reminder
-    notifications, shows each teacher their weekly timetable, and lets each teacher add that
-    timetable to their <b>own Google Calendar</b> through Google's own public event links and a
-    calendar file built on the teacher's device — <b>without the App ever connecting to the
-    teacher's Google account</b>. We collect only what is needed to run exactly those features:
+    notifications, shows each teacher their weekly timetable, and lets each teacher sync that
+    timetable to their <b>own Google Calendar</b> through the school's helper page, where Google
+    itself asks for the teacher's consent — <b>the teacher always confirms every sync inside
+    Google</b>. We collect only what is needed to run exactly those features:
     <b>the files you choose to send</b>, <b>your teacher code and name</b> and <b>your notification
     subscription identifiers</b>. We never sell data, we never show advertising, and we do not track
     you across other websites or apps.</p>
@@ -206,41 +206,33 @@
   </div>
 
   <div class="card" id="gdata">
-    <h2>5a. Google Calendar — how classes are added (no Google account access)</h2>
-    <p>The App lets each teacher put their weekly classes into <b>their own Google Calendar</b>. It
-    does this with Google's <b>own public event links</b> and a calendar file built on the teacher's
-    device — the App itself <b>never connects to your Google account, never requests any Google
-    OAuth scope, and never reads or writes calendar data</b>. This section explains exactly what
-    happens, in line with the Google API Services User Data Policy
+    <h2>5a. Google Calendar sync — what touches your Google account</h2>
+    <p>Each teacher can put their weekly classes into <b>their own Google Calendar</b> using the
+    school’s sync helper. The sync is <b>manual and confirmed by the teacher</b>: nothing is
+    written without the teacher pressing the sync button and approving Google’s own consent
+    screen. This section explains exactly what happens, in line with the Google API Services
+    User Data Policy
     (<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Limited Use requirements</a>).</p>
-    <h3>Method 1 — official Google Calendar event links (the “Add” buttons)</h3>
+    <h3>How the sync works</h3>
     <ul>
-      <li>When you press <b>Add</b> next to a class, your browser opens Google's own page
-        (<code>calendar.google.com</code>) with that class prefilled — title, time and a weekly
-        repeat. You press <b>Save</b> there, inside Google, signed in as you. Google decides whether
-        the event is kept, and only your own account holds it.</li>
-      <li>The request goes from your browser straight to Google. The App's servers never see it, the
-        App never receives your Google identity, and the App cannot read anything from your
-        calendar afterwards.</li>
-      <li>The class details sent in the link are only what you already see in the App: subject,
-        class name, weekday and start time.</li>
+      <li>You press «Sync calendar now» in the App. The App asks the school server for a personal
+        one-time link (your teacher code + a token) and opens the school’s helper page.</li>
+      <li>On that page Google itself shows the account chooser and the consent screen. <b>You pick
+        your own account and press Allow there, inside Google</b> — the App never sees your
+        password and never receives your Google credentials.</li>
+      <li>The helper creates and updates events in a dedicated “RLS Smart Timetable” calendar in
+        YOUR account. The events belong to you; the school keeps no copies of your calendar.</li>
+      <li>The helper’s access lives in your own Google session — the school’s servers store no
+        OAuth tokens. The App keeps only a small sync record on your phone (teacher code +
+        timetable fingerprint) so it can tell you when the timetable changed and a re-sync is due.</li>
     </ul>
-    <h3>Method 2 — a calendar file (.ics) built on your device</h3>
+    <h3>What Google user data is accessed</h3>
     <ul>
-      <li>The App can build a standard calendar file with your weekly classes (each repeating weekly
-        with an alert) in your browser. You add it yourself with the share sheet, the Files app or
-        your calendar's own import — on iOS the file goes straight from the share sheet into the
-        Calendar app.</li>
-      <li>The file is created and stays on your device; it is <b>never uploaded</b> to the App, the
-        school or anyone else.</li>
-    </ul>
-    <h3>What Google user data the App accesses</h3>
-    <ul>
-      <li><b>None.</b> No Google OAuth scope is requested at any point. The App cannot list, read,
-        change or delete your calendar events, and it never learns your Google account identity.</li>
-      <li>To remove a class from your calendar later, you delete it like any event you created
-        yourself — the App has no calendar access, so nothing it holds can ever be used against
-        your calendar.</li>
+      <li>Only what you approve on Google’s consent screen: the permission to manage events in
+        your own calendar, used to create and update the class series — nothing else.</li>
+      <li>Removing the sync is one tap: the App’s remove page deletes every tagged event, and you
+        can revoke the helper’s access any time at
+        <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
     </ul>
   </div>
 
@@ -411,39 +403,28 @@
     بياناتك.</p>
   </div>
 
-  <div class="card ar">
-    <h2>4أ. تقويم Google — كيف تُضاف الحصص (دون الوصول إلى حسابك)</h2>
-    <p>يتيح التطبيق لكل معلم وضع حصصه الأسبوعية في <b>تقويم Google الخاص به</b>. يتم ذلك عبر
-    <b>روابط الأحداث العامة الرسمية من Google</b> وملف تقويم يُبنى على جهاز المعلم — والتطبيق نفسه
-    <b>لا يتصل بحسابك في Google إطلاقًا، ولا يطلب أي صلاحية OAuth من Google، ولا يقرأ أو يكتب بيانات
-    التقويم بنفسه</b>. يوضح هذا القسم ما يحدث بالضبط، بما يتوافق مع سياسة استخدام بيانات مستخدمي
-    خدمات Google API
+    <div class="card ar">
+    <h2>4أ. مزامنة تقويم Google — ما الذي يلمس حسابك؟</h2>
+    <p>يستطيع كل معلم وضع حصصه الأسبوعية في <b>تقويم Google الخاص به</b> عبر صفحة المساعد التابعة للمدرسة.
+    المزامنة <b>يدوية وبتأكيد المعلم</b>: لا يُكتب شيء دون ضغط المعلم على زر المزامنة وموافقته على شاشة السماح الخاصة ب Google.
+    يوضح هذا القسم ما يحدث بالضبط، بما يتوافق مع سياسة استخدام بيانات مستخدمي خدمات Google API
     (<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">متطلبات الاستخدام المحدود</a>).</p>
-    <h3>الطريقة 1 — روابط أحداث تقويم Google الرسمية (أزرار «إضافة»)</h3>
+    <h3>كيف تعمل المزامنة</h3>
     <ul>
-      <li>عند الضغط على <b>«إضافة»</b> بجانب حصة، يفتح متصفحك صفحة Google نفسها
-        (<code>calendar.google.com</code>) والحصة جاهزة فيها — الاسم والوقت والتكرار الأسبوعي. اضغط
-        <b>«حفظ»</b> هناك داخل Google وأنت مسجّل بحسابك. القرار بقاء الموعد قرارك أنت، والموعد يبقى
-        في حسابك أنت فقط.</li>
-      <li>الطلب ينتقل من متصفحك إلى Google مباشرة. سيرفرات التطبيق لا تراه أبدًا، والتطبيق لا يتلقى
-        هوية حسابك في Google، ولا يستطيع قراءة أي شيء من تقويمك بعد ذلك.</li>
-      <li>البيانات المرسلة في الرابط هي فقط ما تراه في التطبيق أصلًا: المادة، الفصل، اليوم، ووقت
-        البداية.</li>
+      <li>تضغط «مزامنة التقويم الآن» في التطبيق، فيطلب التطبيق رابطًا شخصيًا لمرة واحدة من سيرفر المدرسة (كودك + رمز)
+        ويفتح صفحة المساعد.</li>
+      <li>على تلك الصفحة تعرض Google نفسها شاشة اختيار الحساب وشاشة السماح. <b>أنت من يختار حسابه ويضغط «السماح» داخل Google</b>
+        — التطبيق لا يرى كلمة المرور أبدًا ولا يستلم أي بيانات دخول خاصة بك.</li>
+      <li>ينشئ المساعد المواعيد ويحدثها في تقويم مخصص باسم «RLS Smart Timetable» داخل حسابك أنت.
+        المواعيد ملكك وحدك، والمدرسة لا تحتفظ بنسخة من تقويمك.</li>
+      <li>صلاحية المساعد تبتان في جلستك الخاصة ب Google — سيرفرات المدرسة لا تخزن أي رموز OAuth.
+        يحفظ التطبيق على هاتفك سجل مزامنة صغيرًا فقط (الكود + بصمة الجدول) ليخبرك عندما تتغير الجدول وتلزم إعادة المزامنة.</li>
     </ul>
-    <h3>الطريقة 2 — ملف تقويم (.ics) يُبنى على جهازك</h3>
+    <h3>ما الذي يُستخدم من بيانات Google</h3>
     <ul>
-      <li>يستطيع التطبيق بناء ملف تقويم قياسي بحصصك الأسبوعية (كل حصة تتكرر أسبوعيًا مع تنبيه) داخل
-        متصفحك. تضيفه بنفسك عبر قائمة المشاركة أو تطبيق «الملفات» أو الاستيراد من التقويم نفسه — وعلى
-        آيفون ينتقل الملف مباشرة من قائمة المشاركة إلى تطبيق التقويم.</li>
-      <li>الملف يُنشأ ويبقى على جهازك؛ وهو <b>لا يُرفع إطلاقًا</b> إلى التطبيق أو المدرسة أو أي طرف
-        آخر.</li>
-    </ul>
-    <h3>ما نصل إليه من بيانات Google للمستخدم</h3>
-    <ul>
-      <li><b>لا شيء.</b> لا تُطلب أي صلاحية OAuth من Google في أي مرحلة. التطبيق لا يستطيع عرض أو
-        قراءة أو تعديل أو حذف مواعيد تقويمك، ولا يعرف هوية حسابك في Google أبدًا.</li>
-      <li>لحذف حصة من تقويمك لاحقًا، احذفها مثل أي موعد أنشأته بنفسك — فلا وصول للتطبيق إلى تقويمك
-        أصلًا، ولا حاجة لأي وصول.</li>
+      <li>فقط ما توافق عليه على شاشة السماح: إدارة المواعيد في تقويمك الخاص لإنشاء اساتر الحصص وتحديثها — ولا شيء غير ذلك.</li>
+      <li>إزالة المزامنة بضغطة واحدة: صفحة الإزالة تحذف كل مواعيد التطبيق، ويمكنك سحب الصلاحية في أي وقت من
+        <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
     </ul>
   </div>
 

@@ -1836,6 +1836,15 @@
         <svg class="ic ext"><use href="#i-clock"/></svg>
       </button>
 
+      <!-- v4.1.0: SCHOOL TASKS — the Trello-like workflow station
+           (tasks · weekly progress · repeating tasks · rules & notes ·
+           supervisors roles). One tap from home like My schedule. -->
+      <button class="portal-btn focus-hide" id="tasksBtn" type="button">
+        <svg class="ic"><use href="#i-check"/></svg>
+        <span class="pt"><span id="tasksLbl">School tasks</span><small class="ps" id="tasksSub">Tasks · notes · weekly progress</small></span>
+        <svg class="ic ext"><use href="#i-check"/></svg>
+      </button>
+
       <p class="lbl focus-hide" id="step1Lbl"><span class="step-tag">1</span>Choose where to upload</p>
 
     <!-- ─────────── SCHOOL VIEW ─────────── -->
@@ -2245,26 +2254,18 @@
                  The three reminder numbers are edited ON THE SYNC PAGE now
                  (the helper's «تنبيهات الحصص» boxes right before Confirm),
                  and the server remembers them per teacher — one place only. -->
-            <div id="calUpdBanner" class="rb-warn" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px">
-              <div id="calUpdTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
-              <button class="btn2" id="calUpdBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="calUpdLbl">Update calendar alarms</span></button>
-            </div>
+            <!-- v4.1.0 — REMOVED: the legacy ICS banner + «Add my classes
+                 — one small file» button + the hidden legacy remove box.
+                 The card is now SYNC-ONLY: the resync banner, the reminder
+                 rule line and the calendar settings button. -->
             <!-- v2.7.0 — calendar SYNC resync banner: the timetable changed
                  since the last helper sync → tell the teacher to re-sync -->
             <div id="calSyncBanner" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--or)">
               <div id="calSyncTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
               <button class="btn2 primary" id="calSyncBannerGo" type="button"><svg class="ic"><use href="#i-cal"/></svg> <span id="calSyncBannerLbl">Re-sync now</span></button>
             </div>
-            <button class="btn2 primary" id="icsBtn" type="button" style="margin-top:10px;width:100%"><svg class="ic"><use href="#i-download"/></svg> <span id="icsLbl">Add my classes — one small file</span></button>
-            <div class="set-note" id="calRulesNote" style="margin-top:4px;font-weight:700"></div>
+            <div class="set-note" id="calRulesNote" style="margin-top:10px;font-weight:700"></div>
             <button class="btn2" id="gcalBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-cal"/></svg> <span id="gcalLbl">Calendar settings &amp; alarms</span></button>
-            <!-- v4.0.2 — the legacy ICS remove lives in a hidden box: it
-                 only shows for phones that actually imported the old
-                 file (the Google-sync path has its own remove guide) -->
-            <div id="calLegacyIcsBox" style="display:none">
-              <button class="btn2" id="calRemoveBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-trash"/></svg> <span id="calRemoveLbl">Remove all my class alarms</span></button>
-              <div class="set-note" id="calRemoveNote" style="margin-top:6px"></div>
-            </div>
           </div>
         </div>
       </div>
@@ -2315,7 +2316,7 @@
           <!-- v2.2.0 — OFF DAYS: one date = no session notifications for ANYONE -->
           <div class="set-card" id="admOffBox" style="background:var(--acc-soft)">
             <div class="set-hd"><svg class="ic"><use href="#i-cal"/></svg><span id="admOffHd">Off days</span></div>
-            <div class="set-note" id="admOffIntro">Mark a day off and every class reminder for everyone stops: the phones' own alarms, the calendar file and the school pushes.</div>
+            <div class="set-note" id="admOffIntro">Mark a day off and every class reminder for everyone stops: the phones' own alarms and the school pushes.</div>
             <label class="nf-lbl" id="admOffDateLbl" style="margin-top:8px">Off day</label>
             <input type="date" id="admOffDate" dir="ltr">
             <input type="text" id="admOffNoteIn" maxlength="60" placeholder="Note (optional) — e.g. Eid holiday" style="margin-top:6px">
@@ -2444,9 +2445,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '4.0.4';
+  window.__HTML_VER = '4.1.0';
 </script>
-<script src="/app.js?v=64"></script>
+<script src="/app.js?v=65"></script>
 </body>
 </html>
 
