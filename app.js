@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.1.2';
+const APP_VERSION   = '4.1.3';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -11766,7 +11766,35 @@ wire('uploadBtn', 'click', async () => {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   v4.1.2 — SCHOOL TASKS STATION «مهام المدرسة» — the FULL-SCREEN pro Trello
+   v4.1.3 — SCHOOL TASKS STATION «مهام المدرسة» — the FULL-SCREEN pro Trello
+   (WHAT CHANGED IN v4.1.3 — the school tested the station on PHONES:)
+     • THE INVISIBLE-DIALOG FIX — every tasks dialog (task editor, note
+       editor, detail sheet, confirm) used .dlg-ov at z-index:95, UNDER the
+       station's z-index:140 → on phones it read as «the keyboard opened
+       but nothing showed». They now ride .tk-ov (z-index:150) ABOVE the
+       station, become BOTTOM SHEETS on small screens, and no longer
+       autofocus (no keyboard popping over an invisible dialog).
+     • GRID + LIST VIEWS — the board gets a view toggle: الأعمدة (Trello
+       columns) / الشبكة (responsive card grid) / القائمة (compact rows
+       with a quick done-circle). The choice is remembered on the phone.
+     • COMPACT FILTERS — the filter bar no longer eats the screen: one row
+       (search + view toggle + ⚙ filters button with an active-count
+       badge); the chips/selects live in a small DROPDOWN PANEL, and active
+       filters show as one removable ✕ chip row. The search box is never
+       rebuilt while filtering (focus stays).
+     • SUPER-FLEXIBLE MULTI-ASSIGN — the editor's assignee section becomes
+       a PICKER: multi-select chips for المعلمون / المراحل / الصفوف /
+       المواد with a live «سيُنشأ N بطاقة لـ M معلم» preview. Classes and
+       stages resolve their teachers from the payload's teach triples
+       (class → subject → teacher, straight from the Timetable sheet),
+       subjects multiply per teacher, everything dedupes and posts as
+       targets:[[assignee, stage, subject], …] — the server re-checks and
+       fans out one card per combo (cap 60). One pick = many cards.
+   v4.1.2 legacy notes: FULL SCREEN station (own header/back, scroll lock);
+     COLOR 8-palette auto+swatches (Tasks!Color column); FILTERS (search,
+     subjects, stages, assignee, priority, weekly, mine, reset, count);
+     DASHBOARD (ring, tiles, stage/teacher bars, supervision chain);
+     DETAIL SHEET; GUIDE TAB with 10 lazy screenshots.
    ═══════════════════════════════════════════════════════════════════════════
    WHAT CHANGED IN v4.1.2 (the school asked for a SUPER-PRO Trello):
      • FULL SCREEN — the station is no longer a modal: it opens as its own
@@ -11787,7 +11815,7 @@ wire('uploadBtn', 'click', async () => {
      • GUIDE TAB «الدليل بالصور» — the 10 step-by-step screenshots
        (guide/tasks/1..10.jpg), each collapsed, tap to expand (lazy-loaded).
    DATA — same one GET (action=taskboard) + small POSTs; the API is
-   unchanged, only additive (color). Auth/roles stay server-enforced.
+   additive only (color + teach + targets). Auth/roles stay server-enforced.
    i18n is self-contained (TASK_L) so the main STR dictionaries stay put. */
 /* ═════════════════════════════════════════════════════════════════════════ */
 
@@ -11796,6 +11824,16 @@ const TASKS_FLS = 'rls_pwa_tasks_filters_v1';
 let tasksLive = null;            /* the last board payload (cached too) */
 let tasksView = 'board';         /* board | week | dash | notes | staff | guide */
 let tasksMineOnly = false;
+
+/* v4.1.3 — the board view mode: الأعمدة | الشبكة | القائمة (remembered) */
+const TASKS_VLS = 'rls_pwa_tasks_vmode_v1';
+let tasksVMode = 'board';
+function tasksVMGet() {
+  try { const v = localStorage.getItem(TASKS_VLS); if (v === 'grid' || v === 'list' || v === 'board') tasksVMode = v; } catch (eV) {}
+  return tasksVMode;
+}
+function tasksVMSave(v) { tasksVMode = v; try { localStorage.setItem(TASKS_VLS, v); } catch (eV) {} }
+let tasksFLPanel = false;        /* v4.1.3 — the compact filter dropdown is open? */
 
 /* filters (v4.1.2) — everything the school asked to slice by */
 let tasksFL = { q: '', subs: [], stages: [], who: '', prio: '', wk: false, mine: false };
@@ -11888,10 +11926,17 @@ const TASK_L = {
     staffEmpty: 'لا يوجد معلمون — تأكد من ورقة Teacher على السيرفر',
     guideHd: 'دليل محطة المهام — خطوة بخطوة', guideIntro: 'اضغط على أي خطوة لفتح صورتها · كل الصور حقيقية من التطبيق',
     g1: 'افتح المحطة من الشاشة الرئيسية', g2: 'البورد: ثلاثة أعمدة وبطاقات ملوّنة',
-    g3: 'أضف مهمة جديدة', g4: 'اختر اللون والأهمية والمسؤول',
+    g3: 'أضف مهمة جديدة', g4: 'اختر اللون والأهمية — أسند لعدة معلمين وصفوف دفعة واحدة',
     g5: 'حرّك البطاقة بين الأعمدة', g6: 'المهام الأسبوعية: أنجز + سلسلة التكرار',
-    g7: 'الفلاتر: مادة · مرحلة · معلم · بحث', g8: 'لوحة المتابعة للمشرفين',
+    g7: 'الفلاتر المدمجة + عرض شبكة أو قائمة', g8: 'لوحة المتابعة للمشرفين',
     g9: 'القواعد والملاحظات: لمن تظهر؟', g10: 'المناصب: تعيين المشرفين',
+    vBoard: 'الأعمدة', vGrid: 'الشبكة', vList: 'القائمة', flBtn: 'الفلاتر',
+    pickHd: 'الإسناد — اختر واحدًا أو اضاعف',
+    pickHint: 'اختر معلمين أو مراحل أو صفوف أو مواد — تُنشأ بطاقة لكل معلم تلقائيًا من الجدول.',
+    pickStaff: 'المعلمون', pickStage: 'المراحل', pickClass: 'الصفوف', pickSubj: 'المواد',
+    prevNone: 'بدون إسناد — مهمة عامة',
+    prevCards: 'سيُنشأ {n} بطاقة لـ {m} معلم', prevCards1: 'سيُنشأ {n} بطاقة',
+    capErr: 'الحد الأقصى 60 بطاقة — قلّل الاختيارات', savedN: 'تم إنشاء {n} مهمة ✓',
     busying: 'جارٍ الحفظ…', loading: 'جارٍ التحميل…',
     noPerm: 'لا تملك صلاحية ذلك', weekKeyErr: 'الأسبوع غير صالح'
   },
@@ -11961,10 +12006,17 @@ const TASK_L = {
     staffEmpty: 'No teachers — check the Teacher sheet on the server',
     guideHd: 'Tasks station guide — step by step', guideIntro: 'Tap any step to open its photo · all shots are real app screens',
     g1: 'Open the station from the home screen', g2: 'Board: three columns, colored cards',
-    g3: 'Add a new task', g4: 'Pick color, priority and assignee',
+    g3: 'Add a new task', g4: 'Pick color & priority — assign to many teachers & classes at once',
     g5: 'Move a card between columns', g6: 'Weekly tasks: done + streak',
-    g7: 'Filters: subject · stage · teacher · search', g8: 'The supervisors’ dashboard',
+    g7: 'Compact filters + grid or list view', g8: 'The supervisors’ dashboard',
     g9: 'Rules & notes: who sees them?', g10: 'Roles: setting the supervisors',
+    vBoard: 'Columns', vGrid: 'Grid', vList: 'List', flBtn: 'Filters',
+    pickHd: 'Assign — pick one or multiply',
+    pickHint: 'Pick teachers, stages, classes or subjects — a card is created per teacher automatically from the timetable.',
+    pickStaff: 'Teachers', pickStage: 'Stages', pickClass: 'Classes', pickSubj: 'Subjects',
+    prevNone: 'Unassigned — a general task',
+    prevCards: '{n} cards will be created for {m} teachers', prevCards1: '{n} card will be created',
+    capErr: 'Max 60 cards — narrow the picks', savedN: 'Created {n} tasks ✓',
     busying: 'Saving…', loading: 'Loading…',
     noPerm: 'Not allowed', weekKeyErr: 'Invalid week'
   }
@@ -12028,8 +12080,8 @@ function tasksStyleOnce() {
     '.tk-rail::-webkit-scrollbar{display:none}' +
     '.tk-tab{border:1.5px solid var(--bd);background:var(--b2);color:var(--t1);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;white-space:nowrap;flex:0 0 auto}' +
     '.tk-tab.on{background:var(--acc-soft);border-color:var(--bl);color:var(--bl)}' +
-    /* ── filter bar (v4.1.2) ── */
-    '.tk-fbar{background:var(--b2);border-bottom:1px solid var(--bd);padding:8px 14px 10px;flex:0 0 auto}' +
+    /* ── filter bar (v4.1.2 compacted in v4.1.3) ── */
+    '.tk-fbar{background:var(--b2);border-bottom:1px solid var(--bd);padding:8px 14px 10px;flex:0 0 auto;position:relative}' +
     '.tk-fsearch{width:100%;font:inherit;font-weight:700;padding:9px 13px;border:1.5px solid var(--bd);border-radius:12px;background:var(--b3);color:var(--t0);box-sizing:border-box}' +
     '.tk-frow{display:flex;gap:6px;overflow-x:auto;padding-top:7px;scrollbar-width:none}' +
     '.tk-frow::-webkit-scrollbar{display:none}' +
@@ -12037,7 +12089,54 @@ function tasksStyleOnce() {
     '.tk-fchip.on{background:var(--bl);border-color:var(--bl);color:#fff}' +
     '.tk-fchip.warn{background:#fee2e2;border-color:#fecaca;color:#991b1b}' +
     '.tk-fsel{font:inherit;font-weight:800;font-size:.74rem;padding:5px 10px;border:1.5px solid var(--bd);border-radius:999px;background:var(--b3);color:var(--t0);flex:0 0 auto}' +
-    '.tk-fcnt{font-size:.72rem;font-weight:800;color:var(--t1);opacity:.85;padding-top:7px}' +
+    /* ── v4.1.3 — dialogs ABOVE the station + mobile bottom sheets ── */
+    '.dlg-ov.tk-ov{z-index:150}' +
+    '@media(max-width:640px){.dlg-ov.tk-ov{align-items:flex-end;padding:8px}.dlg-ov.tk-ov .dlg-card{width:100%;max-height:92vh;max-height:92dvh;border-radius:18px 18px 14px 14px}}' +
+    /* ── v4.1.3 — the view toggle (الأعمدة | الشبكة | القائمة) ── */
+    '.tk-vtg{display:inline-flex;border:1.5px solid var(--bd);border-radius:11px;overflow:hidden;flex:0 0 auto}' +
+    '.tk-vtg button{border:none;background:var(--b3);color:var(--t1);font:inherit;font-weight:900;font-size:.82rem;min-width:36px;height:36px;cursor:pointer;padding:0 9px;display:inline-flex;align-items:center;justify-content:center}' +
+    '.tk-vtg button.on{background:var(--bl);color:#fff}' +
+    '.tk-vtg button + button{border-inline-start:1px solid var(--bd)}' +
+    /* ── v4.1.3 — compact filter bar + dropdown panel ── */
+    '.tk-fbar-r1{display:flex;gap:7px;align-items:center}' +
+    '.tk-fbar-r1 .tk-fsearch{flex:1;min-width:0}' +
+    '.tk-flbtn{border:1.5px solid var(--bd);background:var(--b3);color:var(--t0);border-radius:11px;height:36px;padding:0 11px;font:inherit;font-weight:900;font-size:.8rem;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px}' +
+    '.tk-flbtn.on{background:var(--bl);border-color:var(--bl);color:#fff}' +
+    '.tk-flbadge{background:#ef4444;color:#fff;border-radius:999px;font-size:.64rem;font-weight:900;min-width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}' +
+    '.tk-flbtn.on .tk-flbadge{background:rgba(255,255,255,.3)}' +
+    '.tk-flcatch{position:fixed;inset:0;z-index:28;display:none}' +
+    '.tk-flcatch.open{display:block}' +
+    '.tk-flpanel{position:absolute;inset-inline:10px;top:calc(100% - 2px);z-index:30;background:var(--b2);border:1.5px solid var(--bd);border-radius:15px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:12px;max-height:min(440px,62vh);overflow-y:auto;display:none}' +
+    '.tk-flpanel.open{display:block}' +
+    '.tk-flph{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.85rem;color:var(--t0);margin-bottom:4px}' +
+    '.tk-flph .tk-ibtn{margin-inline-start:auto;min-width:30px;height:30px}' +
+    '.tk-flp-lbl{font-weight:900;font-size:.72rem;color:var(--t1);margin:10px 2px 5px}' +
+    '.tk-fcnt{font-size:.72rem;font-weight:800;color:var(--t1);opacity:.85}' +
+    '.tk-factive{display:flex;gap:5px;overflow-x:auto;padding-top:7px;scrollbar-width:none}' +
+    '.tk-factive::-webkit-scrollbar{display:none}' +
+    /* ── v4.1.3 — grid view ── */
+    '.tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;align-items:start}' +
+    '@media(max-width:420px){.tk-grid{grid-template-columns:1fr}}' +
+    '.tk-grid .tk-card{margin-bottom:0}' +
+    /* ── v4.1.3 — list view ── */
+    '.tk-lrow{display:flex;align-items:center;gap:9px;background:var(--b2);border:1px solid var(--bd);border-inline-start:4px solid transparent;border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer}' +
+    '.tk-lrow.is-done{opacity:.72}' +
+    '.tk-lchk{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);background:var(--b3);color:var(--t1);font:inherit;font-weight:900;font-size:.85rem;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0}' +
+    '.tk-lchk.ok{background:#e7f7ee;border-color:#b7e2c8;color:#16834b}' +
+    '.tk-lmain{flex:1;min-width:0}' +
+    '.tk-lt{font-weight:800;font-size:.88rem;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.tk-lb{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}' +
+    '.tk-lb .tk-chip{font-size:.62rem;padding:1px 7px}' +
+    '.tk-ln{font-size:.72rem;color:var(--t1);font-weight:800;white-space:nowrap;flex:0 0 auto;max-width:31vw;overflow:hidden;text-overflow:ellipsis}' +
+    '.tk-larr{color:var(--t1);flex:0 0 auto;font-weight:900}' +
+    /* ── v4.1.3 — the multi-assign picker ── */
+    '.tk-pick{margin-bottom:9px}' +
+    '.tk-pick-h{font-weight:900;font-size:.74rem;color:var(--t1);margin:2px 2px 5px;display:flex;align-items:center;gap:6px}' +
+    '.tk-prow{display:flex;gap:5px;overflow-x:auto;padding:2px;scrollbar-width:none}' +
+    '.tk-prow::-webkit-scrollbar{display:none}' +
+    '.tk-prow .tk-fchip{font-size:.72rem;padding:5px 11px}' +
+    '.tk-prev{background:var(--acc-soft);color:var(--bl);border-radius:11px;padding:8px 12px;font-weight:900;font-size:.8rem;margin:2px 0 4px}' +
+    '.tk-prev.err{background:#fee2e2;color:#991b1b}' +
     /* ── progress bars & ring ── */
     '.tk-prog{background:var(--b3);border-radius:14px;padding:10px 12px;margin-bottom:10px}' +
     '.tk-prog-t{display:flex;justify-content:space-between;font-weight:800;font-size:.82rem;color:var(--t1);margin-bottom:6px}' +
@@ -12160,6 +12259,7 @@ function tasksModal() {
   const close = () => {
     try { $('tkFs').remove(); } catch (e) {}
     document.body.style.overflow = '';
+    tasksFLPanel = false;
     try { document.removeEventListener('keydown', tkEsc); } catch (e) {}
   };
   const tkEsc = (e) => { if (e.key === 'Escape') close(); };
@@ -12279,15 +12379,37 @@ function tasksRender() {
   else if (tasksView === 'guide') tasksRenderGuide(body);
 }
 
-/* ── the filter bar itself ── */
+/* ── the filter bar (v4.1.3 — COMPACT): one row = search + view toggle +
+ * ⚙ filters button; the chips/selects live in a small dropdown panel;
+ * active filters show as one removable ✕ chip row. The search input is
+ * NEVER rebuilt while filtering — focus and the keyboard stay put. ── */
 let tasksFLTimer = null;
+function tasksFLCount() {
+  let n = 0;
+  if (String(tasksFL.q || '').trim()) n++;
+  n += (tasksFL.subs || []).length + (tasksFL.stages || []).length;
+  if (tasksFL.who) n++;
+  if (tasksFL.prio) n++;
+  if (tasksFL.wk) n++;
+  if (tasksFL.mine) n++;
+  return n;
+}
+/* one mutation funnel: save → rebuild the panel + active row + badge → re-render the board */
+function tasksFLMut(fn) {
+  fn();
+  tasksFLSave();
+  tasksBuildFlPanel();
+  tasksSyncActiveRow();
+  tasksUpdateCnt();
+  const bd = $('tkFlBadge'); if (bd) bd.textContent = String(tasksFLCount());
+  const b = $('tkBody');
+  if (b && tasksView === 'board') tasksRenderBoard(b);
+}
 function tasksRenderFilterBar(host) {
-  const all = (tasksLive && tasksLive.tasks) || [];
-  const shown = tasksFiltered(all).length;
-  const subjects = (tasksLive && tasksLive.subjects) || [];
-  const stages = (tasksLive && tasksLive.stages) || [];
-  const staff = (tasksLive && tasksLive.staff) || [];
+  tasksVMGet();
   host.innerHTML = '';
+  const r1 = document.createElement('div');
+  r1.className = 'tk-fbar-r1';
   const search = document.createElement('input');
   search.type = 'search'; search.className = 'tk-fsearch';
   search.placeholder = '🔍 ' + tl('flSearchPh');
@@ -12295,9 +12417,78 @@ function tasksRenderFilterBar(host) {
   search.addEventListener('input', () => {
     tasksFL.q = search.value; tasksFLSave();
     clearTimeout(tasksFLTimer);
-    tasksFLTimer = setTimeout(() => { tasksRenderBoard($('tkBody')); tasksUpdateCnt(); }, 220);
+    tasksFLTimer = setTimeout(() => {
+      tasksRenderBoard($('tkBody')); tasksUpdateCnt(); tasksSyncActiveRow();
+      const bd = $('tkFlBadge'); if (bd) bd.textContent = String(tasksFLCount());
+    }, 220);
   });
-  host.appendChild(search);
+  r1.appendChild(search);
+  /* the view toggle: الأعمدة | الشبكة | القائمة */
+  const vtg = document.createElement('div');
+  vtg.className = 'tk-vtg'; vtg.id = 'tkVtg';
+  [['board', '🗂', 'vBoard'], ['grid', '▦', 'vGrid'], ['list', '☰', 'vList']].forEach((vm) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = tasksVMode === vm[0] ? 'on' : '';
+    b.textContent = vm[1];
+    b.title = tl(vm[2]);
+    b.setAttribute('aria-label', tl(vm[2]));
+    b.addEventListener('click', () => {
+      tasksVMSave(vm[0]);
+      vtg.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      tasksRenderBoard($('tkBody'));
+    });
+    vtg.appendChild(b);
+  });
+  r1.appendChild(vtg);
+  /* the ⚙ filters button with the active-count badge */
+  const flBtn = document.createElement('button');
+  flBtn.type = 'button'; flBtn.id = 'tkFlBtn'; flBtn.className = 'tk-flbtn' + (tasksFLPanel ? ' on' : '');
+  flBtn.innerHTML = '⚙ ' + escapeHtml(tl('flBtn')) + '<span class="tk-flbadge" id="tkFlBadge">' + tasksFLCount() + '</span>';
+  flBtn.addEventListener('click', () => {
+    tasksFLPanel = !tasksFLPanel;
+    tasksSyncFlPanel();
+  });
+  r1.appendChild(flBtn);
+  host.appendChild(r1);
+  /* the active-filters ✕ chip row (only when something is filtered) */
+  const act = document.createElement('div');
+  act.className = 'tk-factive'; act.id = 'tkFactive';
+  host.appendChild(act);
+  tasksSyncActiveRow();
+  /* the dropdown panel */
+  const panel = document.createElement('div');
+  panel.className = 'tk-flpanel' + (tasksFLPanel ? ' open' : '');
+  panel.id = 'tkFlPanel';
+  host.appendChild(panel);
+  const catcher = document.createElement('div');
+  catcher.className = 'tk-flcatch' + (tasksFLPanel ? ' open' : '');
+  catcher.id = 'tkFlCatch';
+  catcher.addEventListener('click', () => { tasksFLPanel = false; tasksSyncFlPanel(); });
+  host.appendChild(catcher);
+  tasksBuildFlPanel();
+}
+function tasksSyncFlPanel() {
+  const p = $('tkFlPanel');
+  if (p) p.classList.toggle('open', tasksFLPanel);
+  const c = $('tkFlCatch');
+  if (c) c.classList.toggle('open', tasksFLPanel);
+  const b = $('tkFlBtn');
+  if (b) b.classList.toggle('on', tasksFLPanel);
+}
+/* the panel content — rebuilt on every filter change, the search box stays untouched */
+function tasksBuildFlPanel() {
+  const panel = $('tkFlPanel');
+  if (!panel) return;
+  const all = (tasksLive && tasksLive.tasks) || [];
+  const subjects = (tasksLive && tasksLive.subjects) || [];
+  const stages = (tasksLive && tasksLive.stages) || [];
+  const staff = (tasksLive && tasksLive.staff) || [];
+  panel.innerHTML =
+    '<div class="tk-flph">⚙ ' + escapeHtml(tl('flBtn')) +
+      '<span class="tk-fcnt" id="tkFcnt">' + escapeHtml(tl('flShown', { a: String(tasksFiltered(all).length), b: String(all.length) })) + '</span>' +
+      '<button type="button" class="tk-ibtn" id="tkFlX" title="' + escapeHtml(tl('close')) + '">✕</button></div>';
   const chip = (lbl, on, fn, cls) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tk-fchip' + (on ? ' on' : '') + (cls ? ' ' + cls : '');
@@ -12306,49 +12497,76 @@ function tasksRenderFilterBar(host) {
     return b;
   };
   if (subjects.length) {
+    const lb = document.createElement('div'); lb.className = 'tk-flp-lbl'; lb.textContent = '# ' + tl('fSubject');
+    panel.appendChild(lb);
     const r1 = document.createElement('div'); r1.className = 'tk-frow';
     subjects.forEach((s) => {
-      r1.appendChild(chip('# ' + s, tasksFL.subs.indexOf(s) >= 0, () => {
+      r1.appendChild(chip('# ' + s, tasksFL.subs.indexOf(s) >= 0, () => tasksFLMut(() => {
         const i = tasksFL.subs.indexOf(s);
         if (i >= 0) tasksFL.subs.splice(i, 1); else tasksFL.subs.push(s);
-        tasksFLSave(); tasksRender();
-      }));
+      })));
     });
-    host.appendChild(r1);
+    panel.appendChild(r1);
   }
   if (stages.length) {
+    const lb2 = document.createElement('div'); lb2.className = 'tk-flp-lbl'; lb2.textContent = '🏫 ' + tl('fStage');
+    panel.appendChild(lb2);
     const r2 = document.createElement('div'); r2.className = 'tk-frow';
     stages.forEach((s) => {
-      r2.appendChild(chip(s, tasksFL.stages.indexOf(s) >= 0, () => {
+      r2.appendChild(chip(s, tasksFL.stages.indexOf(s) >= 0, () => tasksFLMut(() => {
         const i = tasksFL.stages.indexOf(s);
         if (i >= 0) tasksFL.stages.splice(i, 1); else tasksFL.stages.push(s);
-        tasksFLSave(); tasksRender();
-      }));
+      })));
     });
-    host.appendChild(r2);
+    panel.appendChild(r2);
   }
   const r3 = document.createElement('div'); r3.className = 'tk-frow';
   const who = document.createElement('select'); who.className = 'tk-fsel';
   who.innerHTML = '<option value="">' + escapeHtml(tl('flAnyone')) + '</option>' +
     '<option value="_none"' + (tasksFL.who === '_none' ? ' selected' : '') + '>' + escapeHtml(tl('flNoOne')) + '</option>' +
     staff.map((s) => '<option value="' + escapeHtml(s.id) + '"' + (tasksFL.who === s.id ? ' selected' : '') + '>' + escapeHtml(s.name || s.id) + '</option>').join('');
-  who.addEventListener('change', () => { tasksFL.who = who.value; tasksFLSave(); tasksRender(); });
+  who.addEventListener('change', () => tasksFLMut(() => { tasksFL.who = who.value; }));
   r3.appendChild(who);
   const prio = document.createElement('select'); prio.className = 'tk-fsel';
   prio.innerHTML = '<option value="">' + escapeHtml(tl('fPrio')) + ': ' + escapeHtml(tl('allTasks')) + '</option>' +
     ['normal', 'high', 'urgent'].map((p) => '<option value="' + p + '"' + (tasksFL.prio === p ? ' selected' : '') + '>' + escapeHtml(tasksPrioLbl(p)) + '</option>').join('');
-  prio.addEventListener('change', () => { tasksFL.prio = prio.value; tasksFLSave(); tasksRender(); });
+  prio.addEventListener('change', () => tasksFLMut(() => { tasksFL.prio = prio.value; }));
   r3.appendChild(prio);
-  r3.appendChild(chip('🔁 ' + tl('flWeekly'), tasksFL.wk, () => { tasksFL.wk = !tasksFL.wk; tasksFLSave(); tasksRender(); }));
-  r3.appendChild(chip('👤 ' + (tasksFL.mine ? tl('mineOnly') : tl('allTasks')), tasksFL.mine, () => { tasksFL.mine = !tasksFL.mine; tasksFLSave(); tasksRender(); }));
-  if (tasksFL.q || tasksFL.subs.length || tasksFL.stages.length || tasksFL.who || tasksFL.prio || tasksFL.wk || tasksFL.mine) {
-    r3.appendChild(chip('✕ ' + tl('flReset'), false, () => { tasksFLReset(); tasksRender(); }, 'warn'));
+  panel.appendChild(r3);
+  const r4 = document.createElement('div'); r4.className = 'tk-frow';
+  r4.appendChild(chip('🔁 ' + tl('flWeekly'), tasksFL.wk, () => tasksFLMut(() => { tasksFL.wk = !tasksFL.wk; })));
+  r4.appendChild(chip('👤 ' + (tasksFL.mine ? tl('mineOnly') : tl('allTasks')), tasksFL.mine, () => tasksFLMut(() => { tasksFL.mine = !tasksFL.mine; })));
+  if (tasksFLCount()) {
+    r4.appendChild(chip('✕ ' + tl('flReset'), false, () => tasksFLMut(() => tasksFLReset()), 'warn'));
   }
-  host.appendChild(r3);
-  const cnt = document.createElement('div');
-  cnt.className = 'tk-fcnt'; cnt.id = 'tkFcnt';
-  cnt.textContent = tl('flShown', { a: String(shown), b: String(all.length) });
-  host.appendChild(cnt);
+  panel.appendChild(r4);
+  const x = $('tkFlX');
+  if (x) x.addEventListener('click', () => { tasksFLPanel = false; tasksSyncFlPanel(); });
+}
+/* the removable ✕ chip row under the search — one chip per active filter */
+function tasksSyncActiveRow() {
+  const act = $('tkFactive');
+  if (!act) return;
+  act.innerHTML = '';
+  if (!tasksFLCount()) return;
+  const mk = (lbl, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tk-fchip on';
+    b.textContent = lbl;
+    b.addEventListener('click', fn);
+    act.appendChild(b);
+  };
+  if (String(tasksFL.q || '').trim()) mk('✕ 🔍 ' + tasksFL.q.trim(), () => tasksFLMut(() => { tasksFL.q = ''; }));
+  (tasksFL.subs || []).forEach((s) => mk('✕ # ' + s, () => tasksFLMut(() => { tasksFL.subs.splice(tasksFL.subs.indexOf(s), 1); })));
+  (tasksFL.stages || []).forEach((s) => mk('✕ 🏫 ' + s, () => tasksFLMut(() => { tasksFL.stages.splice(tasksFL.stages.indexOf(s), 1); })));
+  if (tasksFL.who) {
+    const nm = tasksFL.who === '_none' ? tl('flNoOne') : (((tasksLive && tasksLive.staff) || []).find((s) => s.id === tasksFL.who) || {}).name || tasksFL.who;
+    mk('✕ 👤 ' + nm, () => tasksFLMut(() => { tasksFL.who = ''; }));
+  }
+  if (tasksFL.prio) mk('✕ ⚡ ' + tasksPrioLbl(tasksFL.prio), () => tasksFLMut(() => { tasksFL.prio = ''; }));
+  if (tasksFL.wk) mk('✕ 🔁', () => tasksFLMut(() => { tasksFL.wk = false; }));
+  if (tasksFL.mine) mk('✕ 👤 ' + tl('mineOnly'), () => tasksFLMut(() => { tasksFL.mine = false; }));
+  mk('✕ ' + tl('flReset'), () => tasksFLMut(() => tasksFLReset()));
 }
 function tasksUpdateCnt() {
   const el = $('tkFcnt');
@@ -12374,6 +12592,55 @@ function tasksMeta(t) {
   const asg = t.assignee ? (names[t.assignee] || t.assignee) : '';
   return tl(asg ? 'to' : 'by', { n: asg || (t.createdByName || '') }) +
     ' · ' + String(t.createdAt || '').slice(0, 10);
+}
+/* v4.1.3 — the short who-line for list rows (no date) */
+function tasksWhoShort(t) {
+  const names = {};
+  ((tasksLive && tasksLive.staff) || []).forEach((s) => { names[s.id] = s.name; });
+  const asg = t.assignee ? (names[t.assignee] || t.assignee) : (t.createdByName || '');
+  return asg || tl('unassigned');
+}
+/* v4.1.3 — THE MULTI-ASSIGN RESOLVER. picks = { staff:[], stage:[], cls:[], subj:[] }.
+ * Returns targets [[assignee, stage, subject], …]:
+ *   • every picked TEACHER gets a card (× picked stages × picked subjects);
+ *   • picked CLASSES resolve their teachers from the payload's teach triples
+ *     (class → subject → teacher, straight from the Timetable sheet);
+ *   • picked STAGES expand to their classes (stage = class prefix);
+ *   • picked SUBJECTS filter the triples (or multiply the picked teachers);
+ *   • everything dedupes; empty picks = [] → the caller sends one
+ *     general unassigned card, exactly like the old single form. */
+function tasksExpand_(picks) {
+  const teach = (tasksLive && tasksLive.teach) || [];
+  const ppl = (picks && picks.staff) || [];
+  const stages = (picks && picks.stage) || [];
+  const clss = (picks && picks.cls) || [];
+  const subs = (picks && picks.subj) || [];
+  const stCtx = stages.length ? stages.slice() : [''];
+  const suCtx = subs.length ? subs.slice() : [''];
+  const pairs = {};
+  const add = (id, st, su) => { const k = id + '|' + st + '|' + su; if (!pairs[k]) pairs[k] = [id, st, su]; };
+  ppl.forEach((p) => stCtx.forEach((s) => suCtx.forEach((u) => add(p, s, u))));
+  if (teach.length && (clss.length || stages.length || subs.length)) {
+    const stSet = {}; stages.forEach((s) => { stSet[String(s).toLowerCase()] = true; });
+    const clSet = {}; clss.forEach((c) => { clSet[String(c).toLowerCase()] = true; });
+    const suSet = {}; subs.forEach((s) => { suSet[String(s).toLowerCase()] = true; });
+    teach.forEach((tr) => {
+      const cid = String(tr[0] || ''), su = String(tr[1] || ''), tid = String(tr[2] || '');
+      if (!tid) return;
+      const stg = cid.split('-')[0];
+      if (clss.length && !clSet[cid.toLowerCase()]) return;
+      if (stages.length && !stSet[stg.toLowerCase()]) return;
+      if (subs.length && !suSet[su.toLowerCase()]) return;
+      add(tid, stg, su);
+    });
+  }
+  const out = Object.keys(pairs).map((k) => pairs[k]);
+  if (!out.length && (stages.length || clss.length || subs.length)) {
+    /* no timetable triples matched (old payload or an empty pick combo) —
+       still honor the picked context on one general card */
+    out.push(['', stages[0] || '', subs[0] || '']);
+  }
+  return out.slice(0, 60);
 }
 function tasksCardEl(t) {
   const m = tasksMe();
@@ -12426,18 +12693,41 @@ function tasksCardEl(t) {
   return el;
 }
 
-/* ── the BOARD ── */
+/* ── the BOARD — v4.1.3: three view modes (الأعمدة | الشبكة | القائمة) ── */
 function tasksRenderBoard(body) {
+  if (tasksVMode === 'list') tasksRenderBoardList(body);
+  else if (tasksVMode === 'grid') tasksRenderBoardGrid(body);
+  else tasksRenderBoardCols(body);
+}
+/* the sticky add button shared by all three modes */
+function tasksBoardFab_(wrap, canM) {
+  if (!canM) return;
+  const fab = document.createElement('div');
+  fab.className = 'tk-fab';
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'tk-b pri';
+  add.textContent = '＋ ' + tl('addTask');
+  add.addEventListener('click', () => tasksForm(null));
+  fab.appendChild(add);
+  wrap.appendChild(fab);
+}
+/* one grouped section header (weekly / waiting / in progress / done) */
+function tasksSection_(wrap, icon, lbl, n) {
+  const sh = document.createElement('div');
+  sh.className = 'tk-sh';
+  sh.innerHTML = icon + ' ' + escapeHtml(lbl) + ' <span class="tk-cnt">' + n + '</span>';
+  wrap.appendChild(sh);
+}
+/* ── mode 1: the original Trello columns ── */
+function tasksRenderBoardCols(body) {
   const canM = tasksCanManage();
   const list = tasksFiltered((tasksLive && tasksLive.tasks) || []);
   const wrap = document.createElement('div');
   /* weekly strip */
   const wk = list.filter((t) => t.repeat === 'weekly');
   if (wk.length) {
-    const sh = document.createElement('div');
-    sh.className = 'tk-sh';
-    sh.innerHTML = '🔁 ' + escapeHtml(tl('weeklyHd')) + ' <span class="tk-cnt">' + wk.length + '</span>';
-    wrap.appendChild(sh);
+    tasksSection_(wrap, '🔁', tl('weeklyHd'), wk.length);
     wk.forEach((t) => wrap.appendChild(tasksCardEl(t)));
   }
   /* the 3 Trello columns — horizontal scroll on phones, grid on desktop */
@@ -12460,18 +12750,102 @@ function tasksRenderBoard(body) {
     cols.appendChild(col);
   });
   wrap.appendChild(cols);
-  /* add button for managers */
-  if (canM) {
-    const fab = document.createElement('div');
-    fab.className = 'tk-fab';
-    const add = document.createElement('button');
-    add.type = 'button';
-    add.className = 'tk-b pri';
-    add.textContent = '＋ ' + tl('addTask');
-    add.addEventListener('click', () => tasksForm(null));
-    fab.appendChild(add);
-    wrap.appendChild(fab);
+  tasksBoardFab_(wrap, canM);
+  body.innerHTML = '';
+  body.appendChild(wrap);
+  body.scrollTop = 0;
+}
+/* ── mode 2: GRID — vertical sections of responsive cards (perfect on
+ *    phones: nothing hides behind a horizontal scroll) ── */
+function tasksRenderBoardGrid(body) {
+  const canM = tasksCanManage();
+  const list = tasksFiltered((tasksLive && tasksLive.tasks) || []);
+  const wrap = document.createElement('div');
+  const wk = list.filter((t) => t.repeat === 'weekly');
+  if (wk.length) {
+    tasksSection_(wrap, '🔁', tl('weeklyHd'), wk.length);
+    const g = document.createElement('div');
+    g.className = 'tk-grid';
+    wk.forEach((t) => g.appendChild(tasksCardEl(t)));
+    wrap.appendChild(g);
   }
+  [['todo', 'colTodo'], ['doing', 'colDoing'], ['done', 'colDone']].forEach((cd) => {
+    const items = list.filter((t) => t.repeat !== 'weekly' && t.status === cd[0]);
+    tasksSection_(wrap, cd[0] === 'done' ? '✅' : (cd[0] === 'doing' ? '🛠' : '📥'), tl(cd[1]), items.length);
+    const g = document.createElement('div');
+    g.className = 'tk-grid';
+    if (!items.length) {
+      const em = document.createElement('div');
+      em.className = 'tk-empty';
+      em.style.padding = '12px 4px';
+      em.textContent = tl('boardEmpty');
+      g.appendChild(em);
+    } else {
+      items.forEach((t) => g.appendChild(tasksCardEl(t)));
+    }
+    wrap.appendChild(g);
+  });
+  tasksBoardFab_(wrap, canM);
+  body.innerHTML = '';
+  body.appendChild(wrap);
+  body.scrollTop = 0;
+}
+/* ── mode 3: LIST — compact rows, one glance = the whole week ── */
+function tasksListEl(t) {
+  const m = tasksMe();
+  const canM = tasksCanManage();
+  const own = !!(m && (t.assignee === m.id || t.createdBy === m.id));
+  const done = tasksWeekDone(t);
+  const c = tasksColorHex(t);
+  const el = document.createElement('div');
+  el.className = 'tk-lrow' + (done && t.repeat !== 'weekly' ? ' is-done' : '');
+  el.style.borderInlineStartColor = c;
+  /* the quick done-circle: weekly → this week's toggle · others → finish/back */
+  let chk = '<span class="tk-lchk" aria-hidden="true"></span>';
+  if (t.repeat === 'weekly') {
+    chk = '<button type="button" class="tk-lchk' + (done ? ' ok' : '') + '" data-lact="week">' + (done ? '✓' : '') + '</button>';
+  } else if (canM || own) {
+    const st = t.status === 'done' ? 'doing' : 'done';
+    chk = '<button type="button" class="tk-lchk' + (t.status === 'done' ? ' ok' : '') + '" data-lact="move" data-st="' + st + '">' + (t.status === 'done' ? '↺' : '') + '</button>';
+  }
+  el.innerHTML = chk +
+    '<div class="tk-lmain"><div class="tk-lt">' + (done && t.repeat !== 'weekly' ? '✅ ' : '') + escapeHtml(t.title) + '</div>' +
+    '<div class="tk-lb">' + tasksChips(t) + '</div></div>' +
+    '<span class="tk-ln">' + escapeHtml(tasksWhoShort(t)) + '</span>' +
+    '<span class="tk-larr">›</span>';
+  el.querySelectorAll('[data-lact]').forEach((b) => {
+    b.addEventListener('click', (eA) => {
+      eA.stopPropagation();
+      if (b.getAttribute('data-lact') === 'week') tasksWeekToggle(t);
+      else tasksMove(t, b.getAttribute('data-st'));
+    });
+  });
+  el.addEventListener('click', () => tasksDetail(t));
+  return el;
+}
+function tasksRenderBoardList(body) {
+  const canM = tasksCanManage();
+  const list = tasksFiltered((tasksLive && tasksLive.tasks) || []);
+  const wrap = document.createElement('div');
+  const wk = list.filter((t) => t.repeat === 'weekly');
+  if (wk.length) {
+    tasksSection_(wrap, '🔁', tl('weeklyHd'), wk.length);
+    wk.forEach((t) => wrap.appendChild(tasksListEl(t)));
+  }
+  [['todo', 'colTodo'], ['doing', 'colDoing'], ['done', 'colDone']].forEach((cd) => {
+    const items = list.filter((t) => t.repeat !== 'weekly' && t.status === cd[0]);
+    tasksSection_(wrap, cd[0] === 'done' ? '✅' : (cd[0] === 'doing' ? '🛠' : '📥'), tl(cd[1]), items.length);
+    if (!items.length) {
+      const em = document.createElement('div');
+      em.className = 'tk-empty';
+      em.style.padding = '12px 4px';
+      em.textContent = tl('boardEmpty');
+      wrap.appendChild(em);
+    } else {
+      items.forEach((t) => wrap.appendChild(tasksListEl(t)));
+    }
+  });
+  tasksBoardFab_(wrap, canM);
   body.innerHTML = '';
   body.appendChild(wrap);
   body.scrollTop = 0;
@@ -12495,7 +12869,7 @@ function tasksConfirm(msg, okLbl, onOk) {
   const old = $('tkCf');
   if (old) old.remove();
   const ov = document.createElement('div');
-  ov.id = 'tkCf'; ov.className = 'dlg-ov';
+  ov.id = 'tkCf'; ov.className = 'dlg-ov tk-ov';
   const card = document.createElement('div');
   card.className = 'dlg-card';
   card.innerHTML =
@@ -12522,7 +12896,7 @@ function tasksDetail(t) {
   const c = tasksColorHex(t);
   const notes = ((tasksLive && tasksLive.notes) || []).filter((n) => n.taskId === t.id);
   const ov = document.createElement('div');
-  ov.id = 'tkDet'; ov.className = 'dlg-ov tk-detail';
+  ov.id = 'tkDet'; ov.className = 'dlg-ov tk-ov tk-detail';
   const card = document.createElement('div');
   card.className = 'dlg-card';
   let acts = '';
@@ -12572,7 +12946,11 @@ function tasksDetail(t) {
   });
 }
 
-/* ── task add / edit form (now with COLOR swatches) ── */
+/* ── task add / edit form — v4.1.3: CREATE gets the super-flexible
+ * MULTI-ASSIGN picker (teachers · stages · classes · subjects chips +
+ * live «سيُنشأ N بطاقة» preview + targets fan-out); EDIT keeps the simple
+ * single-assignee selects. The dialog rides .tk-ov (ABOVE the station —
+ * the v4.1.2 «keyboard but no modal» bug) and no longer autofocuses. ── */
 function tasksForm(edit) {
   const m = tasksMe();
   if (!m || !tasksCanManage()) { toast(tl('noPerm'), 'warn'); return; }
@@ -12581,8 +12959,9 @@ function tasksForm(edit) {
   const staff = (tasksLive && tasksLive.staff) || [];
   const stages = (tasksLive && tasksLive.stages) || [];
   const subjects = (tasksLive && tasksLive.subjects) || [];
+  const classes = (tasksLive && tasksLive.classes) || [];
   const ov = document.createElement('div');
-  ov.id = 'tkForm'; ov.className = 'dlg-ov';
+  ov.id = 'tkForm'; ov.className = 'dlg-ov tk-ov';
   const card = document.createElement('div');
   card.className = 'dlg-card';
   const sel = (arr, val, noneLbl) => {
@@ -12592,6 +12971,24 @@ function tasksForm(edit) {
   };
   const t0 = edit || {};
   const curC = t0.color || '';
+  /* the multi-assign picker chips (create mode only) */
+  const pickRow = (key, arr, lblKey, icon) =>
+    '<div class="tk-pick"><div class="tk-pick-h">' + icon + ' ' + escapeHtml(tl(lblKey)) +
+      '<span class="tk-cnt" data-pk-cnt="' + key + '">0</span></div>' +
+      '<div class="tk-prow" data-pk="' + key + '">' +
+        arr.map((x) => '<button type="button" class="tk-fchip" data-pk-v="' + escapeHtml(x.id || x) + '">' + escapeHtml(x.name || x) + '</button>').join('') +
+      '</div></div>';
+  const assignHtml = edit
+    ? '<label>' + escapeHtml(tl('fAssignee')) + '<select id="tkfA">' + sel(staff, t0.assignee, tl('fNone')) + '</select></label>' +
+      '<label>' + escapeHtml(tl('fStage')) + '<select id="tkfS">' + sel(stages, t0.stage, tl('fAll')) + '</select></label>' +
+      '<label>' + escapeHtml(tl('fSubject')) + '<select id="tkfSu">' + sel(subjects, t0.subject, tl('fAll')) + '</select></label>'
+    : '<div class="tk-sh" style="margin:4px 2px 4px">🎯 ' + escapeHtml(tl('pickHd')) + '</div>' +
+      '<div class="set-note" style="margin:0 2px 8px">' + escapeHtml(tl('pickHint')) + '</div>' +
+      (staff.length ? pickRow('staff', staff, 'pickStaff', '👤') : '') +
+      (stages.length ? pickRow('stage', stages, 'pickStage', '🏫') : '') +
+      (classes.length ? pickRow('cls', classes, 'pickClass', '🎓') : '') +
+      (subjects.length ? pickRow('subj', subjects, 'pickSubj', '📚') : '') +
+      '<div class="tk-prev" id="tkfPrev"></div>';
   card.innerHTML =
     '<div class="dlg-title"><svg class="ic"><use href="#i-plus"/></svg>' + escapeHtml(edit ? tl('editTask') : tl('addTask')) + '</div>' +
     '<div class="tk-form">' +
@@ -12601,9 +12998,7 @@ function tasksForm(edit) {
         '<button type="button" class="c-auto' + (curC ? '' : ' on') + '" data-c="" title="' + escapeHtml(tl('cAuto')) + '">✓</button>' +
         Object.keys(TASK_C).map((k) => '<button type="button" data-c="' + k + '" class="' + (curC === k ? 'on' : '') + '" style="background:' + TASK_C[k] + '"></button>').join('') +
         '</span></label>' +
-      '<label>' + escapeHtml(tl('fAssignee')) + '<select id="tkfA">' + sel(staff, t0.assignee, tl('fNone')) + '</select></label>' +
-      '<label>' + escapeHtml(tl('fStage')) + '<select id="tkfS">' + sel(stages, t0.stage, tl('fAll')) + '</select></label>' +
-      '<label>' + escapeHtml(tl('fSubject')) + '<select id="tkfSu">' + sel(subjects, t0.subject, tl('fAll')) + '</select></label>' +
+      assignHtml +
       '<label>' + escapeHtml(tl('fRepeat')) + '<select id="tkfR">' +
         '<option value="none"' + (t0.repeat !== 'weekly' ? ' selected' : '') + '>' + escapeHtml(tl('fNo')) + '</option>' +
         '<option value="weekly"' + (t0.repeat === 'weekly' ? ' selected' : '') + '>' + escapeHtml(tl('fYes')) + '</option></select></label>' +
@@ -12630,6 +13025,36 @@ function tasksForm(edit) {
   const close = () => { try { ov.remove(); } catch (e) {} };
   $('tkfNo').addEventListener('click', close);
   ov.addEventListener('click', (eO) => { if (eO.target === ov) close(); });
+  /* the picker state + live preview */
+  const picks = { staff: [], stage: [], cls: [], subj: [] };
+  const updPrev = () => {
+    const prev = $('tkfPrev');
+    if (!prev) return;
+    const tg = tasksExpand_(picks);
+    const over = tg.length > 60;
+    if (!tg.length) { prev.textContent = '· ' + tl('prevNone'); prev.classList.remove('err'); return; }
+    const people = {};
+    tg.forEach((x) => { people[x[0]] = true; });
+    prev.textContent = tg.length === 1
+      ? tl('prevCards1', { n: 1 })
+      : tl('prevCards', { n: tg.length, m: Object.keys(people).length });
+    prev.classList.toggle('err', over);
+  };
+  card.querySelectorAll('[data-pk]').forEach((rowEl) => {
+    const key = rowEl.getAttribute('data-pk');
+    rowEl.querySelectorAll('[data-pk-v]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const v = b.getAttribute('data-pk-v');
+        const i = picks[key].indexOf(v);
+        if (i >= 0) { picks[key].splice(i, 1); b.classList.remove('on'); }
+        else { picks[key].push(v); b.classList.add('on'); }
+        const cnt = card.querySelector('[data-pk-cnt="' + key + '"]');
+        if (cnt) cnt.textContent = String(picks[key].length);
+        updPrev();
+      });
+    });
+  });
+  updPrev();
   $('tkfOk').addEventListener('click', async () => {
     const title = String($('tkfT').value || '').trim();
     if (!title) { toast(tl('needTitle'), 'warn'); return; }
@@ -12637,23 +13062,44 @@ function tasksForm(edit) {
       action: edit ? 'taskedit' : 'taskadd',
       title: title,
       details: String($('tkfD').value || '').trim(),
-      assignee: String($('tkfA').value || ''),
-      stage: String($('tkfS').value || ''),
-      subject: String($('tkfSu').value || ''),
       repeat: String($('tkfR').value || 'none'),
       priority: String($('tkfP').value || 'normal'),
       color: colorPick,
       due: String($('tkfDt').value || '')
     };
-    if (edit) payload.id = edit.id;
+    let createdN = 1;
+    if (edit) {
+      payload.id = edit.id;
+      payload.assignee = String($('tkfA').value || '');
+      payload.stage = String($('tkfS').value || '');
+      payload.subject = String($('tkfSu').value || '');
+    } else {
+      const tg = tasksExpand_(picks);
+      if (tg.length > 60) { toast(tl('capErr'), 'warn'); return; }
+      if (tg.length) {
+        payload.targets = tg;                 /* the fan-out list */
+        payload.assignee = tg[0][0];          /* mirrored for an old backend */
+        payload.stage = tg[0][1];
+        payload.subject = tg[0][2];
+        createdN = tg.length;
+      } else {
+        payload.assignee = ''; payload.stage = ''; payload.subject = '';
+      }
+    }
     const okB = $('tkfOk');
     okB.disabled = true;
     const r = await notifyPost(Object.assign({ code: notifTeacherId() }, payload));
     okB.disabled = false;
-    if (r && (r.ok || r.saved)) { close(); toast(tl('saved'), 'ok'); tasksLoad(true); }
+    if (r && (r.ok || r.saved)) {
+      close();
+      const n = Number(r.created || createdN) || 1;
+      toast(n > 1 ? tl('savedN', { n: n }) : tl('saved'), 'ok');
+      tasksLoad(true);
+    }
     else toast(((r && r.error) || tl('savedErr')) + '', 'er');
   });
-  setTimeout(() => { try { $('tkfT').focus(); } catch (e) {} }, 150);
+  /* v4.1.3 — NO autofocus: the keyboard popping over the dialog read as
+     "nothing opened" on phones; the user taps the field themselves. */
 }
 
 /* ── weekly progress view ── */
@@ -12986,7 +13432,7 @@ function tasksNoteForm() {
   if (old) old.remove();
   const staff = (tasksLive && tasksLive.staff) || [];
   const ov = document.createElement('div');
-  ov.id = 'tkNoteF'; ov.className = 'dlg-ov';
+  ov.id = 'tkNoteF'; ov.className = 'dlg-ov tk-ov';
   const card = document.createElement('div');
   card.className = 'dlg-card';
   card.innerHTML =
@@ -13030,7 +13476,7 @@ function tasksNoteForm() {
     if (r && (r.ok || r.saved)) { close(); toast(tl('saved'), 'ok'); tasksLoad(true); }
     else toast(((r && r.error) || tl('savedErr')) + '', 'er');
   });
-  setTimeout(() => { try { $('tknX').focus(); } catch (e) {} }, 150);
+  /* v4.1.3 — NO autofocus (same fix as the task editor) */
 }
 
 /* ── roles manager (admins only) ── */
@@ -13142,4 +13588,3 @@ function tasksRenderGuide(body) {
 
 /* the ONE home entry */
 wire('tasksBtn', 'click', tasksOpen);
-
