@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.0.1';
+const APP_VERSION   = '4.0.2';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -659,6 +659,8 @@ const T = {
     calSyncNone: 'No classes in the saved timetable yet',
     calSyncHd: 'Google Calendar sync',
     calSyncRemNote: 'Reminder before each class — sent with every sync',
+    /* v4.0.2 — the three numbers ride together; no duplicated chip row */
+    calSyncRemNote3: 'The three numbers (before class · after a break · after the prayer break) are sent with EVERY sync — edit them once in “Reminder before class” below.',
     calSyncNote: 'The classes go into a dedicated “RLS Smart Timetable” calendar in your Google account. Syncing is manual and confirmed by you — repeat it whenever the timetable changes.',
     calSyncStatusNone: 'No classes to sync yet',
     calSyncStatusNever: 'Not synced yet — your classes exist only inside this app',
@@ -672,6 +674,8 @@ const T = {
     calSyncSwitchAcct: 'Use a different Google account',
     calSyncAddAcct: 'Add another Google account',
     calSyncAcctNote: 'Stuck on the wrong email? Switch the Google account before syncing — the classes land in the account you pick.',
+    /* v4.0.2 — THE GOOGLE FIRST-ACCOUNT BUG (nothing we can fix) */
+    acctFirstNote: 'A known Google bug (cannot be fixed from our side): in the account chooser pick your FIRST (default) account — the grant can fail with another one.',
     calSyncAcctOpened: 'Opening Google account chooser — pick the account, then confirm the sync',
     calSyncRevoke: 'Detach & revoke Google access',
     calSyncRevokeOpened: 'Opening Google permissions — remove the app there to fully detach this account',
@@ -708,9 +712,11 @@ const T = {
     wzInstallIosX: 'Open rlsschools.github.io in Safari → tap the Share button → "Add to Home Screen" → Add. It opens like an app from its own icon. For the calendar itself, install the FREE "Google Calendar" app from the App Store and sign in with the SAME account — iPhone\u2019s own calendar app does not sync a Google account by itself.',
     /* v3.5 — the REMOVE guide: two easy steps */
     rmGuideBtn: 'How to remove the sync (2 steps)',
-    rmGuideTitle: 'Remove the sync — 2 easy steps',
-    rmGuideDo1: 'Open the remove page now',
-    rmGuideDo2: 'Open Google permissions now',
+    rmGuideTitle: 'Remove the sync — 2 steps, ONE page',
+    rmGuideDo1: 'Remove the sync now',
+    rmGuideDo2: 'Disconnect Google access now',
+    rmGuideDone1: 'Remove page opened — confirm there, then do step 2 below',
+    rmGuideDoneNote: 'After both steps the account is fully detached — you can re-sync anytime with one tap.',
     rm1T: 'Step 1 — remove the sync',
     rm1X: 'Open the remove-sync page: every "RLS Smart Timetable" event the sync created leaves your calendar at once, and this phone is unregistered. Press the button below to open it, then confirm the removal.',
     rm2T: 'Step 2 — remove the access',
@@ -736,6 +742,8 @@ const T = {
     /* v2.7.1 — the review card (never a blank page) */
     revHd: 'Ready — one tap opens Google',
     revRem: 'Reminder: {n} min before every class',
+    /* v4.0.2 — all three numbers on the review card */
+    revRem3: 'Reminders: {n} min before class · {b} after a break · {p} after the prayer break',
     revWeeks: 'Duration: {n} weeks · from {d}',
     revCal: 'Classes go into the “RLS Smart Timetable” calendar',
     revGo: 'Open the Google page & continue',
@@ -850,6 +858,10 @@ const T = {
     admSpecialSaved: 'Saved: {id} → {c}',
     admSpecialCleared: 'Removed: {id}',
     admSpecialNone: 'No special teachers yet — enter a code and its classes above, then Save',
+    /* v4.0.2 — the easy assign UI */
+    spPickT: 'Pick the teacher',
+    spChipsT: 'Tap the classes he is responsible for',
+    spNoClasses: 'School classes not loaded yet — open the schedule once, then retry.',
     admSpecialErr: 'Could not save — check the admin token and the notifications server URL',
     admSpecialRow: '{id} → {c}',
     calRules: 'Reminder rule: normal {r} min before · prayer break {p} min before · other breaks {b} min before (with an “after break” note) · weekly until {d}',
@@ -1543,6 +1555,8 @@ const T = {
     /* v2.7.1 — بطاقة المراجعة (لا صفحة فارغة أبدًا) */
     revHd: 'جاهز — ضغطة واحدة تفتح Google',
     revRem: 'التنبيه: {n} دقيقة قبل كل حصة',
+    /* v4.0.2 — الأرقام الثلاثة على بطاقة المراجعة */
+    revRem3: 'التنبيهات: {n} دقيقة قبل الحصة · {b} بعد الفسحة · {p} بعد فسحة الصلاة',
     revWeeks: 'المدة: {n} أسبوعًا · من {d}',
     revCal: 'تُضاف الحصص إلى تقويم «RLS Smart Timetable»',
     revGo: 'فتح صفحة Google ومواصلة المزامنة',
@@ -1655,6 +1669,10 @@ const T = {
     admSpecialSaved: 'تم الحفظ: {id} ← {c}',
     admSpecialCleared: 'تمت الإزالة: {id}',
     admSpecialNone: 'لا يوجد معلمون خاصون بعد — أدخل كودًا وصفوفه بالأعلى ثم احفظ',
+    /* v4.0.2 — التعيين السهل */
+    spPickT: 'اختر المعلم',
+    spChipsT: 'اضغط الصفوف التي يكون مسؤولًا عنها',
+    spNoClasses: 'لم تُحمّل صفوف المدرسة بعد — افتح الجدول مرة واحدة ثم أعد المحاولة.',
     admSpecialErr: 'تعذّر الحفظ — تحقق من رمز الإدارة ورابط سيرفر الإشعارات',
     admSpecialRow: '{id} ← {c}',
     calRules: 'قاعدة التذكير: عادي {r} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · الفسح الأخرى {b} دقائق قبلها (مع ملاحظة «بعد الفسحة») · أسبوعي حتى {d}',
@@ -7354,6 +7372,16 @@ function renderCalUpdBanner() {
   const show = icsStale();
   b.style.display = show ? 'flex' : 'none';
   if (show) { const x = $('calUpdTxt'); if (x) x.textContent = t('calUpdBanner'); }
+  /* v4.0.2 — the legacy ICS remove button shows ONLY for phones that
+   * actually imported the old file: the Google-sync path has its own
+   * remove guide now, and the button must not duplicate it. */
+  try {
+    const lg = $('calLegacyIcsBox');
+    if (lg) {
+      const st = icsStateGet();
+      lg.style.display = (st && st.uids && st.uids.length) ? '' : 'none';
+    }
+  } catch (eLg) {}
   try { renderCalSyncBanner(); } catch (eSB) {}
 }
 /* ── v2.7.0 — GOOGLE CALENDAR SYNC (the school's helper app) ─────────
@@ -7390,21 +7418,19 @@ function calSyncSet(v) {
 function calSyncClear() {
   try { localStorage.removeItem(LS_CAL_SYNC); } catch (e) {}
 }
-/* the teacher's prefs sent WITH every sync request: the reminder minutes
- * (default = the normal-class lead) and the term weeks (calTermEnd) */
+/* the teacher's prefs sent WITH every sync request — v4.0.2: THE THREE
+ * NUMBERS the teacher owns (normal / after a normal break / after the
+ * prayer break) + the term weeks. One source: remLeadGet() — the same
+ * numbers the pushes and the ICS file use, so nothing can disagree. */
 function calSyncPrefs() {
-  let rem = null;
-  try {
-    const v = JSON.parse(localStorage.getItem(LS_CAL_SYNC_PREFS) || 'null');
-    if (v && isFinite(Number(v.reminder))) rem = Math.max(0, Math.min(120, Math.round(Number(v.reminder))));
-  } catch (e) {}
-  if (rem === null) { try { rem = Math.max(0, Math.min(120, Math.round(Number(remLeadGet().normal) || 3))); } catch (eL) { rem = 5; } }
+  let L = { normal: 3, brk: 3, prayer: 10 };
+  try { L = remLeadGet(); } catch (eL) { L = { normal: 3, brk: 3, prayer: 10 }; }
   let weeks = 16;
   try { weeks = Math.max(1, Math.min(52, calTermEnd().weeks || 16)); } catch (eT) {}
-  return { reminder: rem, weeks: weeks };
-}
-function calSyncPrefsSave(rem) {
-  try { localStorage.setItem(LS_CAL_SYNC_PREFS, JSON.stringify({ reminder: Math.max(0, Math.min(120, Math.round(Number(rem) || 0))), ts: Date.now() })); } catch (e) {}
+  return { reminder: Math.max(0, Math.min(120, Math.round(Number(L.normal) || 0))),
+           brk: Math.max(0, Math.min(120, Math.round(Number(L.brk) || 0))),
+           prayer: Math.max(0, Math.min(120, Math.round(Number(L.prayer) || 0))),
+           weeks: weeks };
 }
 function calSyncFp() {
   const c = ttCacheGet();
@@ -7472,6 +7498,8 @@ function calSyncHelperUrl() {
     u.searchParams.set('token', String(st.link.token || ''));
     const prefs = calSyncPrefs();
     u.searchParams.set('reminder', String(prefs.reminder));
+    u.searchParams.set('brk', String(prefs.brk));
+    u.searchParams.set('prayer', String(prefs.prayer));
     u.searchParams.set('semesterWeeks', String(prefs.weeks));
     u.searchParams.set('semesterStart', calSyncTodayIso());
     const fp = calSyncFp();
@@ -7513,7 +7541,7 @@ async function calSyncOpen(fromBtn) {
   let r = null, err = '';
   try {
     r = await notifyGet('action=calsynclink&code=' + encodeURIComponent(code) +
-      '&reminder=' + prefs.reminder + '&weeks=' + prefs.weeks);
+      '&reminder=' + prefs.reminder + '&brk=' + prefs.brk + '&prayer=' + prefs.prayer + '&weeks=' + prefs.weeks);
   } catch (e) { err = (e && e.message) || 'network'; }
   if (btn) { try { btn.disabled = false; btn.style.opacity = ''; } catch (eB2) {} }
   const ok = r && r.ok && r.url && /^https:\/\/script\.google\.com\//.test(String(r.url)) &&
@@ -7526,17 +7554,27 @@ async function calSyncOpen(fromBtn) {
   }
   const u = new URL(String(r.url));
   u.searchParams.set('reminder', String(prefs.reminder));
+  u.searchParams.set('brk', String(prefs.brk));
+  u.searchParams.set('prayer', String(prefs.prayer));
   u.searchParams.set('semesterWeeks', String(prefs.weeks));
   u.searchParams.set('semesterStart', calSyncTodayIso());
   if (fp) u.searchParams.set('version', fp);
   calSyncSet({
     fp: fp, id: (ttCacheGet() || {}).id || code, ts: Date.now(),
-    reminder: prefs.reminder, weeks: prefs.weeks, removed: 0,
+    reminder: prefs.reminder, brk: prefs.brk, prayer: prefs.prayer, weeks: prefs.weeks, removed: 0,
     link: { base: u.origin + u.pathname, teacherId: u.searchParams.get('teacherId') || '', token: u.searchParams.get('token') || '' }
   });
   try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
   calSyncReviewCard(u.toString(), 'ok', '', prefs);
-  appLog('info', 'calendar sync link ready: reminder=' + prefs.reminder + 'min · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
+  appLog('info', 'calendar sync link ready: reminder=' + prefs.reminder + ' · break=' + prefs.brk + ' · prayer=' + prefs.prayer + ' · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
+  /* v4.0.2 — ONE CONNECTION: the calendar sync and the school pushes
+   * work together. When the teacher starts a sync while OneSignal is
+   * off, the enable flow runs right away (same tap — the browser keeps
+   * the gesture) so the two channels never drift apart. */
+  if (!notifIsOn()) {
+    try { appLog('info', 'sync+notify coupling: OneSignal off — enabling with the sync'); } catch (eC0) {}
+    try { notifEnable(); } catch (eC1) {}
+  }
 }
 /* the review card — what the teacher sees instead of a blank tab:
  * the prefs they are about to send + ONE BIG anchor (real tap = real
@@ -7555,7 +7593,7 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
       '<div class="rev-badge rev-ok">✓</div>' +
       '<h3 class="rev-hd">' + escapeHtml(t('revHd')) + '</h3>' +
       '<div class="rev-prefs">' +
-        '<div class="rev-row"><span>⏰</span><b>' + escapeHtml(t('revRem', { n: String(prefs.reminder) })) + '</b></div>' +
+        '<div class="rev-row"><span>⏰</span><b>' + escapeHtml(t('revRem3', { n: String(prefs.reminder), b: String(prefs.brk), p: String(prefs.prayer) })) + '</b></div>' +
         '<div class="rev-row"><span>🗓️</span><b>' + escapeHtml(t('revWeeks', { n: String(prefs.weeks), d: dFmt })) + '</b></div>' +
         '<div class="rev-row"><span>📅</span><b>' + escapeHtml(t('revCal')) + '</b></div>' +
       '</div>' +
@@ -7573,7 +7611,11 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
         '<a id="revAddAcct" class="btn2" href="' + escapeHtml(calSyncAccountChooserUrl(url, true)) + '" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none;text-align:center;margin-top:0">' + escapeHtml(t('calSyncAddAcct')) + '</a>' +
       '</div>' +
       '<div class="set-note" style="margin-top:8px;font-weight:700">⚠️ ' + escapeHtml(t('revWarn')) + '</div>' +
-      '<div class="set-note">' + escapeHtml(t('revWarn2')) + '</div>';
+      '<div class="set-note">' + escapeHtml(t('revWarn2')) + '</div>' +
+      /* v4.0.2 — THE FIRST-ACCOUNT WARNING: Google can refuse the grant
+       * when a non-default account is picked. Say it HERE, before the
+       * chooser — not after a failure. */
+      '<div class="set-note" style="margin-top:8px;font-weight:700;color:var(--or)">⚠️ ' + escapeHtml(t('acctFirstNote')) + '</div>';
   } else if (kind === 'nobackend') {
     inner =
       '<div class="rev-badge rev-bad">!</div>' +
@@ -7643,6 +7685,15 @@ function calSyncRemove() {
   toast(t('calSyncRemoveOpened'), 'ok');
   appLog('info', 'calendar sync REMOVE page opened');
   try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
+  /* v4.0.2 — ONE CONNECTION: removing the sync also switches the school
+   * pushes off, exactly the way they were switched on together — the
+   * two channels never drift apart. */
+  try {
+    if (notifIsOn()) {
+      appLog('info', 'sync+notify coupling: sync removed — OneSignal off too');
+      notifDisable();
+    }
+  } catch (eN) {}
 }
 /* forget THIS PHONE's sync record (the events on Google stay — removing
  * them is the helper page above, per-account) */
@@ -7696,32 +7747,16 @@ function renderCalSyncStatus() {
   }
   const sl = $('gcSyncStaleWrap');
   if (sl) sl.style.display = calSyncStale() ? 'block' : 'none';
-  const rm = $('gcSyncRm');
-  if (rm) rm.style.display = calSyncRemoveLink() ? '' : 'none';
-  const sw = $('gcSyncSwitch');
-  if (sw) sw.style.display = calSyncRemoveLink() ? '' : 'none';
-  const rv = $('gcSyncRevoke');
-  if (rv) rv.style.display = calSyncRemoveLink() ? '' : 'none';
+  /* v4.0.2 — the redundant «remove sync» / «revoke» / «switch» entries
+   * are GONE from this screen: the remove guide is the ONE path (one
+   * page, two buttons), and account switching happens inside the sync
+   * flow itself. Nothing duplicated. */
   try { gcRemChipsRender(); } catch (eC) {}
 }
-/* the reminder-minutes chips — the teacher's pref SENT with every sync */
-function gcRemChipsRender() {
-  const box = $('gcRemChips');
-  if (!box) return;
-  const cur = calSyncPrefs().reminder;
-  const g = LANG === 'ar';
-  box.innerHTML = CAL_SYNC_REMINDERS.map((m) =>
-    '<button class="chip' + (cur === m ? ' on' : '') + '" data-min="' + m + '" type="button">' +
-    (m === 0 ? (g ? 'بدون تنبيه' : 'off') : m + (g ? ' د' : ' min')) + '</button>'
-  ).join('');
-  box.querySelectorAll('.chip').forEach((bCh) => {
-    bCh.addEventListener('click', () => {
-      calSyncPrefsSave(Number(bCh.dataset.min) || 0);
-      appLog('info', 'calendar sync pref: reminder=' + (Number(bCh.dataset.min) || 0) + ' min');
-      gcRemChipsRender();
-    });
-  });
-}
+/* the reminder-minutes chips — REMOVED in v4.0.2: the three numbers are
+ * edited in ONE place (the reminder-times block below), the sync always
+ * sends them, and nothing is set twice. */
+function gcRemChipsRender() {}
 /* ── v2.7.0 — THE SYNC WIZARD (screenshot steps, next-next, don't-show) ──
  * When the schedule opens and this phone never synced (or the timetable
  * changed since), the teacher gets a small step-by-step guide: each step
@@ -8057,15 +8092,16 @@ function calSyncWizardOpen() {
   } catch (e0) {}
   try { calSyncWizard(); } catch (eWz) {}
 }
-/* ── v3.5 — THE REMOVE GUIDE («إزالة المزامنة» — خطوتين فقط) ──────────
- * The school asked for an easy two-step walkthrough:
- *   step 1 — REMOVE THE SYNC: the helper's remove page deletes EVERY
- *            event the sync created and unregisters the phone;
- *   step 2 — REMOVE THE ACCESS: Google's permissions page detaches the
- *            app from the account for good.
- * Each step shows its OWN screenshot (shots/remove/1.jpg → step 1,
- * shots/remove/2.jpg → step 2) or the drawn mock, and carries a REAL
- * button that opens the exact page — «اضغط إزالة ثم امسح الوصول». */
+/* ── v3.5 — THE REMOVE GUIDE («إزالة المزامنة») ────────────────────────
+ * v4.0.2 — ONE SINGLE PAGE, TWO BUTTONS, exactly as the school asked:
+ *   ┌──────────────────────────────────────────────┐
+ *   │ الخطوة ١ — امسح المزامنة      [امسح المزامنة] │  ← calSyncRemove()
+ *   │ الخطوة ٢ — افصل وصول Google   [افصل الوصول]   │  ← calSyncRevoke()
+ *   └──────────────────────────────────────────────┘
+ * No next/back wizard: both steps sit on the same page, each with its
+ * own screenshot (shots/remove/1..N.jpg) or drawn mock, and a REAL
+ * button that DOES the step. Step 1 also switches OneSignal off (the
+ * two channels connect and disconnect together). */
 function removeSyncGuide() {
   try { const old = $('rmGuideOv'); if (old) old.remove(); } catch (e0) {}
   const ov = document.createElement('div');
@@ -8073,73 +8109,68 @@ function removeSyncGuide() {
   ov.className = 'ms-ov';
   const card = document.createElement('div');
   card.className = 'ms-card';
+  const st = calSyncGet();
+  const done1 = !!(st && st.removed);
+  const shotHtml = (idx) => {
+    let real = '';
+    try { real = (CAL_SHOT_SECTIONS.remove.list && CAL_SHOT_SECTIONS.remove.list[idx]) || ''; } catch (eS) {}
+    if (real) {
+      return '<a class="wiz-real" href="' + escapeHtml(real) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
+        '<img src="' + escapeHtml(real) + '" alt="' + escapeHtml(t('wizStep', { n: String(idx + 1), m: '2' })) + '" loading="lazy"></a>';
+    }
+    return calSyncWizardMock(idx === 0 ? 'rm1' : 'rm2');
+  };
   card.innerHTML =
     '<div class="ms-hd">' +
       '<svg class="ic"><use href="#i-trash"/></svg>' +
       '<b style="flex:1">' + escapeHtml(t('rmGuideTitle')) + '</b>' +
       '<button id="rmGuideClose" class="bclose" type="button">✕</button>' +
     '</div>' +
-    '<div class="wiz-count" id="rmGuideCount"></div>' +
-    '<div class="wiz-body">' +
-      '<div id="rmGuideShot"></div>' +
-      '<div id="rmGuideTtl" class="wiz-ttl"></div>' +
-      '<div id="rmGuideTxt" class="wiz-txt"></div>' +
-    '</div>' +
-    '<div class="wiz-dots"><span class="wiz-dot on" id="rmDot1"></span><span class="wiz-dot" id="rmDot2"></span></div>' +
-    '<div class="ms-foot">' +
-      '<button id="rmGuideBack" class="btn2" type="button" style="flex:1">' + escapeHtml(t('wizBack')) + '</button>' +
-      '<button id="rmGuideNext" class="btn2 primary" type="button" style="flex:1.4">' + escapeHtml(t('wizNext')) + '</button>' +
-    '</div>' +
-    '<div class="ms-foot" style="margin-top:2px">' +
-      '<button id="rmGuideAct" class="btn2 primary" type="button" style="flex:1.6"><svg class="ic"><use href="#i-trash"/></svg> <span id="rmGuideActLbl"></span></button>' +
+    '<div class="rm-steps">' +
+      /* ── STEP 1 — remove the sync (delete every tagged event) ── */
+      '<div class="rm-step' + (done1 ? ' done' : '') + '" id="rmStep1">' +
+        '<div class="rm-step-hd"><span class="rm-n">1</span><b>' + escapeHtml(t('rm1T')) + '</b></div>' +
+        '<div class="rm-shot" id="rmShot1">' + shotHtml(0) + '</div>' +
+        '<div class="wiz-txt">' + escapeHtml(t('rm1X')) + '</div>' +
+        '<button id="rmGuideDo1" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('rmGuideDo1')) + '</button>' +
+        (done1 ? '<div class="set-note" style="color:var(--gn);font-weight:700;margin-top:6px">✓ ' + escapeHtml(t('rmGuideDone1')) + '</div>' : '') +
+      '</div>' +
+      /* ── STEP 2 — remove the access (Google permissions page) ── */
+      '<div class="rm-step" id="rmStep2">' +
+        '<div class="rm-step-hd"><span class="rm-n">2</span><b>' + escapeHtml(t('rm2T')) + '</b></div>' +
+        '<div class="rm-shot" id="rmShot2">' + shotHtml(1) + '</div>' +
+        '<div class="wiz-txt">' + escapeHtml(t('rm2X')) + '</div>' +
+        '<button id="rmGuideDo2" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-external"/></svg> ' + escapeHtml(t('rmGuideDo2')) + '</button>' +
+      '</div>' +
+      '<div class="set-note" style="margin-top:4px">' + escapeHtml(t('rmGuideDoneNote')) + '</div>' +
     '</div>';
   ov.appendChild(card);
   document.body.appendChild(ov);
-  let rmIdx = 0;
-  const paint = () => {
-    const shot = $('rmGuideShot');
-    const sKey = rmIdx === 0 ? 'rm1' : 'rm2';
-    if (shot) {
-      let real = '';
-      try { real = (CAL_SHOT_SECTIONS.remove.list && CAL_SHOT_SECTIONS.remove.list[rmIdx]) || ''; } catch (eS) {}
-      if (real) {
-        shot.innerHTML =
-          '<a class="wiz-real" href="' + escapeHtml(real) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
-            '<img src="' + escapeHtml(real) + '" alt="' + escapeHtml(t('wizStep', { n: String(rmIdx + 1), m: '2' })) + '" loading="lazy">' +
-          '</a>';
-      } else {
-        shot.innerHTML = calSyncWizardMock(sKey);
-      }
-    }
-    const ttl = $('rmGuideTtl'); if (ttl) ttl.textContent = t(sKey + 'T');
-    const txt = $('rmGuideTxt'); if (txt) txt.textContent = t(sKey + 'X');
-    const cnt = $('rmGuideCount'); if (cnt) cnt.textContent = t('wizStep', { n: String(rmIdx + 1), m: '2' });
-    const d1 = $('rmDot1'), d2 = $('rmDot2');
-    if (d1) d1.classList.toggle('on', rmIdx === 0);
-    if (d2) d2.classList.toggle('on', rmIdx === 1);
-    const back = $('rmGuideBack'); if (back) back.style.visibility = rmIdx === 0 ? 'hidden' : '';
-    const next = $('rmGuideNext');
-    if (next) {
-      next.innerHTML = rmIdx === 0 ? escapeHtml(t('wizNext')) : escapeHtml(t('wizFinish'));
-      next.classList.toggle('primary', rmIdx === 0);
-    }
-    const act = $('rmGuideActLbl');
-    if (act) act.textContent = rmIdx === 0 ? t('rmGuideDo1') : t('rmGuideDo2');
-  };
-  paint();
-  try { calShotsSection('remove').then((l) => { if (l && l.length && $('rmGuideOv')) paint(); }); } catch (eShots) {}
   $('rmGuideClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
   ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
-  $('rmGuideBack').addEventListener('click', () => { if (rmIdx > 0) { rmIdx--; paint(); } });
-  $('rmGuideNext').addEventListener('click', () => {
-    if (rmIdx === 0) { rmIdx = 1; paint(); }
-    else { try { ov.remove(); } catch (e) {} }
-  });
-  $('rmGuideAct').addEventListener('click', () => {
+  const d1 = $('rmGuideDo1');
+  if (d1) d1.addEventListener('click', () => {
     try { ov.remove(); } catch (e) {}
-    if (rmIdx === 0) { try { calSyncRemove(); } catch (eR) {} }   /* step 1 — the remove page */
-    else { try { calSyncRevoke(); } catch (eV) {} }               /* step 2 — Google permissions */
+    try { calSyncRemove(); } catch (eR) {}   /* step 1 — the remove page */
   });
+  const d2 = $('rmGuideDo2');
+  if (d2) d2.addEventListener('click', () => {
+    try { ov.remove(); } catch (e) {}
+    try { calSyncRevoke(); } catch (eV) {}   /* step 2 — Google permissions */
+  });
+  /* real screenshots for BOTH steps, when the folder exists — the shots
+   * swap IN PLACE (never re-open the overlay, that would loop) */
+  try {
+    calShotsSection('remove').then((l) => {
+      if (!l || !l.length || !$('rmGuideOv')) return;
+      const s1 = $('rmShot1'), s2 = $('rmShot2');
+      const put = (el, idx) => {
+        if (!el) return;
+        el.innerHTML = shotHtml(idx);
+      };
+      put(s1, 0); put(s2, 1);
+    });
+  } catch (eShots) {}
 }
 const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   /* RRULE BYDAY codes, Sunday-first */
 /* ── the alarm sessions, built from the SAVED timetable (what the teacher
@@ -8456,17 +8487,14 @@ function gcalModal() {
             (calSyncStale()
               ? '<div class="set-note" id="gcSyncStaleWrap" style="display:block;color:var(--or);font-weight:700;margin-top:4px">⏰ ' + escapeHtml(t('calSyncStaleLine')) + '</div>'
               : '') +
-            '<div class="chips" id="gcRemChips" style="margin-top:8px"></div>' +
-            '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote')) + '</div>' +
+            '<div class="chips" id="gcRemChips" style="display:none"></div>' +
+            '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote3')) + '</div>' +
             '<button id="gcSyncNow" class="btn2 primary" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
-            /* v2.10 — account switch / detach: no longer stuck on one Google email */
-            '<button id="gcSyncSwitch" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-key"/></svg> ' + escapeHtml(t('calSyncSwitchAcct')) + '</button>' +
-            '<button id="gcSyncRevoke" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRevoke')) + '</button>' +
-            /* v2.7.1 — the guide is REOPENABLE anytime (never lost again) */
+            /* v4.0.2 — the guide IS the remove path now: one page, two
+               buttons (remove the sync → remove the access). The old
+               «remove sync» + «revoke access» entries are gone. */
             '<button id="gcWiz" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('wizGuide')) + '</button>' +
-            /* v3.5 — the REMOVE guide: the easy two-step walkthrough */
             '<button id="gcRmGuide" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('rmGuideBtn')) + '</button>' +
-            '<button id="gcSyncRm" class="btn2" type="button" style="width:100%;margin-top:8px;display:none"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
             '<div class="set-note" style="margin-top:4px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
           '</div>' +
@@ -8550,45 +8578,19 @@ function gcalModal() {
     try { remTestClearStorage(); remTestRender(); } catch (eTs) {}
     try { toast(t('calTestClearDone'), 'ok'); } catch (eTt) {}
   });
-  /* v2.7.0 — the sync box: sync now (opens the helper with the prefs),
-   * full remove (two-tap arm → the helper's remove page), chips saved */
+  /* v2.7.0 — the sync box: sync now (opens the helper with the prefs).
+   * v4.0.2 — the remove entries were folded into the single remove
+   * guide; nothing duplicated on this screen. */
   const syncNowBtn = $('gcSyncNow');
   if (syncNowBtn) syncNowBtn.addEventListener('click', () => { try { calSyncOpen(syncNowBtn); } catch (eSy) {} });
   /* v2.7.1 — دليل الخطوات مصورًا: the screenshot guide, reopenable */
   const wizBtn = $('gcWiz');
   if (wizBtn) wizBtn.addEventListener('click', () => { try { calSyncWizardOpen(); } catch (eWz2) {} });
   /* v3.5 — دليل الإزالة: the easy two-step walkthrough (remove sync →
-   * remove access), each step with its own screenshot + real action */
+   * remove access), each step with its own screenshot + real action.
+   * v4.0.2 — ONE page, TWO buttons (see removeSyncGuide). */
   const rmGuideBtn = $('gcRmGuide');
   if (rmGuideBtn) rmGuideBtn.addEventListener('click', () => { try { removeSyncGuide(); } catch (eRg) {} });
-  const syncRmBtn = $('gcSyncRm');
-  if (syncRmBtn) {
-    let rmArmT = null;
-    const rmLabel = '<svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemove'));
-    const rmArmed = '<svg class="ic"><use href="#i-alert"/></svg> ' + escapeHtml(t('calSyncRemoveArm'));
-    syncRmBtn.addEventListener('click', () => {
-      if (syncRmBtn.getAttribute('data-armed') === '1') {
-        try { clearTimeout(rmArmT); } catch (eT) {}
-        syncRmBtn.removeAttribute('data-armed');
-        syncRmBtn.innerHTML = rmLabel;
-        try { calSyncRemove(); } catch (eRm2) {}
-        return;
-      }
-      syncRmBtn.setAttribute('data-armed', '1');
-      syncRmBtn.innerHTML = rmArmed;
-      rmArmT = setTimeout(() => {
-        try {
-          syncRmBtn.removeAttribute('data-armed');
-          syncRmBtn.innerHTML = rmLabel;
-        } catch (eT2) {}
-      }, 4000);
-    });
-  }
-  /* v2.10 — switch Google account / revoke access */
-  const syncSwitchBtn = $('gcSyncSwitch');
-  if (syncSwitchBtn) syncSwitchBtn.addEventListener('click', () => { try { calSyncSwitchAccount(false); } catch (eSw) {} });
-  const syncRevokeBtn = $('gcSyncRevoke');
-  if (syncRevokeBtn) syncRevokeBtn.addEventListener('click', () => { try { calSyncRevoke(); } catch (eRv) {} });
   const legRmBtn = $('gcLegacyRm');
   if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
   try { renderCalSyncStatus(); } catch (eRs) {}
@@ -9318,8 +9320,13 @@ function myScheduleHtml(days, opts) {
        * small amber marker + the school's note (come-early rule) under
        * the row, so both sides of the break are visible. */
       const brkRow = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'list') : '';
-      const abrkChip = s.afterBreak ? '<span class="abrk"' + (s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>☕ ' + escapeHtml(t('afterBrkChip')) + '</span>' : '';
-      const abrkNote = (s.afterBreak && s.postBreakNote) ? '<div class="tt-abrk-note"' + tDirAttr() + '>' + escapeHtml(s.postBreakNote) + '</div>' : '';
+      /* v4.0.2 — THE PRAYER BREAK IS QUIET: a session that starts right
+       * after the PRAYER break (🤲) carries NO after-break chip and NO
+       * note in the list — exactly like the grid. The flag rides from
+       * the server (breakIsPrayer); the name is the fallback. */
+      const prayerAfter = !!(s.breakIsPrayer || /صلاة|🤲/.test(String(s.breakName || '')));
+      const abrkChip = (s.afterBreak && !prayerAfter) ? '<span class="abrk"' + (s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>☕ ' + escapeHtml(t('afterBrkChip')) + '</span>' : '';
+      const abrkNote = (s.afterBreak && !prayerAfter && s.postBreakNote) ? '<div class="tt-abrk-note"' + tDirAttr() + '>' + escapeHtml(s.postBreakNote) + '</div>' : '';
       return '<div class="tt-row' + (isNow ? ' is-now' : isNext ? ' is-next' : '') + (info ? ' has-cls' : '') + (s.afterBreak ? ' after-brk' : '') + '"' + rowStyle + '>' +
              tmHtml +
              pnum +
@@ -9720,12 +9727,16 @@ function myScheduleGridHtml(days, opts) {
        * sides; the ghost keeps every card the same size. */
       const brkCell = s.breakAfter ? ttBreakBadgeHtml(s.breakAfter, 'cell') : '<span class="tt-cellbrk ghost" aria-hidden="true"></span>';
       const afterBrk = s.afterBreak ? ' after-brk' : '';
+      /* v4.0.2 — a session with NO class still carries an invisible ghost
+       * of the class band, so every card in the grid is EXACTLY the same
+       * height with or without a class chip. */
+      const clsBand = s['class'] ? _clsBadge_(s['class']) : '<span class="cl ghost-cl" aria-hidden="true"></span>';
       return '<div class="tt-cellbox' + (isDuty ? ' is-duty' : '') + (boxNow ? ' is-now' : '') + (boxNext ? ' is-next' : '') + afterBrk + '"' +
         (s.afterBreak && s.postBreakNote ? ' title="' + escapeHtml(s.postBreakNote) + '"' : '') + '>' +
         brkCell +
         timeRowHtml(s, dayNum, true) +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
-        (_clsBadge_(s['class'])) +
+        clsBand +
         contactRow +
         '</div>';
     };
@@ -9748,10 +9759,14 @@ function myScheduleGridHtml(days, opts) {
        * column itself is mixed («2·3») — a clean single-template column
        * already says the number once in the header, the paper-table way */
       const mixedCol = Array.isArray(colPs) && colPs.length > 1;
+      /* v4.0.2 — the flat row carries the SAME skeleton (ghost break pill
+       * + ghost class band when missing) so every row of the classic
+       * weekly grid keeps one uniform height, no matter what it holds */
+      const clsFlat = s['class'] ? _clsBadge_(s['class']) : '<span class="cl ghost-cl" aria-hidden="true"></span>';
       inner = brkFlat +
         timeRowHtml(s, dayNum, mixedCol) +
         '<span class="sb">' + escapeHtml(subj) + '</span>' +
-        (_clsBadge_(s['class']));
+        clsFlat;
     }
     const cls = [multi ? 'has-multi' : '', nowCell ? 'is-now' : '', nextCell ? 'is-next' : '',
       list.some((s0) => s0.afterBreak) ? 'after-brk' : ''].filter(Boolean).join(' ');
@@ -10322,22 +10337,38 @@ function gradeTemplatesHtml(data) {
       const idx = dayNames.indexOf(String(dn || ''));
       return escapeHtml(idx >= 0 ? dayNames[idx] : String(dn || ''));
     }).join(' · ');
-    const rows = _tplBreakPlan_(g0.breaks, g0.periods, g0.periodDuration).map((r) => {
-      if (r.kind === 'p') {
-        return '<div class="gt-per"><span class="gt-n">' + r.n + '</span>' +
-          '<span>' + escapeHtml(t('tplPeriod') + ' ' + r.n) + '</span>' +
-          '<span style="margin-inline-start:auto">' + escapeHtml(fmtTime12(r.time)) + '</span></div>';
-      }
-      const b = r.brk;
-      const cancelled = !!b.cancelledForThisGrade;
-      const bits = [escapeHtml(b.name || t('tplBreak')),
-        escapeHtml(fmtTime12(_min2hhmm_(r.start)) + ' – ' + fmtTime12(_min2hhmm_(r.end)))];
-      if (Number(b.duration) > 0) bits.push(Number(b.duration) + ' ' + t('tplMin'));
-      if (b.divideMode) bits.push('🤲 ' + t('tplPrayer'));
-      if (cancelled) bits.push('🚫 ' + t('tplCancelled'));
-      return '<div class="gt-brk' + (cancelled ? ' is-cancelled' : '') + (b.divideMode ? ' is-prayer' : '') + '">' +
-        bits.join(' · ') + '</div>';
-    }).join('');
+    const rows = (function () {
+      /* v4.0.2 — EVERY PERIOD GETS ITS END TIME: the period ends when the
+       * next thing on the day plan starts (the break that follows it, or
+       * the next period); the last period ends at start + duration — the
+       * general table's own start–end lines. */
+      const plan = _tplBreakPlan_(g0.breaks, g0.periods, g0.periodDuration);
+      const D = Number(g0.periodDuration) || 45;
+      return plan.map((r, ri) => {
+        if (r.kind === 'p') {
+          const startM = _ttMin(r.time);
+          let endM = startM + D;
+          for (let nj = ri + 1; nj < plan.length; nj++) {
+            const nx = plan[nj];
+            const nxStart = (nx.kind === 'b') ? Number(nx.start) : _ttMin(nx.time);
+            if (isFinite(nxStart) && nxStart > startM) { endM = nxStart; break; }
+          }
+          const range = fmtTime12(_min2hhmm_(startM)) + ' – ' + fmtTime12(_min2hhmm_(endM));
+          return '<div class="gt-per"><span class="gt-n">' + r.n + '</span>' +
+            '<span>' + escapeHtml(t('tplPeriod') + ' ' + r.n) + '</span>' +
+            '<span style="margin-inline-start:auto" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '">' + escapeHtml(range) + '</span></div>';
+        }
+        const b = r.brk;
+        const cancelled = !!b.cancelledForThisGrade;
+        const bits = [escapeHtml(b.name || t('tplBreak')),
+          escapeHtml(fmtTime12(_min2hhmm_(r.start)) + ' – ' + fmtTime12(_min2hhmm_(r.end)))];
+        if (Number(b.duration) > 0) bits.push(Number(b.duration) + ' ' + t('tplMin'));
+        if (b.divideMode) bits.push('🤲 ' + t('tplPrayer'));
+        if (cancelled) bits.push('🚫 ' + t('tplCancelled'));
+        return '<div class="gt-brk' + (cancelled ? ' is-cancelled' : '') + (b.divideMode ? ' is-prayer' : '') + '">' +
+          bits.join(' · ') + '</div>';
+      });
+    })().join('');
     return '<div class="gt-card">' +
       '<div class="gt-hd"><b>' + escapeHtml(bases.join(' · ') || String(g0.gradeType || '')) + '</b>' +
         (tplNames.length === 1 ? '<span class="gt-tpl">' + escapeHtml(tplNames[0]) + '</span>' : '') +
@@ -10756,7 +10787,19 @@ wire('calUpdBtn', 'click', () => { try { ttExportIcsUpdate(); } catch (eU) {} })
 wire('calRemoveBtn', 'click', () => { try { ttExportIcsRemove(); } catch (eR) {} });
 
 /* ── v1.8.0: admin — teachers' phone numbers (tap to call, one tap to copy) ── */
+/* v4.0.2 — the admin output (phones / special / send) lives INSIDE the
+ * collapsible «Send & schedule» panel. Every admin button opens the
+ * panel FIRST now — before this, pressing «phone numbers» or «special
+ * teachers» without opening the panel first wrote the result into a
+ * hidden container: the button looked dead. THE SETTINGS-MANAGER BUG. */
+function admEnsureNotifOut() {
+  const panel = $('notifAdmin');
+  if (panel && getComputedStyle(panel).display === 'none') {
+    try { notifAdminToggle(); } catch (eT) {}
+  }
+}
 function notifPhonesView() {
+  admEnsureNotifOut();
   const out = $('notifOut');
   const token = notifAdminToken();
   out.style.display = 'block';
@@ -10797,50 +10840,81 @@ function notifSpecialListHtml(items) {
     return items.map((it) => {
       return '<div class="nq-row" style="display:flex;gap:10px;align-items:center">' +
         '<span style="flex:1">' + escapeHtml(t('admSpecialRow', { id: String(it.id || ''), c: String((it.classes || []).join(', ')) })) + '</span>' +
+        /* v4.0.2 — remove with ONE tap: prefills the teacher + clears the
+         * chips + opens the confirm card (the save pipeline does the rest) */
+        '<button class="btn2" data-spclear="' + escapeHtml(String(it.id || '')) + '" type="button" style="min-height:34px;padding:4px 10px">✕</button>' +
         '</div>';
     }).join('');
   }
   return '<div class="set-note" style="opacity:.8">' + escapeHtml(t('admSpecialNone')) + '</div>';
 }
+/* ── v4.0.2 — ASSIGN A SPECIAL TEACHER, THE EASY WAY ─────────────────
+ * The two free-text inputs are GONE:
+ *   1) the teacher is a DROPDOWN of the real staff (name — code) from
+ *      the school's phone list — no typing, no mistyped codes;
+ *   2) the classes are TAP CHIPS built from the school's real classes
+ *      (the grade templates) — tap to add, tap again to remove;
+ *   3) the confirm card (verify → real name → تأكيد) stays — a wrong
+ *      assignment can never save silently;
+ *   4) every saved row gets a ✕ that prefills + clears and opens the
+ *      same confirm card for one-tap removal. */
 function notifSpecialAdmin() {
+  admEnsureNotifOut();
   const out = $('notifOut');
   const token = notifAdminToken();
   out.style.display = 'block';
   out.innerHTML = '<b>' + escapeHtml(t('admSpecialHd')) + '</b><div style="opacity:.7">…</div>';
-  notifyGet('action=speciallist&token=' + encodeURIComponent(token)).then((r) => {
+  const pick = (sel) => {
+    admEnsureNotifOut();
     out.innerHTML = '<b>' + escapeHtml(t('admSpecialHd')) + '</b>' +
       '<div class="set-note" style="margin-top:4px">' + escapeHtml(t('admSpecialIntro')) + '</div>' +
-      '<input type="text" id="spAdmId" placeholder="' + escapeHtml(t('admSpecialPh')) + '" autocomplete="off" spellcheck="false" dir="ltr">' +
-      '<input type="text" id="spAdmCls" placeholder="' + escapeHtml(t('admSpecialClsPh')) + '" autocomplete="off" spellcheck="false" dir="ltr" style="margin-top:6px">' +
-      '<div class="set-actions" style="margin-top:6px"><button class="btn2 primary" id="spAdmSave" type="button"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('admSpecialSave')) + '</button></div>' +
+      '<label class="nf-lbl" style="margin-top:6px">' + escapeHtml(t('spPickT')) + '</label>' +
+      sel +
+      '<label class="nf-lbl" style="margin-top:8px">' + escapeHtml(t('spChipsT')) + '</label>' +
+      '<div class="chips" id="spAdmClsChips" style="margin-top:4px"></div>' +
+      '<div class="set-actions" style="margin-top:8px"><button class="btn2 primary" id="spAdmSave" type="button"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('admSpecialSave')) + '</button></div>' +
       '<div id="spAdmStat" class="set-note" style="display:none;margin-top:5px;font-weight:600"></div>' +
-      '<div id="spAdmList" style="margin-top:8px">' + notifSpecialListHtml(r && r.ok ? r.items : null) + '</div>';
+      '<div id="spAdmList" style="margin-top:8px">' + notifSpecialListHtml(pick.items || null) + '</div>';
+    const selEl = $('spAdmId');
     const stat = $('spAdmStat');
+    const chosen = new Set();   /* the tapped class chips */
     const show = (txt, ok) => {
       stat.style.display = 'block';
       stat.textContent = txt;
       stat.style.color = ok ? 'var(--gn)' : 'var(--rd)';
     };
-    /* v2.7.0 — CONFIRM BEFORE SAVE: a mistyped code would OVERRIDE another
-     * teacher's designation. The code is resolved FIRST (verifyteacher),
-     * the REAL name + the current designation are shown, and the save
-     * runs only after an explicit "تأكيد الحفظ" tap. */
-    $('spAdmSave').addEventListener('click', async () => {
-      const id = String($('spAdmId').value || '').trim();
-      const classes = String($('spAdmCls').value || '').trim();
+    /* class chips — the school's real classes */
+    const chipsBox = $('spAdmClsChips');
+    const paintChips = () => {
+      if (!chipsBox) return;
+      chipsBox.innerHTML = (pick.classes || []).map((c) =>
+        '<button class="chip' + (chosen.has(String(c)) ? ' on' : '') + '" data-cls="' + escapeHtml(String(c)) + '" type="button">' + escapeHtml(String(c)) + '</button>'
+      ).join('') || '<span class="set-note" style="opacity:.7">' + escapeHtml(t('spNoClasses')) + '</span>';
+      chipsBox.querySelectorAll('.chip').forEach((bCh) => {
+        bCh.addEventListener('click', () => {
+          const c = String(bCh.getAttribute('data-cls') || '');
+          if (chosen.has(c)) { chosen.delete(c); bCh.classList.remove('on'); }
+          else { chosen.add(c); bCh.classList.add('on'); }
+        });
+      });
+    };
+    paintChips();
+    /* the save pipeline — verify → confirm card → setspecial (kept) */
+    const saveFlow = async (idRaw, clsArrRaw) => {
+      const id = String(idRaw || '').trim();
+      const clsArr = (Array.isArray(clsArrRaw) ? clsArrRaw.slice() : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6);
       if (!id) { show(t('admSpecialPh'), false); return; }
       const btn = $('spAdmSave');
-      btn.disabled = true;
+      if (btn) btn.disabled = true;
       show(t('admSpChecking'), true);
       let vr = null;
       try { vr = await notifyGet('action=verifyteacher&code=' + encodeURIComponent(id)); } catch (eV) { vr = { offline: true }; }
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
       if (!vr || !vr.ok || !vr.verified) {
         show(vr && vr.offline ? t('admSpOffline') : t('admSpBadCode', { c: id }), false);
         return;
       }
-      const clsArr = classes.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6);
-      const cur = (r && r.ok && Array.isArray(r.items)) ? r.items.find((it) => String(it.id || '') === String(id)) : null;
+      const cur = (pick.items || []).find((it) => String(it.id || '') === String(id));
       const curCls = (cur && Array.isArray(cur.classes)) ? cur.classes.join(', ') : '';
       const cfHtml =
         '<div id="spAdmConfirm" style="border:1px solid var(--bd2);border-radius:12px;padding:12px;margin-top:8px;background:var(--b3)">' +
@@ -10856,6 +10930,8 @@ function notifSpecialAdmin() {
         '</div>';
       try {
         const anchor = $('spAdmStat');
+        const old = $('spAdmConfirm');
+        if (old) old.remove();
         if (anchor) anchor.insertAdjacentHTML('afterend', cfHtml);
         else $('notifOut').insertAdjacentHTML('beforeend', cfHtml);
       } catch (eCf) { show(t('admSpecialErr'), false); return; }
@@ -10869,23 +10945,80 @@ function notifSpecialAdmin() {
       if (yesBtn) yesBtn.addEventListener('click', () => {
         const cf = $('spAdmConfirm');
         if (cf) cf.remove();
-        btn.disabled = true;
+        if (btn) btn.disabled = true;
         show(t('admSpSaving'), true);
         notifyGet('action=setspecial&token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id) +
                   '&classes=' + encodeURIComponent(clsArr.join(','))).then((r2) => {
-          btn.disabled = false;
+          if (btn) btn.disabled = false;
           if (r2 && r2.ok) {
             show(clsArr.length ? t('admSpecialSaved', { id: id, c: clsArr.join(', ') }) : t('admSpecialCleared', { id: id }), true);
             appLog('info', 'special teacher saved (confirmed): ' + id + ' (' + String(vr.name || '') + ') → ' + (clsArr.join(', ') || '(none)'));
-            try { $('spAdmList').innerHTML = notifSpecialListHtml(r2.items); } catch (eL) {}
+            pick.items = (r2 && Array.isArray(r2.items)) ? r2.items : pick.items;
+            try { $('spAdmList').innerHTML = notifSpecialListHtml(pick.items); } catch (eL) {}
+            try { spWireClear(); } catch (eW) {}
             try { specialRefresh(); } catch (eS) {}   /* this phone may BE that teacher */
           } else {
             show(t('admSpecialErr'), false);
           }
-        }).catch(() => { btn.disabled = false; show(t('admSpecialErr'), false); });
+        }).catch(() => { if (btn) btn.disabled = false; show(t('admSpecialErr'), false); });
       });
+    };
+    const saveBtn = $('spAdmSave');
+    if (saveBtn) saveBtn.addEventListener('click', () => {
+      const id = selEl ? String(selEl.value || '').trim() : '';
+      saveFlow(id, Array.from(chosen));
     });
+    /* the ✕ remove buttons on the assignment rows */
+    const spWireClear = () => {
+      Array.prototype.forEach.call(out.querySelectorAll('[data-spclear]'), (bX) => {
+        bX.addEventListener('click', () => {
+          const id = String(bX.getAttribute('data-spclear') || '');
+          if (selEl) selEl.value = id;
+          chosen.clear();
+          paintChips();
+          saveFlow(id, []);
+        });
+      });
+    };
+    spWireClear();
+  };
+  /* load everything in parallel: assignments + staff + the school's classes */
+  const pList = notifyGet('action=speciallist&token=' + encodeURIComponent(token)).catch(() => null);
+  const pPhones = notifyGet('action=phonelist&token=' + encodeURIComponent(token)).catch(() => null);
+  const pClasses = (async () => {
+    let gt = null;
+    try { gt = JSON.parse(localStorage.getItem(LS_GRADE_TPL) || 'null'); } catch (e2) { gt = null; }
+    if (!gt || !gt.ok || !Array.isArray(gt.gradeTypes) || !gt.gradeTypes.length) {
+      try {
+        gt = await notifyGet('action=gradetemplates');
+        try { if (gt && gt.ok) localStorage.setItem(LS_GRADE_TPL, JSON.stringify(gt)); } catch (e3) {}
+      } catch (e4) { gt = null; }
+    }
+    const classes = [];
+    if (gt && Array.isArray(gt.gradeTypes)) {
+      gt.gradeTypes.forEach((g) => (g.classes || []).forEach((c) => {
+        const cs = String(c || '').trim();
+        if (cs && classes.indexOf(cs) === -1) classes.push(cs);
+      }));
+    }
+    classes.sort((a, b) => String(a).localeCompare(String(b), 'en', { numeric: true }));
+    return classes;
+  })();
+  Promise.all([pList, pPhones, pClasses]).then((res) => {
+    const items = (res[0] && res[0].ok && Array.isArray(res[0].items)) ? res[0].items : [];
+    const staff = (res[1] && res[1].ok && Array.isArray(res[1].items)) ? res[1].items : [];
+    const classes = res[2] || [];
+    const opts = staff.map((tch) =>
+      '<option value="' + escapeHtml(String(tch.id || '')) + '">' + escapeHtml(String(tch.name || tch.id || '')) + ' — ' + escapeHtml(String(tch.id || '')) + '</option>'
+    ).join('');
+    const sel = (staff.length
+      ? '<select id="spAdmId" style="width:100%;min-height:46px;margin-top:4px">' + opts + '</select>'
+      : '<input type="text" id="spAdmId" placeholder="' + escapeHtml(t('admSpecialPh')) + '" autocomplete="off" spellcheck="false" dir="ltr" style="margin-top:4px">');
+    pick.items = items;
+    pick.classes = classes;
+    pick(sel);
   }).catch(() => {
+    admEnsureNotifOut();
     out.innerHTML = '<b>' + escapeHtml(t('admSpecialHd')) + '</b><div style="color:var(--rd)">' + escapeHtml(t('admSpecialErr')) + '</div>';
   });
 }

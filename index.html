@@ -112,16 +112,19 @@
   .logo-mark img{width:100%;height:100%;display:block;border-radius:inherit}
   /* v2.3.4 — the folder pill is gone: the active folder reads as a quiet
      small line under the subtitle instead of an inline-flex chip
-     v3.5 — NO CLIPPING when switching Print ⇄ School folders: the line
-     WRAPS to two lines instead of being cut by the ellipsis — the text
-     uses the full screen width and every word stays readable. */
+     v4.0.2 — ONE CLEAN LINE: the folder path shrinks with an ellipsis
+     instead of wrapping into a ragged paragraph (the school asked for
+     single-line sub headers at the top of the PWA). */
   .hd .folder{
     display:block;font-size:11.5px;color:var(--t1);font-weight:600;margin-top:6px;
-    max-width:100%;white-space:normal;overflow:visible;
-    overflow-wrap:anywhere;word-break:break-word;line-height:1.45;
+    /* v4.0.2 — ONE CLEAN LINE: never a ragged wrapped paragraph at the
+       top of the PWA — the path shrinks with an ellipsis instead */
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .hd .sub{font-size:12.5px;color:var(--t1);margin-top:2px;font-weight:450;
-    max-width:100%;overflow-wrap:anywhere;white-space:normal}
+    /* v4.0.2 — the subtitle is ONE line too (two clean single lines at
+       the top: title, subtitle, folder — each exactly one line) */
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hd .folder .ic{width:12px;height:12px;flex-shrink:0;vertical-align:-2px}
   .hd-actions{display:flex;gap:7px;flex-shrink:0}
   .icon-btn{
@@ -1259,7 +1262,10 @@
   /* v3.9 — THE SESSION'S OWN NUMBER on the grid card: a tiny chip inline
      with the time line (every boxed card carries it, so all cards keep
      the exact same size); the column header prints the same number. */
-  .tt-grid .crow{display:flex;align-items:center;justify-content:center;gap:4px}
+  .tt-grid .crow{display:flex;align-items:center;justify-content:center;gap:4px;
+    /* v4.0.2 — FIXED height: with or without the number chip the time
+       line occupies the same box, so cards cannot drift apart */
+    min-height:16px;height:16px;box-sizing:border-box}
   .tt-grid .cno{flex-shrink:0;font-size:8.5px;font-weight:800;color:var(--bl);
     background:var(--acc-soft);border:1px solid var(--bd2);border-radius:5px;
     min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
@@ -1275,7 +1281,14 @@
      NEXT keeps the light blue */
   .tt-grid td.is-now{background:rgba(62,207,142,.07)}
   .tt-grid td.is-next{background:var(--acc-soft)}
-  .tt-grid .sb{display:block;font-weight:600;color:var(--t0);white-space:normal;word-break:break-word}
+  .tt-grid .sb{display:block;font-weight:600;color:var(--t0);white-space:normal;word-break:break-word;
+    /* v4.0.2 — the flat cell's subject is a FIXED 2-line block too: the
+       classic weekly grid keeps ONE uniform row height, whatever it holds */
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    height:calc(1.35em * 2);font-size:12.5px;line-height:1.35}
+  /* v4.0.2 — the missing class chip leaves an invisible GHOST of the
+     band (same height) — every cell keeps the exact same skeleton */
+  .tt-grid .cl.ghost-cl{visibility:hidden}
   /* v2.5.0 — class name chip spans the whole cell width, edge to edge */
   .tt-grid .cl{display:block;font-size:10.5px;font-weight:800;width:auto;box-sizing:border-box;
     text-align:center;padding:3px 6px;border-radius:6px;margin-inline:-7px}
@@ -1309,7 +1322,10 @@
     display:flex;align-items:center;justify-content:center;gap:3px;
     margin:0 auto 4px;padding:2px 7px;border-radius:8px;
     border:1px dashed rgba(234,146,26,.5);background:rgba(234,146,26,.1);
-    font-size:9px;font-weight:700;line-height:1.4;min-height:16px;
+    font-size:9px;font-weight:700;line-height:1.4;
+    /* v4.0.2 — FIXED HEIGHT: real pill and ghost reserve the exact same
+       box, so a card with a break and a card without are pixel-equal */
+    height:22px;box-sizing:border-box;
     white-space:nowrap;overflow:hidden;width:fit-content;max-width:100%;
   }
   .tt-cellbrk i{font-style:normal;overflow:hidden;text-overflow:ellipsis;max-width:52%}
@@ -1348,7 +1364,13 @@
     padding:8px 10px;margin:4px 0;text-align:center;display:flex;flex-direction:column;
     align-items:stretch;justify-content:center;gap:4px;
     transition:border-color .15s,background .15s,box-shadow .15s;
-    position:relative;width:100%;min-width:0;box-sizing:border-box}
+    position:relative;width:100%;min-width:0;box-sizing:border-box;
+    /* v4.0.2 — EXACTLY THE SAME SIZE, NO MATTER WHAT: every skeleton row
+       is fixed (break pill 22px · time line 16px · subject 2 lines ·
+       class band · contact block), so the tallest possible card defines
+       one height and EVERY card gets it — with a break or without, with
+       a duty contact or without, on any phone width. */
+    min-height:162px}
   .tt-cellbox + .tt-cellbox{margin-top:12px}
   .tt-cellbox + .tt-cellbox::before{content:'';position:absolute;top:-7px;left:4px;right:4px;
     height:1px;background:var(--bd2);opacity:.9}
@@ -1367,7 +1389,10 @@
   /* v2.4.2 — class chip is FULL WIDTH (was align-self:flex-start = shrink) */
   .tt-cellbox .cl{align-self:stretch;width:auto;box-sizing:border-box;
     text-align:center;font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;
-    margin-inline:-10px}   /* v2.5.0 — class band spans the card edge to edge */
+    margin-inline:-10px;   /* v2.5.0 — class band spans the card edge to edge */
+    /* v4.0.2 — fixed band box: cards with and without a class match */
+    min-height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tt-cellbox .cl.ghost-cl{visibility:hidden}
   /* v2.6.1 — duty name wraps (was nowrap+ellipsis: long teacher names
      clipped mid-word); flex keeps the 👤 + name centered when short.
      The name itself (.dtn) is a FIXED 2-line block: long names clamp
@@ -1375,7 +1400,10 @@
      space — every duty card ends up exactly the same height */
   .tt-cellbox .dty{font-size:10.5px;color:var(--t1);line-height:1.3;display:flex;
     align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%;
-    white-space:normal;word-break:break-word;text-align:center}
+    white-space:normal;word-break:break-word;text-align:center;
+    /* v4.0.2 — fixed contact block: name (2 lines max) + call row (34px)
+       = one fixed box, ghost or real — the card never grows for a name */
+    height:37px;overflow:hidden}
   .tt-cellbox .dtn{flex:1 1 0;min-width:0;font-weight:600;color:var(--t1);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     height:calc(1.3em * 2);-webkit-box-align:center;word-break:break-word}
@@ -1450,6 +1478,19 @@
   .tt-grid.tt-grid-day td.is-now{background:rgba(62,207,142,.07)}
   .tt-grid.tt-grid-day td.is-next{background:var(--acc-soft)}
   .tt-grid.tt-grid-day .sb{white-space:normal;font-size:12.5px;line-height:1.4}
+
+  /* v4.0.2 — the remove-guide single page (one card, two step blocks) */
+  .rm-steps{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .rm-step{border:1px solid var(--bd2);border-radius:14px;padding:12px;background:var(--b2);
+    display:flex;flex-direction:column;gap:8px}
+  .rm-step.done{border-color:rgba(62,207,142,.45)}
+  .rm-step-hd{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t0)}
+  .rm-step-hd .rm-n{width:24px;height:24px;flex:0 0 24px;border-radius:9px;background:var(--acc-soft);
+    color:var(--bl);font-weight:900;display:grid;place-items:center;font-size:13px}
+  .rm-step.done .rm-step-hd .rm-n{background:rgba(62,207,142,.12);color:var(--gn)}
+  .rm-shot{background:var(--b3);border-radius:12px;padding:6px}
+  .rm-shot .wiz-real{display:block}
+  .rm-shot img{width:100%;height:auto;border-radius:8px;display:block}
 
   /* ── v1.5: notification STATUS CARD — one clear colored state, not a wall of text ── */
   /* v1.5.3: compact status card — was tall and loud; now a calm one-glance chip */
@@ -2244,8 +2285,13 @@
             <button class="btn2 primary" id="icsBtn" type="button" style="margin-top:10px;width:100%"><svg class="ic"><use href="#i-download"/></svg> <span id="icsLbl">Add my classes — one small file</span></button>
             <div class="set-note" id="calRulesNote" style="margin-top:4px;font-weight:700"></div>
             <button class="btn2" id="gcalBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-cal"/></svg> <span id="gcalLbl">Calendar settings &amp; alarms</span></button>
-            <button class="btn2" id="calRemoveBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-trash"/></svg> <span id="calRemoveLbl">Remove all my class alarms</span></button>
-            <div class="set-note" id="calRemoveNote" style="margin-top:6px"></div>
+            <!-- v4.0.2 — the legacy ICS remove lives in a hidden box: it
+                 only shows for phones that actually imported the old
+                 file (the Google-sync path has its own remove guide) -->
+            <div id="calLegacyIcsBox" style="display:none">
+              <button class="btn2" id="calRemoveBtn" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-trash"/></svg> <span id="calRemoveLbl">Remove all my class alarms</span></button>
+              <div class="set-note" id="calRemoveNote" style="margin-top:6px"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2425,9 +2471,9 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '4.0.1';
+  window.__HTML_VER = '4.0.2';
 </script>
-<script src="/app.js?v=63"></script>
+<script src="/app.js?v=64"></script>
 </body>
 </html>
 
