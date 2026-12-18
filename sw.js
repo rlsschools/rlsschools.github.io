@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v90';   /* v4.1.1: tasks engine merged into Code.js (no separate Tasks.js file) · backendOld msg reworded */
+const CACHE_NAME    = 'rls-pwa-shell-v91';   /* v4.1.2: full-screen tasks station (pro Trello: colors · filters · dashboard · chain · photo guide) */
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
