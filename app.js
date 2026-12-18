@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.0.2';
+const APP_VERSION   = '4.0.3';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -649,6 +649,10 @@ const T = {
     /* v2.7.0 — Google Calendar SYNC (helper app) */
     calSyncNow: 'Sync calendar now',
     calSyncRemove: 'Remove from my calendar & unlink',
+    /* v4.0.3 — ONE remove entry: it opens the helper's remove page where
+       the two steps (remove the sync → disconnect Google) sit together,
+       staged, and the page itself DOES each step */
+    calSyncRemoveEntry: 'Remove the sync — 2 steps, one page',
     calSyncRemoveArm: 'Tap again to confirm removal',
     calSyncRemoveNone: 'No sync link on this phone yet — sync first',
     calSyncRemoveOpened: 'Opening the removal page — confirm there to delete every event',
@@ -659,8 +663,10 @@ const T = {
     calSyncNone: 'No classes in the saved timetable yet',
     calSyncHd: 'Google Calendar sync',
     calSyncRemNote: 'Reminder before each class — sent with every sync',
-    /* v4.0.2 — the three numbers ride together; no duplicated chip row */
-    calSyncRemNote3: 'The three numbers (before class · after a break · after the prayer break) are sent with EVERY sync — edit them once in “Reminder before class” below.',
+    /* v4.0.3 — the three numbers are edited ON THE SYNC PAGE now (the
+       «تنبيهات الحصص» boxes on the helper, right before Confirm) — the
+       PWA has no editor anymore, one place only */
+    calSyncRemNote3: 'The three numbers (before class · after a break · after the prayer break) are sent with EVERY sync — edit them once on the sync page itself, in the «تنبيهات الحصص» boxes, before you press Confirm.',
     calSyncNote: 'The classes go into a dedicated “RLS Smart Timetable” calendar in your Google account. Syncing is manual and confirmed by you — repeat it whenever the timetable changes.',
     calSyncStatusNone: 'No classes to sync yet',
     calSyncStatusNever: 'Not synced yet — your classes exist only inside this app',
@@ -677,9 +683,6 @@ const T = {
     /* v4.0.2 — THE GOOGLE FIRST-ACCOUNT BUG (nothing we can fix) */
     acctFirstNote: 'A known Google bug (cannot be fixed from our side): in the account chooser pick your FIRST (default) account — the grant can fail with another one.',
     calSyncAcctOpened: 'Opening Google account chooser — pick the account, then confirm the sync',
-    calSyncRevoke: 'Detach & revoke Google access',
-    calSyncRevokeOpened: 'Opening Google permissions — remove the app there to fully detach this account',
-    calSyncRevokeNone: 'Sync once first, then this appears',
     calLegacyHd: 'Old method — the alarms file (.ics)',
     calLegacyRemove: 'Remove the old alarms file',
     calLegacyNote: 'Only for phones that imported the .ics file before the sync existed.',
@@ -710,31 +713,24 @@ const T = {
     wzInstallAndX: 'Open rlsschools.github.io in Chrome → menu ⋮ → "Add to Home screen" → Install. The app then opens like any installed app — reminders work better too.',
     wzInstallIosT: 'First — install the app (iPhone)',
     wzInstallIosX: 'Open rlsschools.github.io in Safari → tap the Share button → "Add to Home Screen" → Add. It opens like an app from its own icon. For the calendar itself, install the FREE "Google Calendar" app from the App Store and sign in with the SAME account — iPhone\u2019s own calendar app does not sync a Google account by itself.',
-    /* v3.5 — the REMOVE guide: two easy steps */
-    rmGuideBtn: 'How to remove the sync (2 steps)',
-    rmGuideTitle: 'Remove the sync — 2 steps, ONE page',
-    rmGuideDo1: 'Remove the sync now',
-    rmGuideDo2: 'Disconnect Google access now',
-    rmGuideDone1: 'Remove page opened — confirm there, then do step 2 below',
-    rmGuideDoneNote: 'After both steps the account is fully detached — you can re-sync anytime with one tap.',
-    rm1T: 'Step 1 — remove the sync',
-    rm1X: 'Open the remove-sync page: every "RLS Smart Timetable" event the sync created leaves your calendar at once, and this phone is unregistered. Press the button below to open it, then confirm the removal.',
-    rm2T: 'Step 2 — remove the access',
-    rm2X: 'Open Google\u2019s permissions page (myaccount.google.com/permissions), choose "RLS Smart Timetable" and press "Remove access" — the app can no longer touch your account. Press the button below to open it.',
     wz1T: 'Open the schedule → “Class alarms & settings”',
     wz1X: 'The calendar sync lives inside the alarms screen of your schedule.',
-    wz2T: 'Pick your reminder minutes, then tap “Sync calendar now”',
-    wz2X: 'Your choice is sent with every sync and applied to every class event.',
+    /* v4.0.3 — the three numbers are edited on the helper page now */
+    wz2T: 'Tap “Sync calendar now”',
+    wz2X: 'The three reminder numbers are edited on the sync page itself — right before you confirm — and they ride with every sync.',
     wz3T: 'The review card — press “Open the Google page”',
     wz3X: 'The app shows your prefs (reminder, weeks) and one big blue button. It opens the school sync page in a NEW tab — if you ever see a blank tab, this button is the safe way back.',
     wz4T: 'Google asks: choose an account',
-    wz4X: 'Pick YOUR Google account (the one where you want the classes). Make sure it is yours — the classes land there.',
+    wz4X: 'Pick YOUR Google account — ALWAYS the FIRST one in the list (a known Google bug can fail the grant on another account). The classes land in the account you pick.',
     wz5T: 'If Google says “app not verified”',
     wz5X: 'This is normal for a school app. Tap «Advanced» → «Go to the sync page (unsafe)». Your school built this app; nothing runs without your code. If you do NOT see this screen, skip to the next step.',
     wz6T: 'The permission screen — press «Allow» (السماح)',
     wz6X: 'Google lists what the app can do: see, edit, create, and permanently delete THE CALENDARS IT CREATED using the app (that is the “RLS Smart Timetable” calendar), and see your account email. Nothing else — your other calendars are out of reach. Press «Allow» to accept.',
     wz7T: 'The school sync page — press the purple button',
-    wz7X: 'It shows your account and your reminder pref, then builds every class as a weekly event.',
+    wz7X: 'It shows your account and your three reminder numbers — edit them there if you want, then press the big button.',
+    /* v4.0.3 — the LOADING step: the wait is part of the flow now */
+    wz7loadT: 'While it syncs — just wait',
+    wz7loadX: 'The page shows a spinner: the sync takes about 3–5 minutes — keep the tab open. The success screen appears by itself when it is done.',
     wz8T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
     wz8X: 'Every class is there, with your reminder minutes, until the end of the term.',
     wz9T: 'When the timetable changes — re-sync',
@@ -795,21 +791,15 @@ const T = {
     phonesTitle: 'Teachers’ phone numbers — tap a number to call, long-press to copy',
     phonesNone: 'No numbers saved yet — teachers are asked for theirs when they enter their code',
     phonesErr: 'Could not load the numbers — check the server URL and token',
-    /* v1.9.0 — reminder times the teacher controls: 3 min normal,
-     * 10 min after the PRAYER break, 3 min after a normal break (the
-     * reminder text then says “after break”). */
-    remLeadHd: 'Reminder before class',
-    remLeadNLbl: 'Normal class (min before)',
-    remLeadPLbl: 'After the prayer break (min before)',
-    remLeadBLbl: 'After a normal break (min before)',
-    remLeadSave: 'Save reminder times',
-    remLeadSaved: 'Saved ✓ — the calendar file and this phone’s offline reminders now use these times. Already added your classes to the calendar? Tap “Add all” once more to refresh the alarms.',
-    remLeadNote: 'You choose how early the alarm comes: normal classes {n} min before · after the prayer break {p} min before · after a normal break {b} min before (the reminder says “after break”).',
+    /* v1.9.0 → v4.0.3 — the three reminder numbers are edited ON THE SYNC
+     * PAGE (the helper's «تنبيهات الحصص» boxes) and remembered per teacher
+     * on the server — the PWA has no editor anymore; remLeadBad stays
+     * because the admin off-day validation reuses it. */
     remLeadBad: 'Enter whole minutes from 0 to 120',
     /* v2.2.0 — the settings HUB: six tiles, each opens its own modal */
     setTileAccountT: 'Account', setTileAccountD: 'Teacher code · your name · phone number',
     setTileNotifT: 'Notifications', setTileNotifD: 'Turn on · test · offline reminder test',
-    setTileClassesT: 'My classes & calendar', setTileClassesD: 'Weekly schedule · class alarms · reminder times',
+    setTileClassesT: 'My classes & calendar', setTileClassesD: 'Weekly schedule · class alarms · the sync guide',
     setTileDevicesT: 'Devices & servers', setTileDevicesD: 'PCs on the school Wi-Fi · tokens',
     setTileAdminT: 'Admin', setTileAdminD: 'Messages · reminders · off days',
     setTileDiagT: 'Diagnostics log', setTileDiagD: 'Everything the app did — last 7 days',
@@ -867,13 +857,9 @@ const T = {
     calRules: 'Reminder rule: normal {r} min before · prayer break {p} min before · other breaks {b} min before (with an “after break” note) · weekly until {d}',
     calWeeks: 'Covers {n} weeks — every school week until {d} (term end). After that: add once more for the new term.',
     calPushWeeks: 'Push reminders: the school server re-schedules EVERY school week by itself — nothing for you to manage; the calendar file covers the whole term at once.',
-    /* v2.1.0 — the calendar modal is a SETTINGS screen with simple details */
-    calSetRemHd: 'Remind me before class',
-    calSetRemNormal: 'Normal class — minutes before',
-    calSetRemPrayer: 'After the prayer break — minutes before',
-    calSetRemBrk: 'After a normal break — minutes before',
+    /* v2.1.0 → v4.0.3 — the calendar modal is a settings screen; the
+     * «Reminder before class» editor is gone (edited on the sync page) */
     calSetSave: 'Save',
-    calSetRemSaved: 'Saved ✓ — the next file you add uses these times',
     calSetTermHd: 'How long the classes repeat',
     calSetTermSaved: 'Saved ✓ — the calendar repeats until that day',
     diagIcsState: 'Calendar alarms: {n} exported from this phone · built from {f}',
@@ -1478,6 +1464,8 @@ const T = {
     calSyncNone: 'لا حصص في الجدول المحفوظ بعد',
     calSyncHd: 'مزامنة Google Calendar',
     calSyncRemNote: 'التنبيه قبل كل حصة — يُرسل مع كل مزامنة',
+    /* v4.0.3 — الأرقام الثلاثة تُعدَّل من صفحة المزامنة نفسها الآن */
+    calSyncRemNote3: 'الأرقام الثلاثة (قبل الحصة · بعد الفسحة · بعد فسحة الصلاة) تُرسل مع كل مزامنة — عدِّلها مرة واحدة من صناديق «تنبيهات الحصص» في صفحة المزامنة نفسها قبل الضغط على تأكيد.',
     calSyncNote: 'تُضاف الحصص إلى تقويم «RLS Smart Timetable» في حسابك على Google. المزامنة يدوية وتتأكيدك أنت — كررها كلما تغيّر الجدول.',
     calSyncStatusNone: 'لا حصص للمزامنة بعد',
     calSyncStatusNever: 'لم تتم المزامنة بعد — حصصك داخل التطبيق فقط',
@@ -1492,9 +1480,10 @@ const T = {
     calSyncAddAcct: 'إضافة حساب Google آخر',
     calSyncAcctNote: 'عالق على بريد خطأ؟ بدّل حساب Google قبل المزامنة — الحصص تذهب إلى الحساب الذي تختاره.',
     calSyncAcctOpened: 'فتح مُختار حساب Google — اختر الحساب ثم أكّد المزامنة',
-    calSyncRevoke: 'فصل الحساب وإلغاء وصول Google',
-    calSyncRevokeOpened: 'فتح أذونات Google — احذف التطبيق من هناك لفصل هذا الحساب نهائيًا',
-    calSyncRevokeNone: 'زامن أولًا ثم سيظهر هذا الزر',
+    /* v4.0.3 — تحذير حساب Google الأول — بالعربية أيضًا */
+    acctFirstNote: 'عطل معروف في Google (لا يمكن إصلاحه من جهتنا): في شاشة اختيار الحساب اختر حسابك الأول (الافتراضي) — قد يفشل التفويض عند اختيار حساب آخر.',
+    /* v4.0.3 — إدخال إزالة واحد: يفتح صفحة الإزالة في المساعد حيث الخطوتان معًا */
+    calSyncRemoveEntry: 'إزالة المزامنة — خطوتان في صفحة واحدة',
     calLegacyHd: 'الطريقة القديمة — ملف التنبيهات (ICS)',
     calLegacyRemove: 'إزالة ملف التنبيهات القديم',
     calLegacyNote: 'للهواتف التي استوردت ملف ICS قبل وجود المزامنة فقط.',
@@ -1525,29 +1514,24 @@ const T = {
     wzInstallAndX: 'افتح rlsschools.github.io في Chrome ← القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية» ← «تثبيت». بعدها يفتح التطبيق كأي تطبيق مثبّت — والتنبيهات تعمل أفضل.',
     wzInstallIosT: 'أولًا — ثبّت التطبيق (iPhone)',
     wzInstallIosX: 'افتح rlsschools.github.io في Safari ← اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة». يفتح التطبيق من أيقونته الخاصة كأي تطبيق. ولإضافة الحصص لتقويم الآيفون: ثبّت تطبيق «Google Calendar» المجاني من App Store وسجّل الدخول بنفس الحساب — تقويم الآيفون الأصلي لا يتزامن مع حساب Google تلقائيًا.',
-    /* v3.5 — دليل الإزالة: خطوتان سهلتان */
-    rmGuideBtn: 'كيف أمسح المزامنة؟ (خطوتين)',
-    rmGuideTitle: 'إزالة المزامنة — خطوتان فقط',
-    rmGuideDo1: 'افتح صفحة الإزالة الآن',
-    rmGuideDo2: 'افتح صفحة أذونات Google الآن',
-    rm1T: 'الخطوة ١ — امسح المزامنة',
-    rm1X: 'افتح رابط «إزالة المزامنة»: كل أحداث «RLS Smart Timetable» التي أنشأتها المزامنة تُمحى من تقويمك دفعة واحدة ويُلغى تسجيل هذا الهاتف. اضغط الزر بالأسفل لفتح الصفحة ثم أكّد الإزالة.',
-    rm2T: 'الخطوة ٢ — امسح الوصول',
-    rm2X: 'افتح صفحة أذونات حساب Google (myaccount.google.com/permissions)، اختر «RLS Smart Timetable» واضغط «إزالة الوصول» — لن يستطيع التطبيق لمس حسابك بعد ذلك. اضغط الزر بالأسفل لفتحها.',
     wz1T: 'افتح الجدول ← «منبّهات الحصص والإعدادات»',
     wz1X: 'المزامنة مع التقويم داخل شاشة المنبهات في جدولك.',
-    wz2T: 'اختر دقائق التنبيه ثم اضغط «مزامنة التقويم الآن»',
-    wz2X: 'اختيارك يُرسل مع كل مزامنة ويُطبق على كل حصصك.',
+    /* v4.0.3 — الأرقام تُعدَّل في صفحة المزامنة نفسها */
+    wz2T: 'اضغط «مزامنة التقويم الآن»',
+    wz2X: 'الأرقام الثلاثة للتنبيه تُعدَّل في صفحة المزامنة نفسها — قبل التأكيد مباشرة — وتُرسل مع كل مزامنة.',
     wz3T: 'بطاقة المراجعة — اضغط «فتح صفحة Google»',
     wz3X: 'يعرض لك التطبيق إعداداتك (التنبيه والمدة) وزرًا أزرقًا كبيرًا يفتح صفحة مزامنة المدرسة في تبويب جديد — إن رأيت صفحة فارغة يومًا، هذا الزر هو الطريقة الصحيحة دائمًا.',
     wz4T: 'Google يسأل: اختر حسابًا',
-    wz4X: 'اختر حساب Google الخاص بك (الحساب الذي تريد أن تُضاف إليه الحصص) — تأكد أنه حسابك أنت.',
+    wz4X: 'اختر حساب Google الخاص بك — دائمًا الحساب الأول في القائمة (عطل معروف في Google قد يفشل التفويض مع حساب آخر). الحصص تُضاف إلى الحساب الذي تختاره.',
     wz5T: 'إذا قالت Google «التطبيق غير موثّق»',
     wz5X: 'هذا طبيعي مع تطبيق المدرسة. اضغط «متقدّم» ← «الانتقال إلى صفحة المزامنة (غير آمن)». تطبيق مدرستك لا يعمل بدون كودك. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
     wz6T: 'شاشة الأذونات — اضغط «السماح»',
     wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها هذا التطبيق فقط (هذا هو تقويم «RLS Smart Timetable») ورؤية بريد حسابك الإلكتروني — لا شيء آخر، وبقية تقويماتك خارج نطاق وصوله. اضغط «السماح» للموافقة.',
     wz7T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
-    wz7X: 'تعرض حسابك ودقائق التنبيه ثم تضيف كل حصة كمواعيد أسبوعية.',
+    wz7X: 'تعرض حسابك وأرقام التنبيه الثلاثة — عدِّلها هناك إن أردت ثم اضغط الزر الكبير.',
+    /* v4.0.3 — خطوة الانتظار: التحميل جزء من التدفق */
+    wz7loadT: 'أثناء المزامنة — انتظر فقط',
+    wz7loadX: 'تظهر شاشة الانتظار: تستغرق المزامنة ٣–٥ دقائق تقريبًا — أبقِ الصفحة مفتوحة. عند الانتهاء تظهر شاشة النجاح تلقائيًا.',
     wz8T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
     wz8X: 'كل حصة موجودة بتنبيهك حتى نهاية الفصل.',
     wz9T: 'عند تغيّر الجدول — أعد المزامنة',
@@ -1608,19 +1592,12 @@ const T = {
     phonesTitle: 'أرقام هواتف المعلمين — اضغط الرقم للاتصال، اضغط مطولًا للنسخ',
     phonesNone: 'لا توجد أرقام محفوظة بعد — يُطلب الرقم من كل معلم عند إدخال كوده',
     phonesErr: 'تعذّر تحميل الأرقام — تحقق من رابط السيرفر ورمز الإدارة',
-    /* v1.9.0 — أوقات التذكير يتحكم فيها المعلم: 3 عادي · 10 بعد فسحة الصلاة · 3 بعد فسحة عادية (مع ملاحظة «بعد الفسحة») */
-    remLeadHd: 'التذكير قبل الحصة',
-    remLeadNLbl: 'حصة عادية (بالدقائق)',
-    remLeadPLbl: 'بعد فسحة الصلاة (بالدقائق)',
-    remLeadBLbl: 'بعد فسحة عادية (بالدقائق)',
-    remLeadSave: 'حفظ أوقات التذكير',
-    remLeadSaved: 'تم الحفظ ✓ — ملف التقويم والتذكيرات دون إنترنت على هذا الهاتف تستخدم هذه الأوقات الآن. أضفت حصصك للتقويم من قبل؟ اضغط «أضف الكل» مرة أخرى لتحديث المنبّهات.',
-    remLeadNote: 'أنت تختار مدى التبكير: الحصص العادية {n} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · بعد فسحة عادية {b} دقائق قبلها (التذكير يذكر «بعد الفسحة»).',
+    /* v1.9.0 → v4.0.3 — الأرقام الثلاثة تُعدَّل من صفحة المزامنة (المساعد) */
     remLeadBad: 'أدخل دقائق صحيحة من 0 إلى 120',
     /* v2.2.0 — لوحة الإعدادات: ست بلاطات، كل واحدة تفتح نافذتها الخاصة */
     setTileAccountT: 'الحساب', setTileAccountD: 'كود المعلم · اسمك · رقم هاتفك',
     setTileNotifT: 'الإشعارات', setTileNotifD: 'تشغيل · اختبار · اختبار التذكير دون إنترنت',
-    setTileClassesT: 'حصصي والتقويم', setTileClassesD: 'الجدول الأسبوعي · منبّهات الحصص · أوقات التذكير',
+    setTileClassesT: 'حصصي والتقويم', setTileClassesD: 'الجدول الأسبوعي · منبّهات الحصص · دليل المزامنة',
     setTileDevicesT: 'الأجهزة والسيرفرات', setTileDevicesD: 'الأجهزة على شبكة المدرسة · الرموز',
     setTileAdminT: 'الإدارة', setTileAdminD: 'الرسائل · التذكيرات · أيام الإيقاف',
     setTileDiagT: 'سجل التشخيص', setTileDiagD: 'كل ما فعله التطبيق — آخر 7 أيام',
@@ -1678,13 +1655,8 @@ const T = {
     calRules: 'قاعدة التذكير: عادي {r} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · الفسح الأخرى {b} دقائق قبلها (مع ملاحظة «بعد الفسحة») · أسبوعي حتى {d}',
     calWeeks: 'يغطي {n} أسبوعًا — كل أسبوع دراسي حتى {d} (نهاية الفصل). بعدها: أضف مرة واحدة من جديد للفصل الجديد.',
     calPushWeeks: 'إشعارات المدرسة: السيرفر يعيد جدولة كل أسبوع دراسي تلقائيًا — لا شيء تديره أنت؛ ملف التقويم يغطي الفصل كله دفعة واحدة.',
-    /* v2.1.0 — نافذة التقويم صارت شاشة إعدادات بتفاصيل بسيطة */
-    calSetRemHd: 'ذكرني قبل الحصة',
-    calSetRemNormal: 'حصة عادية — دقائق قبلها',
-    calSetRemPrayer: 'بعد فسحة الصلاة — دقائق قبلها',
-    calSetRemBrk: 'بعد فسحة عادية — دقائق قبلها',
+    /* v2.1.0 → v4.0.3 — نافذة التقويم شاشة إعدادات؛ محرر «ذكرني قبل الحصة» أُزيل */
     calSetSave: 'حفظ',
-    calSetRemSaved: 'تم الحفظ ✓ — الملف القادم الذي تضيفه يستخدم هذه الأوقات',
     calSetTermHd: 'مدة تكرار الحصص',
     calSetTermSaved: 'تم الحفظ ✓ — تتكرر الحصص في التقويم حتى هذا اليوم',
     diagIcsState: 'منبّهات التقويم: صُدِّر منها {n} من هذا الهاتف · مبنية على {f}',
@@ -7256,34 +7228,10 @@ function remLeadGet() {
   } catch (eM) {}
   return { normal: n, brk: b, prayer: p };
 }
-function remLeadSet(normal, brk, prayer) {
-  try {
-    localStorage.removeItem(LS_REMLEAD_V1);   /* migrated — never read again */
-    localStorage.setItem(LS_REMLEAD, JSON.stringify({
-      normal: Math.round(Number(normal) || 0), brk: Math.round(Number(brk) || 0),
-      prayer: Math.round(Number(prayer) || 0), ts: Date.now() }));
-  } catch (e) {}
-  /* v2.13 — ONE SOURCE OF TRUTH: the three numbers also ride to the
-   * school server (sheet NotifyRemindPrefs) so the OneSignal push engine
-   * and the calendar events read THE SAME values. Best-effort: offline
-   * phones keep their local numbers and re-sync on the next save. */
-  try {
-    notifyPost({ action: 'saveremindprefs', id: notifTeacherId(),
-      normal: Math.round(Number(normal) || 0),
-      prayer: Math.round(Number(prayer) || 0),
-      brk: Math.round(Number(brk) || 0) });
-    appLog('info', 'reminder prefs saved (normal=' + Math.round(Number(normal) || 0) + ' prayer=' + Math.round(Number(prayer) || 0) + ' break=' + Math.round(Number(brk) || 0) + ') — pushed to the school server');
-  } catch (eSrv) {}
-}
-function remLeadUiLoad() {
-  try {
-    const L = remLeadGet();
-    const a = $('remLeadNormal'), b = $('remLeadBrk'), p = $('remLeadPrayer');
-    if (a) a.value = String(L.normal);
-    if (b) b.value = String(L.brk);
-    if (p) p.value = String(L.prayer);
-  } catch (e) {}
-}
+/* v4.0.3 — remLeadSet()/remLeadUiLoad() are GONE with the editors: the
+ * three numbers are chosen on the SYNC PAGE now; the server keeps them
+ * per teacher and remLeadGet() still reads the saved values for the
+ * offline reminders. */
 /* v2.2.0 — is this matched session the one right after the PRAYER break?
  * The school only sets "come N min early" where pupils really must come
  * early; a break NAMED صلاة/prayer counts too. A plain short break has
@@ -7418,13 +7366,24 @@ function calSyncSet(v) {
 function calSyncClear() {
   try { localStorage.removeItem(LS_CAL_SYNC); } catch (e) {}
 }
-/* the teacher's prefs sent WITH every sync request — v4.0.2: THE THREE
+/* the teacher's prefs sent WITH every sync request — v4.0.3: THE THREE
  * NUMBERS the teacher owns (normal / after a normal break / after the
  * prayer break) + the term weeks. One source: remLeadGet() — the same
- * numbers the pushes and the ICS file use, so nothing can disagree. */
+ * numbers the pushes and the ICS file use, so nothing can disagree.
+ * v4.0.3 — the LAST-USED numbers win: the teacher edits the three boxes
+ * on the helper page ONCE, the server remembers them (per teacher) and
+ * stamps them on every later link, so «edit once» really means once. */
 function calSyncPrefs() {
   let L = { normal: 3, brk: 3, prayer: 10 };
   try { L = remLeadGet(); } catch (eL) { L = { normal: 3, brk: 3, prayer: 10 }; }
+  try {
+    const st = calSyncGet();
+    if (st && !st.removed) {
+      if (st.reminder != null && isFinite(Number(st.reminder)) && Number(st.reminder) >= 0 && Number(st.reminder) <= 120) L.normal = Math.round(Number(st.reminder));
+      if (st.brk != null && isFinite(Number(st.brk)) && Number(st.brk) >= 0 && Number(st.brk) <= 120) L.brk = Math.round(Number(st.brk));
+      if (st.prayer != null && isFinite(Number(st.prayer)) && Number(st.prayer) >= 0 && Number(st.prayer) <= 120) L.prayer = Math.round(Number(st.prayer));
+    }
+  } catch (eSt) {}
   let weeks = 16;
   try { weeks = Math.max(1, Math.min(52, calTermEnd().weeks || 16)); } catch (eT) {}
   return { reminder: Math.max(0, Math.min(120, Math.round(Number(L.normal) || 0))),
@@ -7515,13 +7474,6 @@ function calSyncSwitchAccount(add) {
   toast(t('calSyncAcctOpened'), 'ok');
   try { appLog('info', 'calendar sync: account chooser opened (' + (add ? 'add' : 'switch') + ')'); } catch (e2) {}
 }
-function calSyncRevoke() {
-  const st = calSyncGet();
-  if (!st || !st.link || !st.link.base) { toast(t('calSyncRevokeNone'), 'warn'); return; }
-  try { window.open('https://myaccount.google.com/permissions', '_blank', 'noopener'); } catch (e) {}
-  toast(t('calSyncRevokeOpened'), 'ok');
-  try { appLog('info', 'calendar sync: Google permissions page opened'); } catch (e2) {}
-}
 /* THE SYNC — one tap: get the personal link from the main app, then show
  * the in-app REVIEW card with a real anchor that opens the helper.
  * v2.7.1: no more about:blank tab — the old flow opened a blank tab
@@ -7553,20 +7505,31 @@ async function calSyncOpen(fromBtn) {
     return;
   }
   const u = new URL(String(r.url));
-  u.searchParams.set('reminder', String(prefs.reminder));
-  u.searchParams.set('brk', String(prefs.brk));
-  u.searchParams.set('prayer', String(prefs.prayer));
+  /* v4.0.3 — the server (which remembers the teacher's last-used three
+   * numbers) may have STAMPED them on the link already: never overwrite
+   * what the server knows — only fill what is missing. The three numbers
+   * the teacher edited once on the helper page ride forever. */
+  if (!u.searchParams.get('reminder')) u.searchParams.set('reminder', String(prefs.reminder));
+  if (!u.searchParams.get('brk')) u.searchParams.set('brk', String(prefs.brk));
+  if (!u.searchParams.get('prayer')) u.searchParams.set('prayer', String(prefs.prayer));
   u.searchParams.set('semesterWeeks', String(prefs.weeks));
   u.searchParams.set('semesterStart', calSyncTodayIso());
   if (fp) u.searchParams.set('version', fp);
+  /* the numbers that will ACTUALLY prefill the helper page — the review
+   * card and the sync record show exactly these */
+  const used = {
+    reminder: Math.max(0, Math.min(120, Math.round(Number(u.searchParams.get('reminder')) || prefs.reminder))),
+    brk: Math.max(0, Math.min(120, Math.round(Number(u.searchParams.get('brk')) || prefs.brk))),
+    prayer: Math.max(0, Math.min(120, Math.round(Number(u.searchParams.get('prayer')) || prefs.prayer)))
+  };
   calSyncSet({
     fp: fp, id: (ttCacheGet() || {}).id || code, ts: Date.now(),
-    reminder: prefs.reminder, brk: prefs.brk, prayer: prefs.prayer, weeks: prefs.weeks, removed: 0,
+    reminder: used.reminder, brk: used.brk, prayer: used.prayer, weeks: prefs.weeks, removed: 0,
     link: { base: u.origin + u.pathname, teacherId: u.searchParams.get('teacherId') || '', token: u.searchParams.get('token') || '' }
   });
   try { renderCalSyncStatus(); renderCalUpdBanner(); } catch (eR) {}
-  calSyncReviewCard(u.toString(), 'ok', '', prefs);
-  appLog('info', 'calendar sync link ready: reminder=' + prefs.reminder + ' · break=' + prefs.brk + ' · prayer=' + prefs.prayer + ' · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
+  calSyncReviewCard(u.toString(), 'ok', '', { reminder: used.reminder, brk: used.brk, prayer: used.prayer, weeks: prefs.weeks });
+  appLog('info', 'calendar sync link ready: reminder=' + used.reminder + ' · break=' + used.brk + ' · prayer=' + used.prayer + ' · weeks=' + prefs.weeks + ' · fp=' + (fp || '-'));
   /* v4.0.2 — ONE CONNECTION: the calendar sync and the school pushes
    * work together. When the teacher starts a sync while OneSignal is
    * off, the enable flow runs right away (same tap — the browser keeps
@@ -7779,13 +7742,14 @@ function gcRemChipsRender() {}
  *                 DO each step, not just describe it.
  * Each guide loads its OWN screenshots from its own folder (any number
  * of shots, managed independently):
- *   shots/install/1..N.*  → the Android + iPhone install steps
- *   shots/sync/1..N.*     → the sync steps (legacy shots/1..N.* still work)
- *   shots/remove/1..N.*   → the two remove steps
+ *   guide/install-android/1..N.*  → the ANDROID install steps (per-device
+ *                                   folders, exactly as the school asked)
+ *   guide/install-iphone/1..N.*   → the IPHONE install steps
+ *   guide/sync/1..N.*             → the sync steps (legacy shots/sync still work)
  * When a folder is missing every step keeps its built-in drawn mock. */
 const CAL_SYNC_STEPS = [
-  { k: 'wzInstallAnd', mk: 'installAnd', sec: 'install' },
-  { k: 'wzInstallIos', mk: 'installIos', sec: 'install' },
+  { k: 'wzInstallAnd', mk: 'installAnd', sec: 'installAnd' },
+  { k: 'wzInstallIos', mk: 'installIos', sec: 'installIos' },
   { k: 'wz1', mk: 'sched', sec: 'sync' },
   { k: 'wz2', mk: 'sync' },
   { k: 'wz3', mk: 'review' },
@@ -7793,10 +7757,11 @@ const CAL_SYNC_STEPS = [
   { k: 'wz5', mk: 'warn' },
   { k: 'wz6', mk: 'allow' },
   { k: 'wz7', mk: 'confirm' },
+  { k: 'wz7load', mk: 'load' },
   { k: 'wz8', mk: 'done' },
   { k: 'wz9', mk: 'banner' }
 ];
-CAL_SYNC_STEPS.forEach((s2, i2) => { if (!s2.sec) s2.sec = (i2 >= 2) ? 'sync' : 'install'; });
+CAL_SYNC_STEPS.forEach((s2, i2) => { if (!s2.sec) s2.sec = 'sync'; });
 let calSyncWizIdx = 0;
 /* ── v2.12 — REAL SCREENSHOTS FROM THE /screenshots/ FOLDER ──────────
  * Put the real manual-sync screenshots next to index.html in a folder
@@ -7811,12 +7776,14 @@ const CAL_SHOT_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
 const CAL_SHOT_MAX = 20;
 let calShotList = null;
 let calShotPromise = null;
-/* v3.5 — per-GUIDE shot lists, managed independently: one probe set per
- * section so adding an install screenshot never shifts the sync ones */
+/* v4.0.3 — per-GUIDE shot lists: the install guide now reads TWO device
+ * folders (Android / iPhone) exactly like the school asked — each device
+ * step shows its OWN folder's real screenshots as a strip. The remove
+ * section is gone: removing is the helper's staged page now. */
 const CAL_SHOT_SECTIONS = {
-  install: { dirs: ['guide/install/', 'shots/install/', 'install/', 'guide/cancel/'], list: null, promise: null },
-  sync:    { dirs: ['guide/sync/', 'shots/sync/', 'screenshots/', 'shots/'], list: null, promise: null },
-  remove:  { dirs: ['guide/remove/', 'shots/remove/', 'remove/'], list: null, promise: null }
+  installAnd: { dirs: ['guide/install-android/', 'shots/install-android/', 'install-android/', 'guide/install/', 'shots/install/'], list: null, promise: null },
+  installIos: { dirs: ['guide/install-iphone/', 'shots/install-iphone/', 'install-iphone/', 'guide/install/', 'shots/install/'], list: null, promise: null },
+  sync:    { dirs: ['guide/sync/', 'shots/sync/', 'screenshots/', 'shots/'], list: null, promise: null }
 };
 function calShotProbe(url) {
   return new Promise((resolve) => {
@@ -7912,8 +7879,17 @@ function calShotsEnsure() {
   }
   return calShotPromise;
 }
+/* v4.0.3 — a DEVICE install step shows its whole folder (the real
+ * screenshots) as a horizontal snap-scroll strip, each frame numbered */
+function calShotsStrip(list) {
+  const imgs = (list || []).map((u, i) =>
+    '<a class="wiz-shot" href="' + escapeHtml(u) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
+      '<span class="wiz-shot-n">' + (i + 1) + '</span>' +
+      '<img src="' + escapeHtml(u) + '" alt="' + escapeHtml(t('wizStep', { n: String(i + 1), m: String((list || []).length) })) + '" loading="lazy">' +
+    '</a>').join('');
+  return '<div class="wiz-strip">' + imgs + '</div>';
+}
 function calSyncWizardMock(kind) {
-  /* drawn screenshots — tiny mockups of the real screens, RTL aware */
   const btnRow = (label, hi) => '<div class="mk-btn' + (hi ? ' mk-hi' : '') + '">' + label + '</div>';
   const g = LANG === 'ar';
   const L = {
@@ -7928,8 +7904,10 @@ function calSyncWizardMock(kind) {
           '<div class="mk-btn">⎋ ' + (g ? 'زر المشاركة' : 'the Share button') + '</div>' +
           '<div class="mk-btn mk-hi">➕ ' + (g ? 'إضافة إلى الشاشة الرئيسية' : 'Add to Home Screen') + '</div>',
     sched: btnRow(g ? 'إرسال ملفات' : 'Send files') + btnRow(g ? 'بوابة المدرسة' : 'School portal') + btnRow(g ? 'منبّهات الحصص والإعدادات' : 'Class alarms & settings', 1),
+    /* v4.0.3 — no chip row anymore: the three numbers are edited on the
+     * sync page itself, so the drawn mock says exactly that */
     sync: '<div class="mk-note">' + (g ? 'آخر مزامنة: ١٢ ديسمبر' : 'Last sync: Dec 12') + '</div>' +
-          '<div class="mk-chips"><span class="mk-chip">5</span><span class="mk-chip mk-hi">10</span><span class="mk-chip">15</span></div>' +
+          '<div class="mk-note">' + (g ? 'الأرقام الثلاثة تُعدَّل في صفحة المزامنة قبل التأكيد' : 'The three numbers are edited on the sync page, before Confirm') + '</div>' +
           '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة التقويم الآن' : 'Sync calendar now') + '</div>',
     review: '<div class="mk-note mk-strong">✓ ' + (g ? 'التنبيه: 10 دقائق قبل كل حصة' : 'Reminder: 10 min before each class') + '</div>' +
             '<div class="mk-note mk-strong">🗓️ ' + (g ? 'المدة: 16 أسبوعًا' : 'Duration: 16 weeks') + '</div>' +
@@ -7937,8 +7915,9 @@ function calSyncWizardMock(kind) {
             '<div class="mk-btn mk-hi">🚀 ' + (g ? 'فتح صفحة Google ومواصلة المزامنة' : 'Open the Google page & continue') + '</div>',
     account: '<div class="mk-gtitle">' + (g ? 'اختر حسابًا' : 'Choose an account') + '</div>' +
              '<div class="mk-note">' + (g ? 'للمتابعة إلى «RLS Smart Timetable»' : 'to continue to RLS Smart Timetable') + '</div>' +
-             '<div class="mk-acc"><span class="mk-av">A</span> <span dir="ltr">teacher@gmail.com</span></div>' +
-             '<div class="mk-acc mk-hi"><span class="mk-av mk-av2">S</span> <span dir="ltr">school.teacher@gmail.com</span></div>' +
+             /* v4.0.3 — THE FIRST ACCOUNT is the highlighted one now */
+             '<div class="mk-acc mk-hi"><span class="mk-av">A</span> <span dir="ltr">teacher@gmail.com</span></div>' +
+             '<div class="mk-acc"><span class="mk-av mk-av2">S</span> <span dir="ltr">school.teacher@gmail.com</span></div>' +
              '<div class="mk-acc"><span class="mk-av mk-av3">＋</span> ' + (g ? 'إضافة حساب آخر' : 'Add another account') + '</div>',
     warn: '<div class="mk-gtitle">⚠️ ' + (g ? 'Google لم يوثّق هذا التطبيق' : 'Google has not verified this app') + '</div>' +
           '<div class="mk-note">' + (g ? 'إذا لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.' : 'If you do not see this screen, skip this step.') + '</div>' +
@@ -7953,21 +7932,15 @@ function calSyncWizardMock(kind) {
            '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>',
     confirm: '<div class="mk-brand">📅</div><div class="mk-gtitle">' + (g ? 'مزامنة جدولك مع Google Calendar' : 'Sync your timetable to Google Calendar') + '</div>' +
              '<div class="mk-note"><b dir="ltr">school.teacher@gmail.com</b></div>' +
-             '<div class="mk-note">⏰ ' + (g ? 'تنبيه 10 دقائق · مدة 16 أسبوعًا' : '10 min reminder · 16 weeks') + '</div>' +
+             '<div class="mk-note">⏰ ' + (g ? 'عدّل الأرقام الثلاثة ثم أكّد' : 'Edit the three numbers, then confirm') + '</div>' +
              '<div class="mk-btn mk-hi">' + (g ? 'تأكيد ومزامنة التقويم ←' : 'Confirm & sync calendar →') + '</div>',
+    /* v4.0.3 — the LOADING screen is a step of its own now */
+    load: '<div class="mk-brand">⏳</div><div class="mk-gtitle">' + (g ? 'جارٍ تنفيذ المزامنة…' : 'Syncing…') + '</div>' +
+          '<div class="mk-note">' + (g ? 'قد تستغرق المزامنة من ٣ إلى ٥ دقائق — لا تغلق الصفحة' : 'The sync takes about 3–5 minutes — keep the tab open') + '</div>',
     done: '<div class="mk-ok">✓</div><div class="mk-gtitle">' + (g ? 'تمت المزامنة بنجاح' : 'Synced successfully') + '</div>' +
           '<div class="mk-note">' + (g ? 'سلاسل الحصص أضيفت إلى تقويم «RLS Smart Timetable»' : 'Class series added to the "RLS Smart Timetable" calendar') + '</div>',
     banner: '<div class="mk-note mk-warncol">📅 ' + (g ? 'جدولك تغيّر — أعد مزامنة التقويم' : 'Your timetable changed — re-sync the calendar') + '</div>' +
-            '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة الآن' : 'Sync now') + '</div>',
-    /* v3.5 — the REMOVE guide's two steps (mocks; real screenshots come
-     * from shots/remove/1..N.jpg when the folder exists) */
-    rm1: '<div class="mk-gtitle">🗑 ' + (g ? 'الخطوة ١ — امسح المزامنة' : 'Step 1 — remove the sync') + '</div>' +
-         '<div class="mk-note">' + (g ? 'افتح رابط «إزالة المزامنة» — تُمحى كل أحداث «RLS Smart Timetable» من تقويمك دفعة واحدة' : 'Open the remove-sync link — every "RLS Smart Timetable" event leaves your calendar at once') + '</div>' +
-         '<div class="mk-btn mk-hi">🗑 ' + (g ? 'تأكيد الإزالة' : 'Confirm remove') + '</div>',
-    rm2: '<div class="mk-gtitle">🔑 ' + (g ? 'الخطوة ٢ — امسح الوصول' : 'Step 2 — remove the access') + '</div>' +
-         '<div class="mk-note">myaccount.google.com/permissions</div>' +
-         '<div class="mk-note">' + (g ? 'اختر «RLS Smart Timetable» ← «إزالة الوصول»' : 'Choose "RLS Smart Timetable" ← "Remove access"') + '</div>' +
-         '<div class="mk-btn mk-hi">🚫 ' + (g ? 'إزالة الوصول' : 'Remove access') + '</div>'
+            '<div class="mk-btn mk-hi">📅 ' + (g ? 'مزامنة الآن' : 'Sync now') + '</div>'
   };
   return '<div class="mk"><div class="mk-top">Google · ' + (LANG === 'ar' ? 'RLS' : 'RLS Uploader') + '</div><div class="mk-body">' + L[kind] + '</div></div>';
 }
@@ -8006,22 +7979,25 @@ function calSyncWizard() {
     const s = CAL_SYNC_STEPS[calSyncWizIdx];
     const shot = $('wizShot');
     if (shot) {
-      /* v3.5 — each section reads ITS OWN screenshots: the install steps
-       * from shots/install/, the sync steps from shots/sync/ (legacy
-       * shots/1..N.* still work). No real screenshot → the drawn mock. */
+      /* v4.0.3 — each step reads ITS OWN screenshots: the ANDROID install
+       * step shows guide/install-android/, the IPHONE step shows
+       * guide/install-iphone/ (both as a numbered strip), every sync step
+       * shows guide/sync/ shot N (legacy shots/sync still works).
+       * No real screenshot → the drawn mock. */
       let real = '';
       try {
-        if (s.sec === 'install') {
-          let kI = 0;
-          for (let z = 0; z < calSyncWizIdx; z++) if (CAL_SYNC_STEPS[z].sec === 'install') kI++;
-          real = (CAL_SHOT_SECTIONS.install.list && CAL_SHOT_SECTIONS.install.list[kI]) || '';
+        if (s.sec === 'installAnd' || s.sec === 'installIos') {
+          const cfgD = CAL_SHOT_SECTIONS[s.sec];
+          real = (cfgD.list && cfgD.list.length) ? cfgD.list.slice() : '';
         } else {
           let kS = 0;
           for (let z = 0; z < calSyncWizIdx; z++) if (CAL_SYNC_STEPS[z].sec === 'sync') kS++;
           real = (CAL_SHOT_SECTIONS.sync.list && CAL_SHOT_SECTIONS.sync.list[kS]) || '';
         }
       } catch (eSec) { real = ''; }
-      if (real) {
+      if (Array.isArray(real)) {
+        shot.innerHTML = calShotsStrip(real);
+      } else if (real) {
         shot.innerHTML =
           '<a class="wiz-real" href="' + escapeHtml(real) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
             '<img src="' + escapeHtml(real) + '" alt="' + escapeHtml(t('wizStep', { n: String(calSyncWizIdx + 1), m: String(CAL_SYNC_STEPS.length) })) + '" loading="lazy">' +
@@ -8043,9 +8019,9 @@ function calSyncWizard() {
     }
   };
   paint();
-  /* v2.12/v3.5 — probe BOTH guide folders in the background; repaint when found */
+  /* v2.12/v3.5/v4.0.3 — probe ALL guide folders in the background; repaint when found */
   try {
-    Promise.all([calShotsSection('install'), calShotsSection('sync')]).then((lists) => {
+    Promise.all([calShotsSection('installAnd'), calShotsSection('installIos'), calShotsSection('sync')]).then((lists) => {
       const any = (lists || []).some((l) => l && l.length);
       if (any && $('wizOv')) paint();
     });
@@ -8092,86 +8068,12 @@ function calSyncWizardOpen() {
   } catch (e0) {}
   try { calSyncWizard(); } catch (eWz) {}
 }
-/* ── v3.5 — THE REMOVE GUIDE («إزالة المزامنة») ────────────────────────
- * v4.0.2 — ONE SINGLE PAGE, TWO BUTTONS, exactly as the school asked:
- *   ┌──────────────────────────────────────────────┐
- *   │ الخطوة ١ — امسح المزامنة      [امسح المزامنة] │  ← calSyncRemove()
- *   │ الخطوة ٢ — افصل وصول Google   [افصل الوصول]   │  ← calSyncRevoke()
- *   └──────────────────────────────────────────────┘
- * No next/back wizard: both steps sit on the same page, each with its
- * own screenshot (shots/remove/1..N.jpg) or drawn mock, and a REAL
- * button that DOES the step. Step 1 also switches OneSignal off (the
- * two channels connect and disconnect together). */
-function removeSyncGuide() {
-  try { const old = $('rmGuideOv'); if (old) old.remove(); } catch (e0) {}
-  const ov = document.createElement('div');
-  ov.id = 'rmGuideOv';
-  ov.className = 'ms-ov';
-  const card = document.createElement('div');
-  card.className = 'ms-card';
-  const st = calSyncGet();
-  const done1 = !!(st && st.removed);
-  const shotHtml = (idx) => {
-    let real = '';
-    try { real = (CAL_SHOT_SECTIONS.remove.list && CAL_SHOT_SECTIONS.remove.list[idx]) || ''; } catch (eS) {}
-    if (real) {
-      return '<a class="wiz-real" href="' + escapeHtml(real) + '" target="_blank" rel="noopener" title="' + escapeHtml(t('wizShotOpen')) + '">' +
-        '<img src="' + escapeHtml(real) + '" alt="' + escapeHtml(t('wizStep', { n: String(idx + 1), m: '2' })) + '" loading="lazy"></a>';
-    }
-    return calSyncWizardMock(idx === 0 ? 'rm1' : 'rm2');
-  };
-  card.innerHTML =
-    '<div class="ms-hd">' +
-      '<svg class="ic"><use href="#i-trash"/></svg>' +
-      '<b style="flex:1">' + escapeHtml(t('rmGuideTitle')) + '</b>' +
-      '<button id="rmGuideClose" class="bclose" type="button">✕</button>' +
-    '</div>' +
-    '<div class="rm-steps">' +
-      /* ── STEP 1 — remove the sync (delete every tagged event) ── */
-      '<div class="rm-step' + (done1 ? ' done' : '') + '" id="rmStep1">' +
-        '<div class="rm-step-hd"><span class="rm-n">1</span><b>' + escapeHtml(t('rm1T')) + '</b></div>' +
-        '<div class="rm-shot" id="rmShot1">' + shotHtml(0) + '</div>' +
-        '<div class="wiz-txt">' + escapeHtml(t('rm1X')) + '</div>' +
-        '<button id="rmGuideDo1" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('rmGuideDo1')) + '</button>' +
-        (done1 ? '<div class="set-note" style="color:var(--gn);font-weight:700;margin-top:6px">✓ ' + escapeHtml(t('rmGuideDone1')) + '</div>' : '') +
-      '</div>' +
-      /* ── STEP 2 — remove the access (Google permissions page) ── */
-      '<div class="rm-step" id="rmStep2">' +
-        '<div class="rm-step-hd"><span class="rm-n">2</span><b>' + escapeHtml(t('rm2T')) + '</b></div>' +
-        '<div class="rm-shot" id="rmShot2">' + shotHtml(1) + '</div>' +
-        '<div class="wiz-txt">' + escapeHtml(t('rm2X')) + '</div>' +
-        '<button id="rmGuideDo2" class="btn2 primary" type="button" style="width:100%"><svg class="ic"><use href="#i-external"/></svg> ' + escapeHtml(t('rmGuideDo2')) + '</button>' +
-      '</div>' +
-      '<div class="set-note" style="margin-top:4px">' + escapeHtml(t('rmGuideDoneNote')) + '</div>' +
-    '</div>';
-  ov.appendChild(card);
-  document.body.appendChild(ov);
-  $('rmGuideClose').addEventListener('click', () => { try { ov.remove(); } catch (e) {} });
-  ov.addEventListener('click', (e2) => { if (e2.target === ov) { try { ov.remove(); } catch (e) {} } });
-  const d1 = $('rmGuideDo1');
-  if (d1) d1.addEventListener('click', () => {
-    try { ov.remove(); } catch (e) {}
-    try { calSyncRemove(); } catch (eR) {}   /* step 1 — the remove page */
-  });
-  const d2 = $('rmGuideDo2');
-  if (d2) d2.addEventListener('click', () => {
-    try { ov.remove(); } catch (e) {}
-    try { calSyncRevoke(); } catch (eV) {}   /* step 2 — Google permissions */
-  });
-  /* real screenshots for BOTH steps, when the folder exists — the shots
-   * swap IN PLACE (never re-open the overlay, that would loop) */
-  try {
-    calShotsSection('remove').then((l) => {
-      if (!l || !l.length || !$('rmGuideOv')) return;
-      const s1 = $('rmShot1'), s2 = $('rmShot2');
-      const put = (el, idx) => {
-        if (!el) return;
-        el.innerHTML = shotHtml(idx);
-      };
-      put(s1, 0); put(s2, 1);
-    });
-  } catch (eShots) {}
-}
+/* ── v3.5/v4.0.3 — THE REMOVE PATH («إزالة المزامنة») ────────────────────
+ * The in-app remove guide is GONE: the ONE remove entry opens the
+ * helper's staged remove page — one page, TWO steps in order
+ * (1 · امسح المزامنة → 2 · افصل وصول Google), each step a REAL button
+ * that executes on that page, step 2 unlocked after step 1. Nothing is
+ * duplicated in the app anymore. calSyncRemove() below is that entry. */
 const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   /* RRULE BYDAY codes, Sunday-first */
 /* ── the alarm sessions, built from the SAVED timetable (what the teacher
  *    sees in “My schedule”) and enriched with the school's rule set ── */
@@ -8490,25 +8392,18 @@ function gcalModal() {
             '<div class="chips" id="gcRemChips" style="display:none"></div>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncRemNote3')) + '</div>' +
             '<button id="gcSyncNow" class="btn2 primary" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('calSyncNow')) + '</button>' +
-            /* v4.0.2 — the guide IS the remove path now: one page, two
-               buttons (remove the sync → remove the access). The old
-               «remove sync» + «revoke access» entries are gone. */
             '<button id="gcWiz" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-book"/></svg> ' + escapeHtml(t('wizGuide')) + '</button>' +
-            '<button id="gcRmGuide" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('rmGuideBtn')) + '</button>' +
+            /* v4.0.3 — ONE remove entry: opens the helper's staged page
+               (step 1 remove the sync → step 2 disconnect Google). The
+               old in-app two-button guide is gone — nothing duplicated. */
+            '<button id="gcRmEntry" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemoveEntry')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
             '<div class="set-note" style="margin-top:4px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
           '</div>' +
-          '<div class="gc-set">' +
-            '<div class="gc-set-hd">' + escapeHtml(t('calSetRemHd')) + '</div>' +
-            '<label class="nf-lbl">' + escapeHtml(t('calSetRemNormal')) +
-              '<input type="number" id="gcLeadN" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.normal)) + '"></label>' +
-            '<label class="nf-lbl">' + escapeHtml(t('calSetRemPrayer')) +
-              '<input type="number" id="gcLeadP" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.prayer)) + '"></label>' +
-            '<label class="nf-lbl">' + escapeHtml(t('calSetRemBrk')) +
-              '<input type="number" id="gcLeadB" min="0" max="120" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(lead.brk)) + '"></label>' +
-            '<button id="gcLeadSave" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('calSetSave')) + '</button>' +
-            '<div class="set-note" id="gcLeadStat" style="display:none;margin-top:6px;font-weight:600"></div>' +
-          '</div>' +
+          /* v4.0.3 — REMOVED: the «ذكرني قبل الحصة» editor block. The three
+             numbers are edited on the SYNC PAGE now (the helper's
+             «تنبيهات الحصص» boxes before Confirm) — one place only, and
+             the server remembers them per teacher. */
           '<div class="gc-set">' +
             '<div class="gc-set-hd">' + escapeHtml(t('calSetTermHd')) + '</div>' +
             '<label class="nf-lbl">' + escapeHtml(t('calTermModeLbl')) +
@@ -8579,45 +8474,27 @@ function gcalModal() {
     try { toast(t('calTestClearDone'), 'ok'); } catch (eTt) {}
   });
   /* v2.7.0 — the sync box: sync now (opens the helper with the prefs).
-   * v4.0.2 — the remove entries were folded into the single remove
-   * guide; nothing duplicated on this screen. */
+   * v4.0.3 — ONE remove entry (the helper's staged two-step page) —
+   * the old in-app remove guide is retired. */
   const syncNowBtn = $('gcSyncNow');
   if (syncNowBtn) syncNowBtn.addEventListener('click', () => { try { calSyncOpen(syncNowBtn); } catch (eSy) {} });
   /* v2.7.1 — دليل الخطوات مصورًا: the screenshot guide, reopenable */
   const wizBtn = $('gcWiz');
   if (wizBtn) wizBtn.addEventListener('click', () => { try { calSyncWizardOpen(); } catch (eWz2) {} });
-  /* v3.5 — دليل الإزالة: the easy two-step walkthrough (remove sync →
-   * remove access), each step with its own screenshot + real action.
-   * v4.0.2 — ONE page, TWO buttons (see removeSyncGuide). */
-  const rmGuideBtn = $('gcRmGuide');
-  if (rmGuideBtn) rmGuideBtn.addEventListener('click', () => { try { removeSyncGuide(); } catch (eRg) {} });
+  /* v4.0.3 — إزالة المزامنة: the helper page does both steps (in order) */
+  const rmEntryBtn = $('gcRmEntry');
+  if (rmEntryBtn) rmEntryBtn.addEventListener('click', () => { try { calSyncRemove(); } catch (eRm3) {} });
   const legRmBtn = $('gcLegacyRm');
   if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
   try { renderCalSyncStatus(); } catch (eRs) {}
   if (!n) return;
-  /* the reminder-times block — the teacher's three numbers, editable in place */
+  /* the repeat-range block — the same term settings, editable in place */
   const gcShow = (el, txt, ok) => {
     if (!el) return;
     el.style.display = 'block';
     el.textContent = txt;
     el.style.color = ok ? 'var(--gn)' : 'var(--rd)';
   };
-  $('gcLeadSave').addEventListener('click', () => {
-    const nn = Math.round(Number(String(($('gcLeadN') || {}).value || '').trim()));
-    const pp = Math.round(Number(String(($('gcLeadP') || {}).value || '').trim()));
-    const bb = Math.round(Number(String(($('gcLeadB') || {}).value || '').trim()));
-    if (!(isFinite(nn) && nn >= 0 && nn <= 120) || !(isFinite(pp) && pp >= 0 && pp <= 120) ||
-        !(isFinite(bb) && bb >= 0 && bb <= 120)) {
-      gcShow($('gcLeadStat'), t('remLeadBad'), false); return;
-    }
-    remLeadSet(nn, bb, pp);
-    try { remLeadUiLoad(); } catch (eRL) {}               /* settings card agrees */
-    try { ttScheduleLocalReminders(); } catch (eR1) {}    /* offline reminders re-arm */
-    try { renderCalUpdBanner(); } catch (eR2) {}
-    summary();
-    gcShow($('gcLeadStat'), t('calSetRemSaved'), true);
-    appLog('info', 'calendar settings: reminder times saved (normal ' + nn + ' · prayer ' + pp + ' · break ' + bb + ' min)');
-  });
   /* the repeat-range block — the same term settings, editable in place */
   $('gcTermMode').addEventListener('change', () => {
     const isWeeks = $('gcTermMode').value === 'weeks';
@@ -10757,27 +10634,9 @@ function notifPhoneSave() {
 wire('notifPhoneSave', 'click', notifPhoneSave);
 wire('notifPhone', 'keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); notifPhoneSave(); } });
 
-/* ── v1.9.0: reminder times — the teacher manages the 3 / 10 / 3 minutes ── */
-wire('remLeadSave', 'click', () => {
-  const a = $('remLeadNormal'), p = $('remLeadPrayer'), b = $('remLeadBrk'), st = $('remLeadStat');
-  const n = Math.round(Number(String((a || {}).value || '').trim()));
-  const pp = Math.round(Number(String((p || {}).value || '').trim()));
-  const k = Math.round(Number(String((b || {}).value || '').trim()));
-  const show = (txt, kind) => {
-    if (!st) return;
-    st.style.display = 'block';
-    st.textContent = txt;
-    st.style.color = kind === 'ok' ? 'var(--gn)' : kind === 'er' ? 'var(--rd)' : 'var(--t1)';
-  };
-  if (!(isFinite(n) && n >= 0 && n <= 120) || !(isFinite(pp) && pp >= 0 && pp <= 120) ||
-      !(isFinite(k) && k >= 0 && k <= 120)) { show(t('remLeadBad'), 'er'); return; }
-  remLeadSet(n, k, pp);
-  show(t('remLeadSaved'), 'ok');
-  try { $('remLeadNote').textContent = t('remLeadNote', { n: String(n), p: String(pp), b: String(k) }); } catch (eN) {}
-  try { ttScheduleLocalReminders(); } catch (eR0) {}
-  try { renderCalUpdBanner(); } catch (eR1) {}
-  appLog('info', 'reminder times saved: normal ' + n + ' min · prayer break ' + pp + ' min · after break ' + k + ' min');
-});
+/* ── v1.9.0 → v4.0.3 — the reminder-times editor in Settings is GONE:
+ * the three numbers live on the SYNC PAGE now (helper «تنبيهات الحصص»
+ * boxes, remembered per teacher by the server) — one place, never two. */
 
 wire('calTermMode', 'change', calTermModeRender);
 wire('calTermSave', 'click', calTermSave);
@@ -11332,16 +11191,8 @@ function notifApplyTexts() {
   } catch (ePh) {}
   try { $('phonesLbl').textContent = t('phonesBtn'); } catch (ePh2) {}
   try { $('admSpecialLbl').textContent = t('admSpecialLbl'); } catch (eSp2) {}
-  /* v1.9.0 — reminder times + the special-teacher card */
-  try {
-    $('remLeadHdEl').textContent = t('remLeadHd');
-    $('remLeadNLbl').textContent = t('remLeadNLbl');
-    $('remLeadPLbl').textContent = t('remLeadPLbl');
-    $('remLeadBLbl').textContent = t('remLeadBLbl');
-    $('remLeadSaveLbl').textContent = t('remLeadSave');
-    $('remLeadNote').textContent = t('remLeadNote', { n: String(remLeadGet().normal), p: String(remLeadGet().prayer), b: String(remLeadGet().brk) });
-    remLeadUiLoad();
-  } catch (eRL) {}
+  /* v4.0.3 — the settings reminder editor is gone; the special-teacher
+   * card labels still re-apply below in their own try */
   /* v2.2.0 — the settings HUB tiles + the category modal titles */
   try {
     const setTilePairs = [

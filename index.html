@@ -1479,18 +1479,22 @@
   .tt-grid.tt-grid-day td.is-next{background:var(--acc-soft)}
   .tt-grid.tt-grid-day .sb{white-space:normal;font-size:12.5px;line-height:1.4}
 
-  /* v4.0.2 — the remove-guide single page (one card, two step blocks) */
-  .rm-steps{display:flex;flex-direction:column;gap:12px;margin-top:8px}
-  .rm-step{border:1px solid var(--bd2);border-radius:14px;padding:12px;background:var(--b2);
-    display:flex;flex-direction:column;gap:8px}
-  .rm-step.done{border-color:rgba(62,207,142,.45)}
-  .rm-step-hd{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t0)}
-  .rm-step-hd .rm-n{width:24px;height:24px;flex:0 0 24px;border-radius:9px;background:var(--acc-soft);
-    color:var(--bl);font-weight:900;display:grid;place-items:center;font-size:13px}
-  .rm-step.done .rm-step-hd .rm-n{background:rgba(62,207,142,.12);color:var(--gn)}
-  .rm-shot{background:var(--b3);border-radius:12px;padding:6px}
-  .rm-shot .wiz-real{display:block}
-  .rm-shot img{width:100%;height:auto;border-radius:8px;display:block}
+  /* v4.0.3 — the in-app remove guide is GONE (removing = the helper's
+     staged two-step page). The rm-* styles are retired with it.
+     v4.0.3 — the device INSTALL steps show a real-screenshot STRIP:
+     horizontally snapped frames, each numbered, tap opens full size. */
+  .wiz-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px}
+  .wiz-strip::-webkit-scrollbar{display:none}
+  .wiz-strip .wiz-shot{position:relative;flex:0 0 auto;scroll-snap-align:center;
+    display:block;text-decoration:none}
+  .wiz-strip .wiz-shot img{display:block;height:44vh;width:auto;max-width:78vw;
+    border:1px solid var(--bd2);border-radius:14px;background:var(--b2);
+    box-shadow:var(--sh2);cursor:zoom-in}
+  .wiz-strip .wiz-shot-n{position:absolute;top:8px;inset-inline-start:8px;z-index:2;
+    width:24px;height:24px;border-radius:99px;background:var(--bl);color:#fff;
+    display:grid;place-items:center;font-size:12.5px;font-weight:800;
+    box-shadow:0 3px 10px rgba(0,0,0,.4)}
 
   /* ── v1.5: notification STATUS CARD — one clear colored state, not a wall of text ── */
   /* v1.5.3: compact status card — was tall and loud; now a calm one-glance chip */
@@ -2251,27 +2255,10 @@
               <button class="btn2" id="calTermSave" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-check"/></svg> <span id="calTermSaveLbl">Save calendar range</span></button>
               <div class="set-note" id="calTermStat" style="display:none;margin-top:6px"></div>
             </div>
-            <!-- Reminder times: 3 min normal · 10 min after the prayer break · 3 min after a break (with note) -->
-            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
-              <label class="nf-lbl" id="remLeadHdEl">Reminder before class</label>
-              <div style="margin-top:6px">
-                <label class="nf-lbl" id="remLeadNLbl" style="text-transform:none;letter-spacing:0">Normal class (min before)</label>
-                <input type="number" id="remLeadNormal" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
-              </div>
-              <div style="margin-top:6px">
-                <label class="nf-lbl" id="remLeadPLbl" style="text-transform:none;letter-spacing:0">After the prayer break (min before)</label>
-                <input type="number" id="remLeadPrayer" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
-              </div>
-              <div style="margin-top:6px">
-                <label class="nf-lbl" id="remLeadBLbl" style="text-transform:none;letter-spacing:0">After a normal break (min before)</label>
-                <input type="number" id="remLeadBrk" min="0" max="120" step="1" inputmode="numeric" dir="ltr" style="margin-top:4px">
-              </div>
-              <div class="set-actions" style="margin-top:6px">
-                <button class="btn2" id="remLeadSave" type="button"><svg class="ic"><use href="#i-check"/></svg> <span id="remLeadSaveLbl">Save reminder times</span></button>
-              </div>
-              <div class="set-note" id="remLeadNote" style="margin-top:4px"></div>
-              <div class="set-note" id="remLeadStat" style="display:none;margin-top:4px;font-weight:600"></div>
-            </div>
+            <!-- v4.0.3 — REMOVED: the «ذكرني قبل الحصة» editor in Settings.
+                 The three reminder numbers are edited ON THE SYNC PAGE now
+                 (the helper's «تنبيهات الحصص» boxes right before Confirm),
+                 and the server remembers them per teacher — one place only. -->
             <div id="calUpdBanner" class="rb-warn" style="display:none;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px">
               <div id="calUpdTxt" style="font-weight:800;font-size:.9rem;color:var(--t0)"></div>
               <button class="btn2" id="calUpdBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg> <span id="calUpdLbl">Update calendar alarms</span></button>
@@ -2471,7 +2458,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '4.0.2';
+  window.__HTML_VER = '4.0.3';
 </script>
 <script src="/app.js?v=64"></script>
 </body>
