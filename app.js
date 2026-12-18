@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.0.3';
+const APP_VERSION   = '4.0.4';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -676,10 +676,9 @@ const T = {
     calSyncStaleLine: 'Your timetable changed since the last sync — re-sync so Google Calendar matches',
     calSyncBanner: 'Your timetable changed — re-sync your Google Calendar',
     calSyncBannerGo: 'Re-sync now',
-    /* v2.10 — account switch / detach (no more being stuck on one email) */
-    calSyncSwitchAcct: 'Use a different Google account',
-    calSyncAddAcct: 'Add another Google account',
-    calSyncAcctNote: 'Stuck on the wrong email? Switch the Google account before syncing — the classes land in the account you pick.',
+    /* v4.0.4 — THE ACCOUNT SWITCHER IS GONE: we only use the FIRST
+     * (default) account — the chooser step in the guide says it, and the
+     * orange first-account warning sits right under the big button. */
     /* v4.0.2 — THE GOOGLE FIRST-ACCOUNT BUG (nothing we can fix) */
     acctFirstNote: 'A known Google bug (cannot be fixed from our side): in the account chooser pick your FIRST (default) account — the grant can fail with another one.',
     calSyncAcctOpened: 'Opening Google account chooser — pick the account, then confirm the sync',
@@ -722,10 +721,13 @@ const T = {
     wz3X: 'The app shows your prefs (reminder, weeks) and one big blue button. It opens the school sync page in a NEW tab — if you ever see a blank tab, this button is the safe way back.',
     wz4T: 'Google asks: choose an account',
     wz4X: 'Pick YOUR Google account — ALWAYS the FIRST one in the list (a known Google bug can fail the grant on another account). The classes land in the account you pick.',
-    wz5T: 'If Google says “app not verified”',
-    wz5X: 'This is normal for a school app. Tap «Advanced» → «Go to the sync page (unsafe)». Your school built this app; nothing runs without your code. If you do NOT see this screen, skip to the next step.',
-    wz6T: 'The permission screen — press «Allow» (السماح)',
-    wz6X: 'Google lists what the app can do: see, edit, create, and permanently delete THE CALENDARS IT CREATED using the app (that is the “RLS Smart Timetable” calendar), and see your account email. Nothing else — your other calendars are out of reach. Press «Allow» to accept.',
+    wz5T: 'If Google says the app is “Unverified”',
+    wz5X: 'This is normal for a school app. Tap «متابعة» (Continue) or «Review permissions». Your school built this app; nothing runs without your code. If you do NOT see this screen, skip to the next step.',
+    /* v4.0.4 — the REAL flow has a SECOND warning screen — own step now */
+    wzAdvT: '“Google hasn’t verified this app”',
+    wzAdvX: 'Same reason: the school has not bought Google’s verification badge. Tap «Go to Al-Rasheed Smart Timetable (unsafe)» — it is your own school’s app. If you do NOT see this screen, skip to the next step.',
+    wz6T: 'The permission screen — press «Continue»',
+    wz6X: 'Google lists what the app can do: see, edit, create and permanently delete events on the calendars THE APP ITSELF created (that is the “RLS Smart Timetable” calendar), and see your account email. Nothing else — your other calendars are out of reach. Keep «Select all» ticked and press «Continue».',
     wz7T: 'The school sync page — press the purple button',
     wz7X: 'It shows your account and your three reminder numbers — edit them there if you want, then press the big button.',
     /* v4.0.3 — the LOADING step: the wait is part of the flow now */
@@ -733,8 +735,10 @@ const T = {
     wz7loadX: 'The page shows a spinner: the sync takes about 3–5 minutes — keep the tab open. The success screen appears by itself when it is done.',
     wz8T: 'Done — look for “RLS Smart Timetable” in Google Calendar',
     wz8X: 'Every class is there, with your reminder minutes, until the end of the term.',
-    wz9T: 'When the timetable changes — re-sync',
-    wz9X: 'The app shows a banner and this guide again. One tap re-syncs everything to the new timetable.',
+    wz9T: 'When the timetable changes — one tap re-syncs',
+    /* v4.0.4 — re-sync NEVER replays the screenshots: ONE banner, ONE
+     * button; the guide stays opt-in under «Sync guide». */
+    wz9X: 'The app shows ONE banner with ONE button — «Re-sync now». The screenshots do not open again: tap the button, confirm, done. The full illustrated guide stays under «دليل المزامنة» whenever you want it.',
     /* v2.7.1 — the review card (never a blank page) */
     revHd: 'Ready — one tap opens Google',
     revRem: 'Reminder: {n} min before every class',
@@ -743,7 +747,7 @@ const T = {
     revWeeks: 'Duration: {n} weeks · from {d}',
     revCal: 'Classes go into the “RLS Smart Timetable” calendar',
     revGo: 'Open the Google page & continue',
-    revWarn: 'Next screens are Google’s: choose account → (maybe) “app not verified” → press Allow.',
+    revWarn: 'Next screens are Google’s: choose account → (maybe) “Unverified” → “hasn’t verified” → press «Continue».',
     revWarn2: 'The page opens in a new tab. The blue button is a real link — it can never open blank.',
     revNoBackendHd: 'The school app is not updated yet',
     revNoBackend: 'The main school app does not hand out sync links yet (the calendar-sync action is missing). Ask the admin to add it — until then this screen replaces the sync.',
@@ -821,7 +825,7 @@ const T = {
     admOffErr: 'Could not save — check the admin token and the server URL',
     admOffLoadErr: 'Could not load the off days — check the token',
     msCalSet: 'Class alarms & settings',
-    calTermHd: 'Calendar repeat range', calTermModeLbl: 'Choose how to set the end', calTermModeWeeks: 'Number of weeks', calTermModeDate: 'Until a date', calTermWeeksLbl: 'Repeat for (weeks)', calTermDateLbl: 'Last day', calTermSave: 'Save calendar range', calTermSaved: 'Calendar range saved ✓', calTermBadWeeks: 'Choose between 1 and 52 weeks', calTermBadDate: 'Choose a valid end date',
+    /* v4.0.4 — the cal-term editor keys are gone from both languages */
     /* v1.9.0 — special teachers (responsible for several classes) */
     spHd: 'Special teacher — my classes',
     spNote: 'You are responsible for these classes. EVERY session shows ITS OWN teacher — the real teacher of that session, always, with a tap-to-call number when one is saved. Sessions marked “your session” are the ones you teach yourself.',
@@ -857,11 +861,9 @@ const T = {
     calRules: 'Reminder rule: normal {r} min before · prayer break {p} min before · other breaks {b} min before (with an “after break” note) · weekly until {d}',
     calWeeks: 'Covers {n} weeks — every school week until {d} (term end). After that: add once more for the new term.',
     calPushWeeks: 'Push reminders: the school server re-schedules EVERY school week by itself — nothing for you to manage; the calendar file covers the whole term at once.',
-    /* v2.1.0 → v4.0.3 — the calendar modal is a settings screen; the
-     * «Reminder before class» editor is gone (edited on the sync page) */
-    calSetSave: 'Save',
-    calSetTermHd: 'How long the classes repeat',
-    calSetTermSaved: 'Saved ✓ — the calendar repeats until that day',
+    /* v2.1.0 → v4.0.4 — the calendar modal is a settings screen; the
+     * «Reminder before class» AND the «مدة تكرار الحصص» editors are gone
+     * (reminders → the sync page; range → school-level default) */
     diagIcsState: 'Calendar alarms: {n} exported from this phone · built from {f}',
     diagIcsFresh: 'the CURRENT timetable',
     diagIcsStale: 'an OLDER timetable — press “Update calendar alarms”',
@@ -1475,10 +1477,7 @@ const T = {
     calSyncStaleLine: 'جدولك تغيّر بعد آخر مزامنة — أعد المزامنة ليطابق تقويم Google الجدول الجديد',
     calSyncBanner: 'جدولك تغيّر — أعد مزامنة تقويم Google',
     calSyncBannerGo: 'إعادة المزامنة الآن',
-    /* v2.10 — تبديل الحساب / الفصل (لا مزيد من العلق على بريد واحد) */
-    calSyncSwitchAcct: 'استخدام حساب Google آخر',
-    calSyncAddAcct: 'إضافة حساب Google آخر',
-    calSyncAcctNote: 'عالق على بريد خطأ؟ بدّل حساب Google قبل المزامنة — الحصص تذهب إلى الحساب الذي تختاره.',
+    /* v4.0.4 — مُبدّل الحساب أُزيل: نستخدم الحساب الأول (الافتراضي) فقط */
     calSyncAcctOpened: 'فتح مُختار حساب Google — اختر الحساب ثم أكّد المزامنة',
     /* v4.0.3 — تحذير حساب Google الأول — بالعربية أيضًا */
     acctFirstNote: 'عطل معروف في Google (لا يمكن إصلاحه من جهتنا): في شاشة اختيار الحساب اختر حسابك الأول (الافتراضي) — قد يفشل التفويض عند اختيار حساب آخر.',
@@ -1524,9 +1523,12 @@ const T = {
     wz4T: 'Google يسأل: اختر حسابًا',
     wz4X: 'اختر حساب Google الخاص بك — دائمًا الحساب الأول في القائمة (عطل معروف في Google قد يفشل التفويض مع حساب آخر). الحصص تُضاف إلى الحساب الذي تختاره.',
     wz5T: 'إذا قالت Google «التطبيق غير موثّق»',
-    wz5X: 'هذا طبيعي مع تطبيق المدرسة. اضغط «متقدّم» ← «الانتقال إلى صفحة المزامنة (غير آمن)». تطبيق مدرستك لا يعمل بدون كودك. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
-    wz6T: 'شاشة الأذونات — اضغط «السماح»',
-    wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها هذا التطبيق فقط (هذا هو تقويم «RLS Smart Timetable») ورؤية بريد حسابك الإلكتروني — لا شيء آخر، وبقية تقويماتك خارج نطاق وصوله. اضغط «السماح» للموافقة.',
+    wz5X: 'هذا طبيعي مع تطبيق المدرسة. اضغط «متابعة» أو «مراجعة الأذونات» — تطبيق مدرستك لا يعمل بدون كودك. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
+    /* v4.0.4 — الشاشة الثانية الحقيقية (لم يوثّق) صارت خطوة مستقلة */
+    wzAdvT: '«Google لم يوثّق هذا التطبيق»',
+    wzAdvX: 'نفس السبب: المدرسة لم تشترِ شارة التحقق من Google. اضغط «الانتقال إلى Al-Rasheed Smart Timetable (غير آمن)» — هذا تطبيق مدرستك نفسها. إن لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.',
+    wz6T: 'شاشة الأذونات — اضغط «Continue»',
+    wz6X: 'Google تعرض ماذا يستطيع التطبيق: رؤية وتعديل وإنشاء وحذف نهائي لمواعيد التقويمات التي أنشأها التطبيق نفسه فقط (هذا هو تقويم «RLS Smart Timetable») ورؤية بريد حسابك — لا شيء آخر، وبقية تقويماتك خارج نطاق وصوله. اترك «Select all» معلَّمًا واضغط «Continue».',
     wz7T: 'صفحة مزامنة المدرسة — اضغط الزر البنفسجي',
     wz7X: 'تعرض حسابك وأرقام التنبيه الثلاثة — عدِّلها هناك إن أردت ثم اضغط الزر الكبير.',
     /* v4.0.3 — خطوة الانتظار: التحميل جزء من التدفق */
@@ -1534,8 +1536,10 @@ const T = {
     wz7loadX: 'تظهر شاشة الانتظار: تستغرق المزامنة ٣–٥ دقائق تقريبًا — أبقِ الصفحة مفتوحة. عند الانتهاء تظهر شاشة النجاح تلقائيًا.',
     wz8T: 'تم — ابحث عن تقويم «RLS Smart Timetable» في Google Calendar',
     wz8X: 'كل حصة موجودة بتنبيهك حتى نهاية الفصل.',
-    wz9T: 'عند تغيّر الجدول — أعد المزامنة',
-    wz9X: 'سيظهر تنبيه وهذا الدليل مرة أخرى. ضغطة واحدة تعيد مزامنة كل الحصص.',
+    wz9T: 'عند تغيّر الجدول — مزامنة بضغطة واحدة',
+    /* v4.0.4 — إعادة المزامنة لا تُعيد فتح الصور أبدًا: شريط واحد وزر واحد،
+     * والدليل المصوَّر اختياري من «دليل المزامنة». */
+    wz9X: 'يظهر شريط واحد بزر واحد: «إعادة المزامنة الآن». الصور لا تُفتح من جديد — اضغط الزر وأكّد وينتهي الأمر. والدليل المصوَّر الكامل يبقى داخل «دليل المزامنة» وقتما شئت.',
     /* v2.7.1 — بطاقة المراجعة (لا صفحة فارغة أبدًا) */
     revHd: 'جاهز — ضغطة واحدة تفتح Google',
     revRem: 'التنبيه: {n} دقيقة قبل كل حصة',
@@ -1544,7 +1548,7 @@ const T = {
     revWeeks: 'المدة: {n} أسبوعًا · من {d}',
     revCal: 'تُضاف الحصص إلى تقويم «RLS Smart Timetable»',
     revGo: 'فتح صفحة Google ومواصلة المزامنة',
-    revWarn: 'الشاشات التالية من Google: اختيار الحساب ← (ربما) «التطبيق غير موثّق» ← اضغط «السماح».',
+    revWarn: 'الشاشات التالية من Google: اختيار الحساب ← (ربما) «التطبيق غير موثّق» ← «لم يوثّق» ← اضغط «Continue».',
     revWarn2: 'تُفتح الصفحة في تبويب جديد. الزر الأزرق رابط حقيقي — لا يمكن أن يفتح صفحة فارغة أبدًا.',
     revNoBackendHd: 'تطبيق المدرسة الرئيسي غير محدّث بعد',
     revNoBackend: 'التطبيق الرئيسي لا يُصدر روابط المزامنة بعد (إجراء المزامنة غير موجود). اطلب من الإدارة إضافته — حتى ذلك الحين تُعرض هذه الشاشة بدل المزامنة.',
@@ -1619,7 +1623,7 @@ const T = {
     admOffErr: 'تعذّر الحفظ — تحقق من رمز الإدارة ورابط السيرفر',
     admOffLoadErr: 'تعذّر تحميل أيام الإيقاف — تحقق من الرمز',
     msCalSet: 'منبّهات الحصص والإعدادات',
-    calTermHd: 'مدة تكرار الحصص في التقويم', calTermModeLbl: 'اختر طريقة تحديد النهاية', calTermModeWeeks: 'عدد الأسابيع', calTermModeDate: 'حتى تاريخ محدد', calTermWeeksLbl: 'التكرار لمدة (أسابيع)', calTermDateLbl: 'آخر يوم', calTermSave: 'حفظ مدة التقويم', calTermSaved: 'تم حفظ مدة التقويم ✓', calTermBadWeeks: 'اختر عددًا من 1 إلى 52 أسبوعًا', calTermBadDate: 'اختر تاريخ نهاية صحيحًا',
+    /* v4.0.4 — the cal-term editor keys are gone from both languages */
     /* v1.9.0 — المعلم الخاص (المسؤول عن عدة صفوف) */
     spHd: 'معلم خاص — صفوفي',
     spNote: 'أنت المسؤول عن هذه الصفوف. كل حصة تُظهر معلّمها الحقيقي الخاص بها — دائمًا، مع رقم للاتصال بضغطة واحدة إن وُجد. الحصص المعلّمة بـ «حصتك أنت» هي الحصص التي تُدرّسها بنفسك.',
@@ -1655,10 +1659,7 @@ const T = {
     calRules: 'قاعدة التذكير: عادي {r} دقيقة قبلها · بعد فسحة الصلاة {p} دقيقة قبلها · الفسح الأخرى {b} دقائق قبلها (مع ملاحظة «بعد الفسحة») · أسبوعي حتى {d}',
     calWeeks: 'يغطي {n} أسبوعًا — كل أسبوع دراسي حتى {d} (نهاية الفصل). بعدها: أضف مرة واحدة من جديد للفصل الجديد.',
     calPushWeeks: 'إشعارات المدرسة: السيرفر يعيد جدولة كل أسبوع دراسي تلقائيًا — لا شيء تديره أنت؛ ملف التقويم يغطي الفصل كله دفعة واحدة.',
-    /* v2.1.0 → v4.0.3 — نافذة التقويم شاشة إعدادات؛ محرر «ذكرني قبل الحصة» أُزيل */
-    calSetSave: 'حفظ',
-    calSetTermHd: 'مدة تكرار الحصص',
-    calSetTermSaved: 'تم الحفظ ✓ — تتكرر الحصص في التقويم حتى هذا اليوم',
+    /* v2.1.0 → v4.0.4 — نافذة التقويم شاشة إعدادات؛ محررا «ذكرني قبل الحصة» و«مدة تكرار الحصص» أُزيلا */
     diagIcsState: 'منبّهات التقويم: صُدِّر منها {n} من هذا الهاتف · مبنية على {f}',
     diagIcsFresh: 'الجدول الحالي',
     diagIcsStale: 'جدول أقدم — اضغط «حدّث منبّهات التقويم»',
@@ -5108,7 +5109,6 @@ function openSettings() {
   $('mask').style.display = 'block';
   $('settingsView').classList.add('open');
   renderSettings();
-  try { calTermUiLoad(); } catch (eCT0) {}
   appLog('info', 'settings opened');
 }
 function closeSettings() {
@@ -7131,38 +7131,9 @@ function calTermPrefs() {
   } catch (e) {}
   return { mode: 'date', weeks: 7, date: '2027-01-01' };
 }
-function calTermUiLoad() {
-  const v = calTermPrefs();
-  const mode = $('calTermMode'), weeks = $('calTermWeeks'), date = $('calTermDate');
-  if (mode) mode.value = v.mode;
-  if (weeks) weeks.value = String(v.weeks || 7);
-  if (date) date.value = v.date || '2027-01-01';
-  calTermModeRender();
-}
-function calTermModeRender() {
-  const mode = $('calTermMode');
-  const isWeeks = mode && mode.value === 'weeks';
-  const w = $('calTermWeeksWrap'), d = $('calTermDateWrap');
-  if (w) w.style.display = isWeeks ? '' : 'none';
-  if (d) d.style.display = isWeeks ? 'none' : '';
-}
-function calTermSave() {
-  const mode = $('calTermMode') ? $('calTermMode').value : 'date';
-  const weeks = Math.round(Number(($('calTermWeeks') || {}).value || 7));
-  const date = String(($('calTermDate') || {}).value || '').trim();
-  if (mode === 'weeks' && (!isFinite(weeks) || weeks < 1 || weeks > 52)) {
-    toast(t('calTermBadWeeks'), 'warn'); return;
-  }
-  if (mode === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    toast(t('calTermBadDate'), 'warn'); return;
-  }
-  try { localStorage.setItem(LS_CALTERM, JSON.stringify({ mode: mode, weeks: weeks, date: date, ts: Date.now() })); } catch (e) {}
-  calTermModeRender();
-  try { renderCalUpdBanner(); } catch (e) {}
-  const st = $('calTermStat');
-  if (st) { st.style.display = 'block'; st.textContent = t('calTermSaved'); }
-  appLog('info', 'calendar term saved: ' + (mode === 'weeks' ? weeks + ' weeks' : date));
-}
+/* v4.0.4 — the «مدة تكرار الحصص» editor is GONE from the PWA (school
+ * level setting): calTermPrefs()/calTermEnd() stay — the saved (or
+ * default) range rides with every sync, nothing to edit anywhere. */
 function calTermEnd() {
   const prefs = calTermPrefs();
   const now = new Date();
@@ -7568,11 +7539,9 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
        * account was signed in. Picking the account first never errors. */
       '<a id="revGo" class="btn2 primary rev-go" href="' + escapeHtml(calSyncAccountChooserUrl(url, false)) + '" target="_blank" rel="noopener">' +
         '<svg class="ic"><use href="#i-cal"/></svg> ' + escapeHtml(t('revGo')) + '</a>' +
-      '<div class="set-note" style="margin-top:10px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">' +
-        '<a id="revSwitch" class="btn2" href="' + escapeHtml(calSyncAccountChooserUrl(url, false)) + '" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none;text-align:center;margin-top:0">' + escapeHtml(t('calSyncSwitchAcct')) + '</a>' +
-        '<a id="revAddAcct" class="btn2" href="' + escapeHtml(calSyncAccountChooserUrl(url, true)) + '" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none;text-align:center;margin-top:0">' + escapeHtml(t('calSyncAddAcct')) + '</a>' +
-      '</div>' +
+      /* v4.0.4 — NO switch/add-account buttons: the FIRST (default)
+       * account is the ONLY path — the chooser step + the orange
+       * first-account warning carry the message. */
       '<div class="set-note" style="margin-top:8px;font-weight:700">⚠️ ' + escapeHtml(t('revWarn')) + '</div>' +
       '<div class="set-note">' + escapeHtml(t('revWarn2')) + '</div>' +
       /* v4.0.2 — THE FIRST-ACCOUNT WARNING: Google can refuse the grant
@@ -7616,16 +7585,8 @@ function calSyncReviewCard(url, kind, errMsg, prefs) {
     try { appLog('info', 'calendar sync: helper page opened from review card'); } catch (eL) {}
     setTimeout(close, 400);
   });
-  const sw = $('revSwitch');
-  if (sw) sw.addEventListener('click', () => {
-    toast(t('calSyncAcctOpened'), 'ok');
-    try { appLog('info', 'calendar sync: account chooser opened from review card'); } catch (eL2) {}
-  });
-  const aa = $('revAddAcct');
-  if (aa) aa.addEventListener('click', () => {
-    toast(t('calSyncAcctOpened'), 'ok');
-    try { appLog('info', 'calendar sync: add-account chooser opened from review card'); } catch (eL3) {}
-  });
+  /* v4.0.4 — the switch/add-account buttons and their wiring are GONE:
+   * one account (the first), one big button, one path. */
 }
 /* REMOVE COMPLETELY — the helper's remove page: deletes EVERY tagged
  * event from the teacher's calendar and unregisters the link (the page
@@ -7754,7 +7715,12 @@ const CAL_SYNC_STEPS = [
   { k: 'wz2', mk: 'sync' },
   { k: 'wz3', mk: 'review' },
   { k: 'wz4', mk: 'account' },
-  { k: 'wz5', mk: 'warn' },
+  { k: 'wz5', mk: 'unverified' },
+  /* v4.0.4 — the REAL Google flow has TWO warning screens:
+   * 5 = «app Unverified» (pre-consent) · 6 = «hasn't verified» (advanced
+   * panel with the unsafe link) · 7 = the permissions consent screen.
+   * Eleven real screenshots now map 1:1 to these steps. */
+  { k: 'wzAdv', mk: 'warn' },
   { k: 'wz6', mk: 'allow' },
   { k: 'wz7', mk: 'confirm' },
   { k: 'wz7load', mk: 'load' },
@@ -7919,17 +7885,22 @@ function calSyncWizardMock(kind) {
              '<div class="mk-acc mk-hi"><span class="mk-av">A</span> <span dir="ltr">teacher@gmail.com</span></div>' +
              '<div class="mk-acc"><span class="mk-av mk-av2">S</span> <span dir="ltr">school.teacher@gmail.com</span></div>' +
              '<div class="mk-acc"><span class="mk-av mk-av3">＋</span> ' + (g ? 'إضافة حساب آخر' : 'Add another account') + '</div>',
+    /* v2.7.0/v4.0.4 — the unverified PRE-consent screen: real flow step 5 */
+    unverified: '<div class="mk-gtitle">⚠️ ' + (g ? 'Al-Rasheed Smart Timetable (غير موثّق)' : 'Al-Rasheed Smart Timetable (Unverified)') + '</div>' +
+                '<div class="mk-note">' + (g ? 'طبيعي لتطبيق المدرسة — لا شيء يعمل بدون كودك' : 'Normal for a school app — nothing runs without your code') + '</div>' +
+                '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>' +
+                '<div class="mk-btn mk-hi">' + (g ? 'متابعة / مراجعة الأذونات' : 'Continue / Review permissions') + '</div>',
     warn: '<div class="mk-gtitle">⚠️ ' + (g ? 'Google لم يوثّق هذا التطبيق' : 'Google has not verified this app') + '</div>' +
           '<div class="mk-note">' + (g ? 'إذا لم تظهر لك هذه الشاشة، تجاوز هذه الخطوة.' : 'If you do not see this screen, skip this step.') + '</div>' +
           '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>' +
           '<div class="mk-btn">' + (g ? 'متقدّم ←' : 'Advanced →') + '</div>' +
           '<div class="mk-btn mk-hi">' + (g ? 'الانتقال إلى صفحة المزامنة (غير آمن)' : 'Go to the sync page (unsafe)') + '</div>',
-    allow: '<div class="mk-gtitle">' + (g ? 'يطلب RLS Smart Timetable وصولًا إضافيًا إلى حسابك' : 'RLS Smart Timetable wants additional access to your account') + '</div>' +
-           '<div class="mk-scope"><span class="mk-av mk-av2">📅</span> ' + (g ? 'رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها التطبيق' : 'See, edit, create, and permanently delete the Google calendars you create using the app') + '</div>' +
-           '<div class="mk-scope"><span class="mk-av">✉️</span> ' + (g ? 'رؤية عنوان بريد الإلكتروني الأساسي لحسابك' : 'See your primary Google Account email address') + '</div>' +
+    allow: '<div class="mk-gtitle">' + (g ? 'حدّد ما يمكن لـ Al-Rasheed Smart Timetable الوصول إليه' : 'Select what Al-Rasheed Smart Timetable can access') + '</div>' +
+           '<div class="mk-scope"><span class="mk-av mk-av2">📅</span> ' + (g ? 'رؤية وتعديل وإنشاء وحذف التقويمات التي أنشأها التطبيق' : 'Make secondary Google calendars and see, create, change and delete events on them') + '</div>' +
+           '<div class="mk-scope"><span class="mk-av">✉️</span> ' + (g ? 'الاتصال بخدمة خارجية — رؤية تفاصيل الوصول' : 'Connect to an external service — see access details') + '</div>' +
            '<div class="mk-note">' + (g ? 'هذا هو تقويم «RLS Smart Timetable» الذي ينشئه التطبيق لحصصك فقط — لا تقويماتك الأخرى' : 'Only the “RLS Smart Timetable” calendar this app creates for your classes — not your other calendars') + '</div>' +
-           '<div class="mk-btn mk-hi">' + (g ? 'السماح' : 'Allow') + '</div>' +
-           '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>',
+           '<div class="mk-btn">' + (g ? 'إلغاء' : 'Cancel') + '</div>' +
+           '<div class="mk-btn mk-hi">' + (g ? 'متابعة — مع بقاء Select all معلَّمًا' : 'Continue — keep Select all ticked') + '</div>',
     confirm: '<div class="mk-brand">📅</div><div class="mk-gtitle">' + (g ? 'مزامنة جدولك مع Google Calendar' : 'Sync your timetable to Google Calendar') + '</div>' +
              '<div class="mk-note"><b dir="ltr">school.teacher@gmail.com</b></div>' +
              '<div class="mk-note">⏰ ' + (g ? 'عدّل الأرقام الثلاثة ثم أكّد' : 'Edit the three numbers, then confirm') + '</div>' +
@@ -8052,7 +8023,12 @@ function calSyncWizardMaybe() {
     if (calSyncWizSeenToday()) return;
     if (!ttAlarmSessions().length) return;
     const st = calSyncGet();
-    if (st && !st.removed && !calSyncStale()) return;   /* fresh sync — nothing to tell */
+    /* v4.0.4 — the screenshots auto-open ONLY for the FIRST sync (never
+     * synced, or the sync was removed). A re-sync (timetable changed)
+     * NEVER replays the guide: the ONE banner with its ONE «Re-sync now»
+     * button carries it — the guide stays opt-in under «Sync guide». */
+    const firstTime = !st || st.removed;
+    if (!firstTime) return;
     calSyncWizMarkSeen();
     setTimeout(() => {
       try { calSyncWizard(); } catch (eWz) {}
@@ -8356,7 +8332,6 @@ function gcalModal() {
   const alarm = ttAlarmSessions();
   const n = alarm.length;
   const lead = remLeadGet();
-  const termPrefs = calTermPrefs();
   const term = calTermEnd();
   const fmtD = (d) => d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const hintKey = detectIOS() ? 'gcalIcsHintIos' : (detectAndroid() ? 'gcalIcsHintAnd' : 'gcalIcsHintPc');
@@ -8398,30 +8373,15 @@ function gcalModal() {
                old in-app two-button guide is gone — nothing duplicated. */
             '<button id="gcRmEntry" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg> ' + escapeHtml(t('calSyncRemoveEntry')) + '</button>' +
             '<div class="set-note" style="margin-top:6px">' + escapeHtml(t('calSyncNote')) + '</div>' +
-            '<div class="set-note" style="margin-top:4px;font-weight:600">' + escapeHtml(t('calSyncAcctNote')) + '</div>' +
           '</div>' +
           /* v4.0.3 — REMOVED: the «ذكرني قبل الحصة» editor block. The three
              numbers are edited on the SYNC PAGE now (the helper's
              «تنبيهات الحصص» boxes before Confirm) — one place only, and
-             the server remembers them per teacher. */
-          '<div class="gc-set">' +
-            '<div class="gc-set-hd">' + escapeHtml(t('calSetTermHd')) + '</div>' +
-            '<label class="nf-lbl">' + escapeHtml(t('calTermModeLbl')) +
-              '<select id="gcTermMode" style="margin-top:4px;width:100%;min-height:44px">' +
-                '<option value="date"' + (termPrefs.mode === 'date' ? ' selected' : '') + '>' + escapeHtml(t('calTermModeDate')) + '</option>' +
-                '<option value="weeks"' + (termPrefs.mode === 'weeks' ? ' selected' : '') + '>' + escapeHtml(t('calTermModeWeeks')) + '</option>' +
-              '</select></label>' +
-            '<div id="gcTermDateWrap" style="margin-top:8px">' +
-              '<label class="nf-lbl">' + escapeHtml(t('calTermDateLbl')) +
-                '<input type="date" id="gcTermDate" dir="ltr" value="' + escapeHtml(String(termPrefs.date || '2027-01-01')) + '"></label>' +
-            '</div>' +
-            '<div id="gcTermWeeksWrap" style="margin-top:8px;display:' + (termPrefs.mode === 'weeks' ? '' : 'none') + '">' +
-              '<label class="nf-lbl">' + escapeHtml(t('calTermWeeksLbl')) +
-                '<input type="number" id="gcTermWeeks" min="1" max="52" step="1" inputmode="numeric" dir="ltr" value="' + escapeHtml(String(termPrefs.weeks || 7)) + '"></label>' +
-            '</div>' +
-            '<button id="gcTermSave" class="btn2" type="button" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-check"/></svg> ' + escapeHtml(t('calSetSave')) + '</button>' +
-            '<div class="set-note" id="gcTermStat" style="display:none;margin-top:6px;font-weight:600"></div>' +
-          '</div>' +
+             the server remembers them per teacher.
+             v4.0.4 — REMOVED also the «مدة تكرار الحصص» editor: the
+             calendar range is a school-level setting; the saved (or
+             default) range rides silently — nothing for the teacher to
+             worry about here. */
           '<div class="set-note" id="gcSummary" style="font-weight:700">' + escapeHtml(t('calRules', {
             r: String(lead.normal), p: String(lead.prayer), b: String(lead.brk), d: fmtD(term.end)
           })) + '</div>' +
@@ -8488,36 +8448,8 @@ function gcalModal() {
   if (legRmBtn) legRmBtn.addEventListener('click', () => { try { ttExportIcsRemove(); } catch (eLr) {} });
   try { renderCalSyncStatus(); } catch (eRs) {}
   if (!n) return;
-  /* the repeat-range block — the same term settings, editable in place */
-  const gcShow = (el, txt, ok) => {
-    if (!el) return;
-    el.style.display = 'block';
-    el.textContent = txt;
-    el.style.color = ok ? 'var(--gn)' : 'var(--rd)';
-  };
-  /* the repeat-range block — the same term settings, editable in place */
-  $('gcTermMode').addEventListener('change', () => {
-    const isWeeks = $('gcTermMode').value === 'weeks';
-    $('gcTermWeeksWrap').style.display = isWeeks ? '' : 'none';
-    $('gcTermDateWrap').style.display = isWeeks ? 'none' : '';
-  });
-  $('gcTermSave').addEventListener('click', () => {
-    const mode = $('gcTermMode').value;
-    const weeks = Math.round(Number(($('gcTermWeeks') || {}).value || 7));
-    const date = String(($('gcTermDate') || {}).value || '').trim();
-    if (mode === 'weeks' && (!isFinite(weeks) || weeks < 1 || weeks > 52)) {
-      gcShow($('gcTermStat'), t('calTermBadWeeks'), false); return;
-    }
-    if (mode === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      gcShow($('gcTermStat'), t('calTermBadDate'), false); return;
-    }
-    try { localStorage.setItem(LS_CALTERM, JSON.stringify({ mode: mode, weeks: weeks, date: date, ts: Date.now() })); } catch (e) {}
-    try { calTermUiLoad(); } catch (eCT) {}               /* settings card agrees */
-    try { renderCalUpdBanner(); } catch (eCB) {}
-    summary();
-    gcShow($('gcTermStat'), t('calSetTermSaved'), true);
-    appLog('info', 'calendar settings: repeat range saved (' + (mode === 'weeks' ? weeks + ' weeks' : date) + ')');
-  });
+  /* v4.0.4 — the repeat-range editor is GONE (school-level setting;
+   * the saved/default range rides silently with every sync) */
   summary();
 }
 
@@ -10638,8 +10570,7 @@ wire('notifPhone', 'keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefa
  * the three numbers live on the SYNC PAGE now (helper «تنبيهات الحصص»
  * boxes, remembered per teacher by the server) — one place, never two. */
 
-wire('calTermMode', 'change', calTermModeRender);
-wire('calTermSave', 'click', calTermSave);
+/* v4.0.4 — the term editor is gone: no calTermMode/calTermSave wires */
 
 /* ── v1.8.0: calendar-alarm banner + remove (Settings card) ── */
 wire('calUpdBtn', 'click', () => { try { ttExportIcsUpdate(); } catch (eU) {} });
@@ -11222,16 +11153,7 @@ function notifApplyTexts() {
     $('admOffNoteIn').placeholder = t('admOffNotePh');
     admOffLoad();
   } catch (eOff) {}
-  try {
-    $('calTermHd').textContent = t('calTermHd');
-    $('calTermModeLbl').textContent = t('calTermModeLbl');
-    $('calTermModeWeeksLbl').textContent = t('calTermModeWeeks');
-    $('calTermModeDateLbl').textContent = t('calTermModeDate');
-    $('calTermWeeksLbl').textContent = t('calTermWeeksLbl');
-    $('calTermDateLbl').textContent = t('calTermDateLbl');
-    $('calTermSaveLbl').textContent = t('calTermSave');
-    calTermUiLoad();
-  } catch (eCT) {}
+  /* v4.0.4 — the cal-term editor block is gone from index.html */
   try { $('spHd').textContent = t('spHd'); } catch (eSp0) {}
   try { renderSpecialCard(); } catch (eSp1) {}
   try { $('notifTeacherId').placeholder = t('notifIdPh'); } catch (e7a) {}

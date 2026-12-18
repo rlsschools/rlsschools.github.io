@@ -2237,24 +2237,10 @@
           <div class="set-card" id="icsBox" style="background:var(--b2)">
             <div class="set-hd"><svg class="ic"><use href="#i-cal"/></svg><span id="icsHd">Class alarms on your phone</span></div>
             <div class="set-note" id="icsNote" style="margin-top:4px"></div>
-            <div class="cal-term-box">
-              <div class="nf-lbl" id="calTermHd">Calendar repeat range</div>
-              <label class="nf-lbl" id="calTermModeLbl" for="calTermMode">Choose how to set the end</label>
-              <select id="calTermMode" style="margin-top:4px;width:100%;min-height:46px">
-                <option value="date" id="calTermModeDateLbl">Until a date</option>
-                <option value="weeks" id="calTermModeWeeksLbl">Number of weeks</option>
-              </select>
-              <div id="calTermWeeksWrap" style="margin-top:8px;display:none">
-                <label class="nf-lbl" id="calTermWeeksLbl" for="calTermWeeks">Repeat for (weeks)</label>
-                <input type="number" id="calTermWeeks" min="1" max="52" step="1" value="7" inputmode="numeric" dir="ltr">
-              </div>
-              <div id="calTermDateWrap" style="margin-top:8px">
-                <label class="nf-lbl" id="calTermDateLbl" for="calTermDate">Last day</label>
-                <input type="date" id="calTermDate" value="2027-01-01" dir="ltr">
-              </div>
-              <button class="btn2" id="calTermSave" type="button" style="margin-top:8px;width:100%"><svg class="ic"><use href="#i-check"/></svg> <span id="calTermSaveLbl">Save calendar range</span></button>
-              <div class="set-note" id="calTermStat" style="display:none;margin-top:6px"></div>
-            </div>
+            <!-- v4.0.4 — REMOVED: the «Calendar repeat range / مدة تكرار
+                 الحصص» editor. The calendar range is a school-level
+                 setting: the saved (or default) range rides silently
+                 with every sync — nothing for the teacher to edit. -->
             <!-- v4.0.3 — REMOVED: the «ذكرني قبل الحصة» editor in Settings.
                  The three reminder numbers are edited ON THE SYNC PAGE now
                  (the helper's «تنبيهات الحصص» boxes right before Confirm),
@@ -2458,7 +2444,7 @@
    * OLD app.js against THIS new page — buttons did nothing. app.js reads
    * this marker, and when the pair mismatches it reloads itself once to
    * land on the fresh matching pair. */
-  window.__HTML_VER = '4.0.3';
+  window.__HTML_VER = '4.0.4';
 </script>
 <script src="/app.js?v=64"></script>
 </body>
