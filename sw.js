@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v92';   /* v4.1.3: dialogs above the station + grid/list views + compact filters + multi-assign picker */
+const CACHE_NAME    = 'rls-pwa-shell-v93';   /* v5.0.0: Trello workspace module (trello.js/trello.css) + local-first tasks sync */
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js
@@ -21,6 +21,8 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/app.js',
+  '/trello.js',
+  '/trello.css',
   '/qr.js',
   '/manifest.json',
   '/icon-192.png',
@@ -348,20 +350,21 @@ self.addEventListener('fetch', (event) => {
   // app.js is fetched from the network first (fresh pair on the very
   // first load after an update); when the network is slow or offline the
   // cached copy answers after 2.5 s, so the app still opens offline.
-  if (req.method === 'GET' && url.pathname === '/app.js') {
+  if (req.method === 'GET' && (url.pathname === '/app.js' || url.pathname === '/trello.js')) {
+    const bare = url.pathname;
     event.respondWith(
       Promise.race([
         fetch(req)
           .then((res) => {
             if (res && res.ok) {
               const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put('/app.js', copy)).catch(() => {});
+              caches.open(CACHE_NAME).then((c) => c.put(bare, copy)).catch(() => {});
             }
             return res;
           })
           .catch(() => Promise.resolve(null)),
         new Promise((r) => setTimeout(() => r(caches.match(req, { ignoreSearch: true })), 2500))
-      ]).then((res) => res || caches.match('/app.js', { ignoreSearch: true }))
+      ]).then((res) => res || caches.match(bare, { ignoreSearch: true }))
     );
     return;
   }

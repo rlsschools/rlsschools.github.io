@@ -100,7 +100,7 @@ const LS_BANNERS    = 'rls_pwa_banners_v1';
 const LS_SORT       = 'rls_pwa_sort_v1';      /* 'desc' (newest first) | 'asc' */
 const LS_SECTIONS   = 'rls_pwa_sections_v1';  /* remembered open/closed file lists */
 const LS_DONE       = 'rls_done_uploads_v1';  /* recent successful uploads (dup guard) */
-const APP_VERSION   = '4.1.3';
+const APP_VERSION   = '5.0.0';
 const LS_PORTAL     = 'rls_pwa_portal_v1';
 const PORTAL_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxoZNksqNVsTboElZpMpdEDBo07Z-qI7bw0r99HELSzr37xHp3eOvvPP_aZs5F3MIbx/exec?view=theteacherportal';
 function portalUrl() {
@@ -544,7 +544,7 @@ const T = {
     mySchedSub: 'This week’s classes',
     /* v4.1.0 — the school tasks home button */
     tasksLbl: 'School tasks',
-    tasksSub: 'Tasks · dashboard · rules & notes',
+    tasksSub: 'Board · routines · checkpoints · notes',
     mySchedTitle: 'My schedule — this week',
     /* v1.5 — clear timetable + local saved copy */
     myClSaved: 'Saved on this phone · updated {d}',
@@ -1330,7 +1330,7 @@ const T = {
     mySchedSub: 'حصص هذا الأسبوع',
     /* v4.1.0 — زر مهام المدرسة في الشاشة الرئيسية */
     tasksLbl: 'مهام المدرسة',
-    tasksSub: 'مهام · لوحة متابعة · قواعد وملاحظات',
+    tasksSub: 'لوحة · مهام متكررة · نقاط متابعة · ملاحظات',
     mySchedTitle: 'جدولي — هذا الأسبوع',
     /* v1.5 — الجدول الواضح + النسخة المحفوظة */
     myClSaved: 'محفوظ على هذا الهاتف · تحديث {d}',
@@ -13586,5 +13586,8 @@ function tasksRenderGuide(body) {
   body.scrollTop = 0;
 }
 
-/* the ONE home entry */
-wire('tasksBtn', 'click', tasksOpen);
+/* the ONE home entry — v5.0 routes to the new Trello workspace when loaded */
+wire('tasksBtn', 'click', function () {
+  if (typeof window.trelloTasksOpen === 'function') { try { window.trelloTasksOpen(); return; } catch (e) {} }
+  tasksOpen();
+});
