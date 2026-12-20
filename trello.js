@@ -1,5 +1,5 @@
 /* ============================================================================
- * CALE Trello workspace — PWA module v5.1
+ * CALE Trello workspace — PWA module v5.1.1
  * Local-first (IndexedDB + durable outbox), batched revision sync, no polling.
  * Backend: Apps Script Trello.js (actions: trellosync, trelloarchive, trellolibrary)
  * ========================================================================== */
@@ -243,11 +243,28 @@
 
   /* ---- v5.1 unified date/time formatting: "weekday day month · time" ---- */
   function fmtTime(hm) {
+    hm = normTime_(hm) || String(hm || '');
     var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || ''));
     if (!m) return String(hm || '');
     var h = Number(m[1]), mi = m[2], ap = h < 12 ? (isAr() ? 'ص' : 'am') : (isAr() ? 'م' : 'pm');
     var h12 = h % 12; if (!h12) h12 = 12;
     return h12 + ':' + mi + ' ' + ap;
+  }
+  /* Sheets Date cells arrive as "Fri Dec 18 2026 00:00:00 GMT+0200 (…)" /
+     "Sat Dec 30 1899 09:30:00 …" — pull the real date / clock out of anything JS can parse. */
+  function normDateStr_(ds) {
+    ds = String(ds || '');
+    if (/^(\d{4})-(\d{2})-(\d{2})/.test(ds)) return ds;
+    var d = new Date(ds);
+    if (!isNaN(d.getTime())) return todayStr(d);
+    return ds;
+  }
+  function normTime_(t) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''));
+    if (m) return pad(Number(m[1])) + ':' + m[2];
+    var d = new Date(String(t || ''));
+    if (!isNaN(d.getTime())) return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return '';
   }
   function fmtDate(ds, withDay) {
     var d = parseDate(ds); if (!d) return ds || '';
@@ -502,10 +519,10 @@
   function inScope(meObj, uid) {
     if (!meObj) return false;
     if (meObj.role === 'admin') return true;
-    var low = String(uid || '').toLowerCase(), general = isGeneralFor(meObj), d = D();
+    var low = String(uid || '').toLowerCase(), general = isGeneralFor(meObj), d = D(), ix = idx();
     for (var q = 0; q < (d.teach || []).length; q++) {
       var r = d.teach[q]; if (String(r[2]).toLowerCase() !== low) continue;
-      var c2 = d.classById[r[0]];
+      var c2 = ix.classById[r[0]];
       if (meObj.stages && meObj.stages.length && !(c2 && stageIn(meObj.stages, c2.level))) continue;
       if (!general && !subjIn(meObj.subjects, r[1])) continue;
       return true;
@@ -880,11 +897,13 @@
   }
   function whenDate(ds, time, withDay) {
     ds = String(ds || ''); if (!ds) return '';
+    ds = normDateStr_(ds);
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ds);
-    if (dateFmtMode() === 'iso') return ds.slice(0, 10) + (time ? ' ' + String(time).slice(0, 5) : '');
+    time = normTime_(time);
+    if (dateFmtMode() === 'iso') return ds.slice(0, 10) + (time ? ' ' + time.slice(0, 5) : '');
     if (dateFmtMode() === 'numeric' && m) {
       var s0 = Number(m[3]) + '/' + Number(m[2]) + '/' + m[1];
-      if (time) { var t = fmtTime(time); s0 += ' ' + t; }
+      if (time) { s0 += ' ' + fmtTime(time); }
       return s0;
     }
     return fmtDateTime(ds, time, withDay !== false);
@@ -966,8 +985,12 @@
   function sheetBody(html) { var b = $('trShBody'); if (b) b.innerHTML = html; }
   function closeSheet(keep) {
     var ov = $('trOv'); if (ov) ov.remove();
-    T.openSheet = null; T.compose = null; T.pauseId = null; T.grpEdit = null;
-    if (!keep) { if (T.appOpen) { renderAll(); } }
+    /* keep=true = replace path (openSheet): the caller just set fresh compose state —
+       never null it or every composer renders dead. Reset only on a real close. */
+    if (!keep) {
+      T.openSheet = null; T.compose = null; T.pauseId = null; T.grpEdit = null;
+      if (T.appOpen) { renderAll(); }
+    } else if (T.openSheet) { T.openSheet = null; }
   }
 
   function unreadMap() {
@@ -1036,6 +1059,7 @@
   function closeWorkspace() {
     T.appOpen = false; T.openSeq = (T.openSeq || 0) + 1;
     closeSheet(true);
+    T.compose = null; T.pauseId = null; T.grpEdit = null;
     var app = $('trApp'); if (app) app.remove();
     var tst = $('trToast'); if (tst) tst.remove();
     document.body.classList.remove('tr-lock');
@@ -1713,7 +1737,9 @@
     });
   }
   function pickChip(section, id, label, sub, on) {
-    return '<button type="button" class="tr-pchip' + (on ? ' on' : '') + '" data-tr="cpick" data-a="' + section + '" data-b="' + esc(id) + '">' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+    /* sub is TRUSTED HTML (badges are built with esc() inside) — never escape it again,
+       or the role badge shows as literal "<span class=…>" text on the chip. */
+    return '<button type="button" class="tr-pchip' + (on ? ' on' : '') + '" data-tr="cpick" data-a="' + section + '" data-b="' + esc(id) + '">' + esc(label) + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   }
   function selectedChips() {
     var c = T.compose, t = c.targets;
@@ -1764,7 +1790,7 @@
     if (isReq && !isManager()) {
       var rgs = groupsAll().filter(function (g) { return g.requestable; });
       block('groups', 'pickPeople', rgs.length ? rgs.map(function (g) {
-        return pickChip('groups', g.id, g.name, tr('members') + ': ' + (g.members || []).length, (t.groups || []).indexOf(g.id) >= 0);
+        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length, (t.groups || []).indexOf(g.id) >= 0);
       }).join('') : '<div class="tr-empty">' + esc(tr('noRequestGroups')) + '</div>', tr('searchGroups'));
     } else if (isReq) {
       var us = (D().staff || []).filter(function (s) { return !q.users || staffName(s.id).toLowerCase().indexOf(String(q.users).toLowerCase()) >= 0; });
@@ -1773,16 +1799,16 @@
       }).join(''), tr('searchTeachers'));
       var gs = groupsAll().filter(function (g) { return !q.groups || String(g.name).toLowerCase().indexOf(String(q.groups).toLowerCase()) >= 0; });
       block('groups', 'groups', gs.map(function (g) {
-        return pickChip('groups', g.id, g.name, tr('members') + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
+        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
       }).join(''), tr('searchGroups'));
     } else {
       var staff = (D().staff || []).filter(function (s) { return !q.users || staffName(s.id).toLowerCase().indexOf(String(q.users).toLowerCase()) >= 0; });
       block('users', 'teachers', staff.map(function (s) {
-        return pickChip('users', s.id, s.name, roleBadge(s) + (groupNames(s.id).length ? ' · 👥 ' + groupNames(s.id).join(', ') : ''), (t.users || []).indexOf(s.id) >= 0);
+        return pickChip('users', s.id, s.name, roleBadge(s) + (groupNames(s.id).length ? ' · 👥 ' + esc(groupNames(s.id).join(', ')) : ''), (t.users || []).indexOf(s.id) >= 0);
       }).join(''), tr('searchTeachers'));
       var grps = groupsAll().filter(function (g) { return !q.groups || String(g.name).toLowerCase().indexOf(String(q.groups).toLowerCase()) >= 0; });
       block('groups', 'groups', grps.length ? grps.map(function (g) {
-        return pickChip('groups', g.id, g.name, tr('members') + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
+        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
       }).join('') : '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>', tr('searchGroups'));
       var cls = (D().classes || []).filter(function (x) { return !q.classes || String(x.id).toLowerCase().indexOf(String(q.classes).toLowerCase()) >= 0; });
       block('classes', 'classes', cls.map(function (x) { return pickChip('classes', x.id, x.id, '', (t.classes || []).indexOf(x.id) >= 0); }).join(''), tr('searchClasses'));
