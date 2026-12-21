@@ -109,6 +109,7 @@
       groupsTitle: 'إدارة المجموعات', groupsHint: 'المجموعات تجمع معلمين من صفوف مختلفة. المجموعات المتاحة للطلبات هي فقط التي يستطيع المعلمون إرسال الطلبات إليها.',
       groupNew: 'مجموعة جديدة', groupMembers: 'الأعضاء', groupRequestable: 'متاحة للطلبات', groupDesc: 'الوصف (اختياري)',
       groupNeedsName: 'اكتب اسم المجموعة.', groupsSaved: 'تم حفظ المجموعات.', groupArchived: 'تمت أرشفة المجموعة.',
+      groupArchAsk: 'أرشفة هذه المجموعة؟ لن تظهر للأعضاء بعد الحفظ.', searchTags: 'ابحث في الوسوم…',
       searchMembers: 'ابحث عن عضو…', noMembers: 'لا يوجد أعضاء', remove: 'حذف',
       library: 'مكتبة المشرفين', libraryIntro: 'تصفح بطاقات ومهام المشرفين الآخرين (للقراءة فقط) وانسخ ما يناسب فريقك.',
       libraryEmpty: 'لا توجد عناصر للعرض.', copyForMyTeachers: 'نسخ لمعلمي', copied: 'تم تجهيز نسخة — عدّل المستهدفين ثم احفظ.',
@@ -203,6 +204,7 @@
       groupsTitle: 'Manage groups', groupsHint: 'Groups bring teachers from different classes together. Only groups marked open for requests can receive teacher requests.',
       groupNew: 'New group', groupMembers: 'Members', groupRequestable: 'Open for requests', groupDesc: 'Description (optional)',
       groupNeedsName: 'Write the group name.', groupsSaved: 'Groups saved.', groupArchived: 'Group archived.',
+      groupArchAsk: 'Archive this group? Members will no longer see it.', searchTags: 'Search tags…',
       searchMembers: 'Search member…', noMembers: 'No members', remove: 'Remove',
       library: 'Supervisor library', libraryIntro: 'Browse cards and routines from other supervisors (read only) and copy what fits your team.',
       libraryEmpty: 'No items to show.', copyForMyTeachers: 'Copy for my teachers', copied: 'Copy ready — adjust targets then save.',
@@ -237,6 +239,27 @@
   function addDays(s, n) { var d = parseDate(s); if (!d) return s; d.setDate(d.getDate() + n); return todayStr(d); }
   function diffDays(a, b) { var da = parseDate(a), db = parseDate(b); return (da && db) ? Math.round((db - da) / 86400000) : 0; }
   function uniq(arr) { var seen = {}, out = []; (arr || []).forEach(function (x) { var s = String(x == null ? '' : x).trim(); if (!s) return; var k = s.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(s); }); return out; }
+
+  /* ---- Arabic-aware search normalization (v5.1.2) ----
+     "إبراهيم" must be found by "ابراهيم", "مشروع" by "مشرۆع"-style typos with
+     hamza forms, tashkeel, tatweel, ة/ه and ى/ي folded together. Both the
+     haystack and the query go through arNorm() so they always meet. */
+  var AR_STRIP_RE = /[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g;
+  function arNorm(v) {
+    return String(v == null ? '' : v)
+      .replace(AR_STRIP_RE, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .toLowerCase();
+  }
+  function hayHas(hay, q) {
+    q = String(q == null ? '' : q).trim();
+    if (!q) return true;
+    return arNorm(hay).indexOf(arNorm(q)) >= 0;
+  }
   function dayNames() { return tr('dayNames').split(','); }
   function dayName(n) { return dayNames()[n] || ''; }
   function months() { return tr('monthNames').split(','); }
@@ -251,13 +274,14 @@
     return h12 + ':' + mi + ' ' + ap;
   }
   /* Sheets Date cells arrive as "Fri Dec 18 2026 00:00:00 GMT+0200 (…)" /
-     "Sat Dec 30 1899 09:30:00 …" — pull the real date / clock out of anything JS can parse. */
+     "Sat Dec 30 1899 09:30:00 …" — pull the real date / clock out of anything JS can parse.
+     A 1899 date is a Sheets TIME cell gone wrong — never present it as a date. */
   function normDateStr_(ds) {
     ds = String(ds || '');
-    if (/^(\d{4})-(\d{2})-(\d{2})/.test(ds)) return ds;
+    if (/^(\d{4})-(\d{2})-(\d{2})/.test(ds)) { var yy = Number(ds.slice(0, 4)); return yy >= 1900 ? ds : ''; }
     var d = new Date(ds);
-    if (!isNaN(d.getTime())) return todayStr(d);
-    return ds;
+    if (!isNaN(d.getTime()) && d.getFullYear() >= 1900) return todayStr(d);
+    return '';
   }
   function normTime_(t) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''));
@@ -569,27 +593,33 @@
   }
   function matchTags(labels, sel, mode) {
     if (!sel || !sel.length) return true;
-    var low = (labels || []).map(function (x) { return String(x).toLowerCase(); });
-    if (mode === 'any') return sel.some(function (t) { return low.indexOf(String(t).toLowerCase()) >= 0; });
-    return sel.every(function (t) { return low.indexOf(String(t).toLowerCase()) >= 0; });
+    var low = (labels || []).map(function (x) { return arNorm(x); });
+    if (mode === 'any') return sel.some(function (t) { return low.indexOf(arNorm(t)) >= 0; });
+    return sel.every(function (t) { return low.indexOf(arNorm(t)) >= 0; });
+  }
+  function targetHayBits(t) {
+    var bits = [];
+    (t.groups || []).concat(t.context.groups || []).forEach(function (gid) { bits.push(groupName(gid)); });
+    var subs = (t.subjects || []).concat(t.context.subjects || []);
+    subs.forEach(function (sid) { bits.push(subjectName(sid)); });
+    (t.classes || []).concat(t.context.classes || []).forEach(function (cid) { bits.push(cid); });
+    (t.stages || []).concat(t.context.stages || []).forEach(function (s) { bits.push(s); });
+    (t.types || []).concat(t.context.types || []).forEach(function (s) { bits.push(String(s).replace('_', ' ')); });
+    return bits;
   }
   function cardHay(c) {
     var t = rawTargets(c && c.targets || {}), parts = [c && c.title, c && c.details, (c && c.labels || []).join(' '), c && c.createdByName || '', staffName(c && c.createdBy)];
     cardAssigneeIds(c || {}).forEach(function (id) { parts.push(staffName(id)); });
-    (t.groups || []).concat(t.context.groups || []).forEach(function (gid) { parts.push(groupName(gid)); });
-    var subs = (t.subjects || []).concat(t.context.subjects || []);
-    if (c && c.sourceSubject) subs.push(c.sourceSubject);
-    subs.forEach(function (sid) { parts.push(subjectName(sid)); });
-    return parts.join(' ').toLowerCase();
+    parts = parts.concat(targetHayBits(t));
+    if (c && c.sourceSubject) parts.push(subjectName(c.sourceSubject));
+    return arNorm(parts.join(' '));
   }
   function routineHay(r) {
     var t = rawTargets(r && r.targets || {}), parts = [r && r.title, r && r.details, (r && r.labels || []).join(' '), r && r.createdByName || '', staffName(r && r.createdBy)];
     resolveTargets(r && r.targets || {}).forEach(function (id) { parts.push(staffName(id)); });
-    (t.groups || []).concat(t.context.groups || []).forEach(function (gid) { parts.push(groupName(gid)); });
-    var subs = (t.subjects || []).concat(t.context.subjects || []);
-    if (r && r.sourceSubject) subs.push(r.sourceSubject);
-    subs.forEach(function (sid) { parts.push(subjectName(sid)); });
-    return parts.join(' ').toLowerCase();
+    parts = parts.concat(targetHayBits(t));
+    if (r && r.sourceSubject) parts.push(subjectName(r.sourceSubject));
+    return arNorm(parts.join(' '));
   }
 
   /* ---- notifications (local read/unread feed) ---- */
@@ -988,7 +1018,7 @@
     /* keep=true = replace path (openSheet): the caller just set fresh compose state —
        never null it or every composer renders dead. Reset only on a real close. */
     if (!keep) {
-      T.openSheet = null; T.compose = null; T.pauseId = null; T.grpEdit = null;
+      T.openSheet = null; T.compose = null; T.pauseId = null; T.grpEdit = null; T.rolesDraft = null; T._openCard = null;
       if (T.appOpen) { renderAll(); }
     } else if (T.openSheet) { T.openSheet = null; }
   }
@@ -1097,7 +1127,14 @@
   document.addEventListener('input', function (e) {
     if (!T.appOpen) return;
     var el = e.target.closest('[data-q]');
-    if (el) { T[el.getAttribute('data-q')] = el.value; renderBodyDebounced(); return; }
+    if (el) {
+      var k = el.getAttribute('data-q');
+      T[k] = el.value;
+      /* tab searches: refresh ONLY the results container so the input keeps
+         focus, the caret and the mobile keyboard (v5.1.2) */
+      if (RES_Q[k]) refreshResDebounced(); else renderBodyDebounced();
+      return;
+    }
     var f = e.target.closest('[data-cf]');
     if (f) { composeField(f.getAttribute('data-cf'), f.value, f); return; }
   });
@@ -1111,21 +1148,45 @@
   var _rbT = null;
   function renderBodyDebounced() { clearTimeout(_rbT); _rbT = setTimeout(function () { if (T.appOpen) renderBody(); }, 240); }
 
+  /* ---- results-only refresh: typing in a search box must NEVER rebuild the
+     input itself (focus/keyboard/caret loss made search feel dead). Every tab
+     renders its results into <div id="trRes">; these fns swap just that. ---- */
+  var RES_Q = { myQ: 1, boardQ: 1, routineQ: 1, teamQ: 1, libQ: 1 };
+  function refreshRes() {
+    if (!T.appOpen) return;
+    try {
+      if (T.tab === 'my') myResRefresh();
+      else if (T.tab === 'board') boardResRefresh();
+      else if (T.tab === 'routines') routineResRefresh();
+      else if (T.tab === 'team') teamResRefresh();
+      else if (T.tab === 'library') libResRefresh();
+    } catch (e) { renderBody(); }
+  }
+  function refreshResDebounced() { clearTimeout(T._resT); T._resT = setTimeout(refreshRes, 140); }
+
   var TR_SEL = {};
 
   /* ------------------------------------------------------ tag filter sheet */
+  function tagFilterList() {
+    var q = String(T._tagQ || '');
+    var tags = allTags().filter(function (t) { return hayHas(t, q); });
+    var cur = T[(T._tagCtx || 'board') + 'Tags'] || [];
+    return tags.length ? tags.map(function (t) {
+      return '<button class="tr-pchip' + (cur.indexOf(t) >= 0 ? ' on' : '') + '" data-tr="tagSel" data-a="' + esc(t) + '" data-c="' + esc(T._tagCtx || 'board') + '">' + esc(t) + '</button>';
+    }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>';
+  }
+  function tagListRefresh() { var el = $('trTagFList'); if (el) el.innerHTML = tagFilterList(); }
   function tagFilterSheet(ctx) {
+    T.compose = null; T.grpEdit = null; T.rolesDraft = null;
     var cur = T[ctx + 'Tags'] || [], mode = T[ctx + 'TagMode'] || 'all';
-    var tags = allTags();
+    T._tagCtx = ctx; T._tagQ = '';
     var html = '<div class="tr-sub">' + esc(tr('tagsHint')) + '</div>' +
       '<div class="tr-rowbtns"><button class="tr-btn sm' + (mode === 'all' ? ' pri' : '') + '" data-tr="tagMode" data-a="all" data-c="' + ctx + '">' + esc(tr('tagMatchAll')) + '</button>' +
       '<button class="tr-btn sm' + (mode === 'any' ? ' pri' : '') + '" data-tr="tagMode" data-a="any" data-c="' + ctx + '">' + esc(tr('tagMatchAny')) + '</button>' +
       '<button class="tr-btn sm dng" data-tr="tagClear" data-c="' + ctx + '">' + esc(tr('clearFilters')) + '</button></div>' +
-      '<div class="tr-pchips">' + (tags.length ? tags.map(function (t) {
-        return '<button class="tr-pchip' + (cur.indexOf(t) >= 0 ? ' on' : '') + '" data-tr="tagSel" data-a="' + esc(t) + '" data-c="' + ctx + '">' + esc(t) + '</button>';
-      }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>') + '</div>';
+      '<input class="tr-in" data-cf="tagQ" value="" placeholder="' + esc(tr('searchTags')) + '">' +
+      '<div class="tr-pchips" id="trTagFList">' + tagFilterList() + '</div>';
     openSheet(html, { title: tr('tags'), hdExtra: '<span class="tr-badge">' + cur.length + '</span>' });
-    T._tagCtx = ctx;
   }
   var TR_ACT = {};
 
@@ -1296,13 +1357,13 @@
       (c.details ? '<div class="tr-mdesc">' + esc(c.details) + '</div>' : '') +
       '<div class="tr-chips">' + chips2.join('') + '</div></div></div>';
   }
-  function renderMy(host) {
-    var m = me(); if (!m) return;
+  function myResHtml() {
+    var m = me(); if (!m) return '';
     var un = unreadMap();
     var cards = myCards();
     var mid = m.id.toLowerCase();
-    var q = String(T.myQ || '').toLowerCase();
-    if (q) cards = cards.filter(function (c) { return cardHay(c).indexOf(q) >= 0; });
+    var q = String(T.myQ || '');
+    if (q) cards = cards.filter(function (c) { return hayHas(cardHay(c), q); });
     cards = cards.filter(function (c) { return matchTags(c.labels, T.myTags, T.myTagMode); });
     var myReq = cards.filter(function (c) { return c.kind === 'request' && String(c.createdBy).toLowerCase() === mid && !cardDone(c); });
     var asg = cards.filter(function (c) { return !(c.kind === 'request' && String(c.createdBy).toLowerCase() === mid); });
@@ -1311,13 +1372,7 @@
     var up = asg.filter(function (c) { return dueState(c) === 2 || (!c.due && !cardDone(c)); });
     var dn = asg.filter(function (c) { return cardDone(c); });
     var filtersOn = q || (T.myTags || []).length;
-    var h = '<div class="tr-h2">' + esc(tr('hello', { n: m.name })) + '<span class="sp"></span>' +
-      '<button class="tr-btn sm pri" data-tr="composeSelf">' + esc(tr('selfTaskTitle')) + '</button>' +
-      '<button class="tr-btn sm" data-tr="composeReq">' + esc(tr('newRequest')) + '</button>' +
-      (isManager() ? '<button class="tr-btn sm" data-tr="composeCard">' + esc(tr('newCard')) + '</button>' : '') + '</div>' +
-      '<div class="tr-fbar"><input class="tr-in" data-q="myQ" value="' + esc(T.myQ || '') + '" placeholder="' + esc(tr('searchMy')) + '">' +
-      '<button class="tr-btn' + ((T.myTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="my">#' + ((T.myTags || []).length || '') + '</button></div>' +
-      (filtersOn ? '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="tagClear" data-c="my">' + esc(tr('clearFilters')) + '</button></div>' : '');
+    var h = (filtersOn ? '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="tagClear" data-c="my">' + esc(tr('clearFilters')) + '</button></div>' : '');
     function sec(key, arr) {
       if (!arr.length) return '';
       return '<div class="tr-sec">' + esc(tr(key)) + '<span class="cnt">' + arr.length + '</span></div>' +
@@ -1325,7 +1380,18 @@
     }
     h += sec('overdue', over) + sec('today', tod) + sec('upcoming', up) + sec('sentReq', myReq) + sec('completed', dn);
     if (!cards.length) h += '<div class="tr-empty">' + esc(tr('noMyCards')) + '</div>';
-    host.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+    return h;
+  }
+  function myResRefresh() { var el = $('trRes'); if (el) el.innerHTML = myResHtml(); }
+  function renderMy(host) {
+    var m = me(); if (!m) return;
+    var h = '<div class="tr-h2">' + esc(tr('hello', { n: m.name })) + '<span class="sp"></span>' +
+      '<button class="tr-btn sm pri" data-tr="composeSelf">' + esc(tr('selfTaskTitle')) + '</button>' +
+      '<button class="tr-btn sm" data-tr="composeReq">' + esc(tr('newRequest')) + '</button>' +
+      (isManager() ? '<button class="tr-btn sm" data-tr="composeCard">' + esc(tr('newCard')) + '</button>' : '') + '</div>' +
+      '<div class="tr-fbar"><input class="tr-in" data-q="myQ" value="' + esc(T.myQ || '') + '" placeholder="' + esc(tr('searchMy')) + '">' +
+      '<button class="tr-btn' + ((T.myTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="my">#' + ((T.myTags || []).length || '') + '</button></div>';
+    host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + myResHtml() + '</div></div>';
   }
   TR_ACT.tab = function (a) { T.tab = a; scrollTop(); renderAll(); if (a === 'library') loadLibrary(); };
   TR_ACT.appClose = function () { closeWorkspace(); };
@@ -1350,7 +1416,7 @@
   TR_ACT.tagClear = function (a, b, el) {
     var ctx = el.getAttribute('data-c') || T._tagCtx || 'board';
     T[ctx + 'Tags'] = [];
-    if (ctx === 'my' || ctx === 'board') T[ctx + 'Q'] = '';
+    if (T[ctx + 'Q'] != null) T[ctx + 'Q'] = '';
     closeSheet();
   };
   TR_ACT.mydone = function (a) {
@@ -1376,6 +1442,7 @@
 
   /* -------------------------------------------------------- notifications */
   function openNotifs() {
+    T.compose = null;
     var feed = notifFeed();
     var h = '<div class="tr-rowbtns"><button class="tr-btn sm pri" data-tr="notifAll">' + esc(tr('markAllRead')) + '</button></div>';
     if (!feed.length) h += '<div class="tr-empty">' + esc(tr('notifEmpty')) + '</div>';
@@ -1454,11 +1521,11 @@
   /* ----------------------------------------------------------------- board */
   var TR_LISTS = ['todo', 'doing', 'done'];
   function boardCards() {
-    var q = String(T.boardQ || '').toLowerCase();
+    var q = String(T.boardQ || '');
     var arr = activeCards().filter(function (c) {
       if (T.boardFilter === 'mine' && !myCards().some(function (x) { return x.id === c.id; })) return false;
       if (T.boardFilter === 'requests' && c.kind !== 'request') return false;
-      if (q && cardHay(c).indexOf(q) < 0) return false;
+      if (q && !hayHas(cardHay(c), q)) return false;
       if (!matchTags(c.labels, T.boardTags, T.boardTagMode)) return false;
       return true;
     });
@@ -1498,18 +1565,13 @@
       '<div class="ttl">' + esc(c.title) + '</div>' +
       '<div class="meta">' + cardChipRow(c, true) + (String(c.createdBy || '').toLowerCase() !== String((me() || {}).id || '').toLowerCase() && (c.createdByName || staffName(c.createdBy)) ? '<span class="tr-chip tr-by">' + esc(c.createdByName || staffName(c.createdBy)) + '</span>' : '') + '</div>' + avatarsHtml(c) + '</div>';
   }
-  function renderBoard(host) {
+  function boardResHtml() {
     var arr = boardCards();
     var counts = {};
     TR_LISTS.forEach(function (l) { counts[l] = arr.filter(function (c) { return c.listId === l; }).length; });
     var un = unreadMap();
     var scopes = [['all', tr('all')], ['mine', tr('mine')], ['requests', tr('requests')]];
     var h =
-      '<div class="tr-h2">' + esc(tr('tabBoard')) + '<span class="sp"></span>' +
-      '<button class="tr-btn sm" data-tr="composeReq">' + esc(tr('newRequest')) + '</button>' +
-      (isManager() ? '<button class="tr-btn sm pri" data-tr="composeCard">' + esc(tr('addCard')) + '</button>' : '') + '</div>' +
-      '<div class="tr-fbar"><input class="tr-in" data-q="boardQ" value="' + esc(T.boardQ || '') + '" placeholder="' + esc(tr('boardSearch')) + '">' +
-      '<button class="tr-btn' + ((T.boardTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="board">#' + ((T.boardTags || []).length || '') + '</button></div>' +
       '<div class="tr-rowbtns">' + scopes.map(function (s) {
         return '<button class="tr-btn sm' + (T.boardFilter === s[0] ? ' pri' : '') + '" data-tr="bscope" data-a="' + s[0] + '">' + esc(s[1]) + '</button>';
       }).join('') +
@@ -1531,7 +1593,21 @@
           (col.length ? '' : '<div class="tr-empty" style="padding:14px 6px">' + esc(tr('noCards')) + '</div>') +
           '</div>';
       }).join('') + '</div>';
-    host.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+    return h;
+  }
+  function boardResRefresh() {
+    var el = $('trRes'); if (!el) return;
+    el.innerHTML = boardResHtml();
+    wireBoardExtras();
+  }
+  function renderBoard(host) {
+    var h =
+      '<div class="tr-h2">' + esc(tr('tabBoard')) + '<span class="sp"></span>' +
+      '<button class="tr-btn sm" data-tr="composeReq">' + esc(tr('newRequest')) + '</button>' +
+      (isManager() ? '<button class="tr-btn sm pri" data-tr="composeCard">' + esc(tr('addCard')) + '</button>' : '') + '</div>' +
+      '<div class="tr-fbar"><input class="tr-in" data-q="boardQ" value="' + esc(T.boardQ || '') + '" placeholder="' + esc(tr('boardSearch')) + '">' +
+      '<button class="tr-btn' + ((T.boardTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="board">#' + ((T.boardTags || []).length || '') + '</button></div>';
+    host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + boardResHtml() + '</div></div>';
     wireBoardExtras();
   }
   function wireBoardExtras() {
@@ -1618,6 +1694,8 @@
   }
   function openCardSheet(id) {
     var c = cardById(id); if (!c) return;
+    T.compose = null;
+    T._openCard = id;
     markCardNotifsRead(id);
     var m = me(); if (!m) return;
     var isEd = staffCanEditCard(c);
@@ -1646,7 +1724,7 @@
       }).join('') + '</div>';
     } else h += '<div class="tr-meta">' + esc(tr('noPoints')) + '</div>';
     if (isEd && !isArch) {
-      h += '<div class="tr-padd"><input class="tr-in" id="trNewPoint" placeholder="' + esc(tr('addPoint')) + '"><button class="tr-btn pri" data-tr="padd" data-a="' + esc(c.id) + '">+</button></div>';
+      h += '<div class="tr-padd"><input class="tr-in" id="trNewPoint" data-cf="ptDraft" value="' + esc(T._dPtFor === id ? (T._dPt || '') : '') + '" placeholder="' + esc(tr('addPoint')) + '"><button class="tr-btn pri" data-tr="padd" data-a="' + esc(c.id) + '">+</button></div>';
     }
     /* progress */
     if (isManager()) h += '<div class="tr-sec">' + esc(tr('progress')) + '</div>' + assigneeRows(c);
@@ -1657,7 +1735,7 @@
       return '<div class="tr-cmt"><div class="who"><b>' + esc(cm.authorName || staffName(cm.authorId)) + '</b><span>' + esc(whenIso(cm.createdAt)) + '</span></div><div class="tx">' + esc(cm.text) + '</div></div>';
     }).join('');
     else h += '<div class="tr-meta">' + esc(tr('noComments')) + '</div>';
-    if (!isArch) h += '<div class="tr-addrow"><input class="tr-in" id="trNewCmt" placeholder="' + esc(tr('addComment')) + '"><button class="tr-btn pri" data-tr="cmtSend" data-a="' + esc(c.id) + '">' + esc(tr('send')) + '</button></div>';
+    if (!isArch) h += '<div class="tr-addrow"><input class="tr-in" id="trNewCmt" data-cf="cmtDraft" value="' + esc(T._dCmtFor === id ? (T._dCmt || '') : '') + '" placeholder="' + esc(tr('addComment')) + '"><button class="tr-btn pri" data-tr="cmtSend" data-a="' + esc(c.id) + '">' + esc(tr('send')) + '</button></div>';
     /* actions */
     var acts = [];
     if (!isArch) {
@@ -1681,18 +1759,21 @@
     var inp = $('trNewPoint'); var v = inp ? inp.value.trim() : '';
     if (!v) return;
     pushOp('checkpoint', { cardId: a, action: 'add', text: v, itemId: uid('p') });
+    T._dPt = ''; T._dPtFor = '';
     openCardSheet(a);
   };
   TR_ACT.cmtSend = function (a) {
     var inp = $('trNewCmt'); var v = inp ? inp.value.trim() : '';
     if (!v) return;
     pushOp('comment.add', { cardId: a, text: v, id: uid('cm') });
+    T._dCmt = ''; T._dCmtFor = '';
     openCardSheet(a);
   };
   TR_ACT.editCard = function (a) { var c = cardById(a); if (c) composeCard({ editing: c }); };
   TR_ACT.cardArchive = function (a) {
     if (!confirmBox(tr('archiveAsk'))) return;
     pushOp('card.archive', { id: a });
+    T._dCmt = ''; T._dCmtFor = ''; T._dPt = ''; T._dPtFor = ''; T._openCard = null;
     closeSheet();
   };
   TR_ACT.cardRestore = function (a, b) {
@@ -1711,6 +1792,7 @@
     var ed = opts.editing || null;
     var pf = opts.prefill || null;
     var m = me(); if (!m) return;
+    T.grpEdit = null; T.rolesDraft = null;
     if (ed && !staffCanEditCard(ed)) { toast(tr('noAccess'), 'er'); return; }
     T.compose = {
       kind: opts.kind || (ed ? ed.kind : (pf ? (pf.kind || 'task') : 'task')),
@@ -1774,48 +1856,54 @@
     }
     return '<div class="tr-prev' + (bad ? ' bad' : '') + '">' + esc(h) + '</div>';
   }
+  function pickerChipsInner(key) {
+    var c = T.compose; if (!c) return '';
+    var t = rawTargets(c.targets), q = c.q || {};
+    var isReq = c.kind === 'request';
+    if (key === 'groups' && isReq && !isManager()) {
+      var rgs = groupsAll().filter(function (g) { return g.requestable; });
+      return rgs.length ? rgs.map(function (g) {
+        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length, (t.groups || []).indexOf(g.id) >= 0);
+      }).join('') : '<div class="tr-empty">' + esc(tr('noRequestGroups')) + '</div>';
+    }
+    if (key === 'users') {
+      return (D().staff || []).filter(function (s) { return hayHas(s.name, q.users) || hayHas(s.id, q.users); }).map(function (s) {
+        return pickChip('users', s.id, s.name, roleBadge(s) + (isReq ? '' : (groupNames(s.id).length ? ' · 👥 ' + esc(groupNames(s.id).join(', ')) : '')), (t.users || []).indexOf(s.id) >= 0);
+      }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+    }
+    if (key === 'groups') {
+      return groupsAll().filter(function (g) { return hayHas(g.name, q.groups); }).map(function (g) {
+        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
+      }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+    }
+    if (key === 'classes') {
+      return (D().classes || []).filter(function (x) { return hayHas(x.id, q.classes); }).map(function (x) { return pickChip('classes', x.id, x.id, '', (t.classes || []).indexOf(x.id) >= 0); }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+    }
+    if (key === 'stages') return (D().stages || []).map(function (s) { return pickChip('stages', s, s, '', (t.stages || []).indexOf(s) >= 0); }).join('');
+    if (key === 'types') return (D().types || []).map(function (s) { return pickChip('types', s, String(s).replace('_', ' · '), '', (t.types || []).indexOf(s) >= 0); }).join('');
+    if (key === 'subjects') return subjectList().map(function (s) { return pickChip('subjects', s.id, s.label, '', (t.subjects || []).indexOf(s.id) >= 0); }).join('');
+    return '';
+  }
+  function pickerChipsRefresh(key) { var el = $('trPk-' + key); if (el) el.innerHTML = pickerChipsInner(key); }
+  function pickerBlock(key, titleKey, searchPh) {
+    var c = T.compose; if (!c) return '';
+    var t = rawTargets(c.targets), q = c.q || {};
+    var opened = (t[key] && t[key].length) || (c._openSecs && c._openSecs[key]);
+    return '<details' + (opened ? ' open' : '') + ' data-sec="' + key + '"><summary>' + esc(tr(titleKey)) +
+      ((t[key] || []).length ? ' <span class="tr-badge">' + t[key].length + '</span>' : '') + '</summary>' +
+      (searchPh ? '<input class="tr-in" data-cf="q_' + key + '" value="' + esc(q[key] || '') + '" placeholder="' + esc(searchPh) + '">' : '') +
+      '<div class="tr-pchips" id="trPk-' + key + '">' + pickerChipsInner(key) + '</div></details>';
+  }
   function pickerHtml() {
     var c = T.compose, m = me(); if (!c || !m) return '';
     if (c.self) return selectedChips() + reachHtml();
-    var t = rawTargets(c.targets), q = c.q || {};
-    var sec = [];
-    function block(key, titleKey, chips, searchPh) {
-      if (!chips) return;
-      sec.push('<details' + (c._open === key || (t[key] && t[key].length) ? ' open' : '') + ' data-sec="' + key + '"><summary>' + esc(tr(titleKey)) +
-        ((t[key] || []).length ? ' <span class="tr-badge">' + t[key].length + '</span>' : '') + '</summary>' +
-        (searchPh ? '<input class="tr-in" data-cf="q_' + key + '" value="' + esc(q[key] || '') + '" placeholder="' + esc(searchPh) + '">' : '') +
-        '<div class="tr-pchips">' + chips + '</div></details>');
-    }
     var isReq = c.kind === 'request';
-    if (isReq && !isManager()) {
-      var rgs = groupsAll().filter(function (g) { return g.requestable; });
-      block('groups', 'pickPeople', rgs.length ? rgs.map(function (g) {
-        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length, (t.groups || []).indexOf(g.id) >= 0);
-      }).join('') : '<div class="tr-empty">' + esc(tr('noRequestGroups')) + '</div>', tr('searchGroups'));
-    } else if (isReq) {
-      var us = (D().staff || []).filter(function (s) { return !q.users || staffName(s.id).toLowerCase().indexOf(String(q.users).toLowerCase()) >= 0; });
-      block('users', 'pickPeople', us.map(function (s) {
-        return pickChip('users', s.id, s.name, roleBadge(s), (t.users || []).indexOf(s.id) >= 0);
-      }).join(''), tr('searchTeachers'));
-      var gs = groupsAll().filter(function (g) { return !q.groups || String(g.name).toLowerCase().indexOf(String(q.groups).toLowerCase()) >= 0; });
-      block('groups', 'groups', gs.map(function (g) {
-        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
-      }).join(''), tr('searchGroups'));
-    } else {
-      var staff = (D().staff || []).filter(function (s) { return !q.users || staffName(s.id).toLowerCase().indexOf(String(q.users).toLowerCase()) >= 0; });
-      block('users', 'teachers', staff.map(function (s) {
-        return pickChip('users', s.id, s.name, roleBadge(s) + (groupNames(s.id).length ? ' · 👥 ' + esc(groupNames(s.id).join(', ')) : ''), (t.users || []).indexOf(s.id) >= 0);
-      }).join(''), tr('searchTeachers'));
-      var grps = groupsAll().filter(function (g) { return !q.groups || String(g.name).toLowerCase().indexOf(String(q.groups).toLowerCase()) >= 0; });
-      block('groups', 'groups', grps.length ? grps.map(function (g) {
-        return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
-      }).join('') : '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>', tr('searchGroups'));
-      var cls = (D().classes || []).filter(function (x) { return !q.classes || String(x.id).toLowerCase().indexOf(String(q.classes).toLowerCase()) >= 0; });
-      block('classes', 'classes', cls.map(function (x) { return pickChip('classes', x.id, x.id, '', (t.classes || []).indexOf(x.id) >= 0); }).join(''), tr('searchClasses'));
-      block('stages', 'grades', (D().stages || []).map(function (s) { return pickChip('stages', s, s, '', (t.stages || []).indexOf(s) >= 0); }).join(''), '');
-      block('types', 'gradeTypes', (D().types || []).map(function (s) { return pickChip('types', s, String(s).replace('_', ' · '), '', (t.types || []).indexOf(s) >= 0); }).join(''), '');
-      block('subjects', 'subjects', subjectList().map(function (s) { return pickChip('subjects', s.id, s.label, '', (t.subjects || []).indexOf(s.id) >= 0); }).join(''), '');
-    }
+    var defs;
+    if (isReq && !isManager()) defs = [['groups', 'pickPeople', tr('searchGroups')]];
+    else if (isReq) defs = [['users', 'pickPeople', tr('searchTeachers')], ['groups', 'groups', tr('searchGroups')]];
+    else defs = [['users', 'teachers', tr('searchTeachers')], ['groups', 'groups', tr('searchGroups')],
+      ['classes', 'classes', tr('searchClasses')], ['stages', 'grades', ''], ['types', 'gradeTypes', ''], ['subjects', 'subjects', '']];
+    var sec = defs.map(function (d) { return pickerBlock(d[0], d[1], d[2]); });
     return selectedChips() + (sec.length ? '<div class="tr-pick">' + sec.join('') + '</div>' : '') + reachHtml();
   }
   function tagChipsEdit() {
@@ -1832,7 +1920,7 @@
     return '<div id="trPtRows">' + (c.checklist || []).map(function (p) {
       return '<div class="tr-addrow"><input class="tr-in" value="' + esc(p.text) + '" data-cf="cp_' + esc(p.id) + '"><button type="button" class="del" data-tr="cpdel" data-a="' + esc(p.id) + '">✕</button></div>';
     }).join('') + '</div>' +
-      '<div class="tr-addrow"><input class="tr-in" id="trCpNew" placeholder="' + esc(tr('addPoint')) + '"><button type="button" class="tr-btn pri" data-tr="cpadd">+</button></div>' +
+      '<div class="tr-addrow"><input class="tr-in" id="trCpNew" data-cf="cpNewDraft" value="' + esc(c._ptNew || '') + '" placeholder="' + esc(tr('addPoint')) + '"><button type="button" class="tr-btn pri" data-tr="cpadd">+</button></div>' +
       '<div class="tr-meta">' + esc(tr('pointsTemplate')) + '</div>';
   }
   function modeCards() {
@@ -1869,13 +1957,43 @@
   }
   function composeRefresh() { if (T.compose && T.openSheet) sheetBody(composeBody()); }
   function composeField(name, val, el) {
+    /* ── sheets WITHOUT T.compose must never be eaten by the guard below.
+       v5.1.1 bug: the early `if (!T.compose) return;` made the group editor
+       lose its typed name (→ endless "اكتب اسم المجموعة"), killed the roles
+       editor inputs and every archive filter. ── */
+    if (T.grpEdit) {
+      if (name === 'grpName') T.grpEdit.name = val;
+      else if (name === 'grpDesc') T.grpEdit.desc = val;
+      else if (name === 'grpReq') T.grpEdit.req = !!el.checked;
+      else if (name === 'grpQ') { T.grpEdit.q = val; grpChipsRefresh(); }
+      return;
+    }
+    if (T.rolesDraft) {
+      if (name === 'rolesQ') { T.rolesQ = val; rolesRowsRefresh(); return; }
+      if (name.indexOf('stagesOf_') === 0) { var rid = name.slice(9); if (T.rolesDraft[rid]) T.rolesDraft[rid].stages = val; else T.rolesDraft[rid] = { taskRole: 'teacher', stages: val, subjects: '' }; return; }
+      if (name.indexOf('subjectsOf_') === 0) { var rid2 = name.slice(11); if (T.rolesDraft[rid2]) T.rolesDraft[rid2].subjects = val; else T.rolesDraft[rid2] = { taskRole: 'ssup', stages: '', subjects: val }; return; }
+      return;
+    }
+    /* archive sheet filters — live search, no full re-render, inputs keep focus */
+    if (name === 'afQ') { T.archiveQ = val; clearTimeout(T._afT); T._afT = setTimeout(function () { if ($('trArchList')) fetchArchive(); }, 450); return; }
+    if (name === 'afAssignee') { T.archiveAssignee = val; return; }
+    if (name === 'afFrom') { T.archiveFrom = val; return; }
+    if (name === 'afTo') { T.archiveTo = val; return; }
+    /* tag filter sheet search */
+    if (name === 'tagQ') { T._tagQ = val; tagListRefresh(); return; }
+    /* groups manager list search */
+    if (name === 'grpListQ') { T.grpListQ = val; grpRowsRefresh(); return; }
+    /* card sheet comment / checkpoint drafts survive rebuilds */
+    if (name === 'cmtDraft') { T._dCmtFor = T._openCard || ''; T._dCmt = val; return; }
+    if (name === 'ptDraft') { T._dPtFor = T._openCard || ''; T._dPt = val; return; }
     var c = T.compose; if (!c) return;
     if (name === 'cfTitle') c.title = val;
     else if (name === 'cfDetails') c.details = val;
     else if (name === 'cfDue') c.due = val;
     else if (name === 'cfDueTime') c.dueTime = val;
     else if (name === 'cfTagIn') { c.tagIn = val; }
-    else if (name.indexOf('q_') === 0) { c.q = c.q || {}; c.q[name.slice(2)] = val; composeRefresh(); }
+    else if (name === 'cpNewDraft') { c._ptNew = val; }
+    else if (name.indexOf('q_') === 0) { var qk = name.slice(2); c.q = c.q || {}; c.q[qk] = val; pickerChipsRefresh(qk); }
     else if (name.indexOf('cp_') === 0) {
       var pid = name.slice(3);
       (c.checklist || []).forEach(function (p) { if (p.id === pid) p.text = val; });
@@ -1891,19 +2009,6 @@
     else if (name === 'cfNoteText') { c.text = val; }
     else if (name === 'cfPinned') { c.pinned = !!el.checked; }
     else if (name === 'cfExpires') { c.expiresAt = val; }
-    /* groups manager */
-    else if (name === 'grpName' && T.grpEdit) { T.grpEdit.name = val; }
-    else if (name === 'grpDesc' && T.grpEdit) { T.grpEdit.desc = val; }
-    else if (name === 'grpReq' && T.grpEdit) { T.grpEdit.req = !!el.checked; }
-    else if (name === 'grpQ' && T.grpEdit) { T.grpEdit.q = val; sheetBody(grpEditBody()); }
-    /* roles editor */
-    else if (name.indexOf('stagesOf_') === 0 && T.rolesDraft) { var rid = name.slice(9); if (T.rolesDraft[rid]) T.rolesDraft[rid].stages = val; else T.rolesDraft[rid] = { taskRole: 'teacher', stages: val, subjects: '' }; }
-    else if (name.indexOf('subjectsOf_') === 0 && T.rolesDraft) { var rid2 = name.slice(11); if (T.rolesDraft[rid2]) T.rolesDraft[rid2].subjects = val; else T.rolesDraft[rid2] = { taskRole: 'ssup', stages: '', subjects: val }; }
-    /* archive sheet filters */
-    else if (name === 'afQ') { T.archiveQ = val; }
-    else if (name === 'afAssignee') { T.archiveAssignee = val; }
-    else if (name === 'afFrom') { T.archiveFrom = val; }
-    else if (name === 'afTo') { T.archiveTo = val; }
   }
   function composeAddTag(v) {
     var c = T.compose; if (!c) return;
@@ -1924,6 +2029,21 @@
     if (n === 'cfTagIn') { e.preventDefault(); composeAddTag(el.value); }
     else if (n === 'q_users' || n === 'q_groups' || n === 'q_classes') { e.preventDefault(); }
   });
+  /* picker sections (<details>) must stay open across composeRefresh — remember
+     the open/closed state on every tap of a section header (v5.1.2) */
+  document.addEventListener('click', function (e) {
+    if (!T.appOpen || !T.compose) return;
+    var sm = e.target.closest('summary');
+    if (!sm) return;
+    var d = sm.closest('details[data-sec]');
+    if (!d) return;
+    var key = d.getAttribute('data-sec');
+    setTimeout(function () {
+      if (!T.compose) return;
+      T.compose._openSecs = T.compose._openSecs || {};
+      T.compose._openSecs[key] = !!d.open;
+    }, 0);
+  });
   TR_ACT.cpick = function (a, b) {
     var c = T.compose; if (!c) return;
     var arr = c.targets[a] = c.targets[a] || [];
@@ -1936,8 +2056,19 @@
   TR_ACT.cmode = function (a) { if (T.compose) { T.compose.assignMode = a; composeRefresh(); } };
   TR_ACT.ckind = function (a) {
     if (!T.compose) return;
+    var t = rawTargets(T.compose.targets);
     T.compose.kind = a;
-    if (a === 'request') { T.compose.assignMode = 'any'; T.compose.targets = { users: [], groups: T.compose.targets.groups.slice(), classes: [], stages: [], types: [], subjects: [] }; }
+    if (a === 'request') {
+      T.compose.assignMode = 'any';
+      /* keep what the user already picked — teachers stay when a manager
+         switches a task into a request (v5.1.2: no more silent wipe) */
+      T.compose.targets = isManager()
+        ? { users: t.users, groups: t.groups, classes: [], stages: [], types: [], subjects: [] }
+        : { users: [], groups: t.groups, classes: [], stages: [], types: [], subjects: [] };
+    } else {
+      T.compose.targets = t;
+      if (T.compose.assignMode === 'any') T.compose.assignMode = 'all';
+    }
     composeRefresh();
   };
   TR_ACT.ctagx = function (a) {
@@ -1957,6 +2088,7 @@
     c.checklist = c.checklist || [];
     if (c.checklist.length >= 80) return;
     c.checklist.push({ id: uid('p'), text: v.slice(0, 240) });
+    c._ptNew = '';
     composeRefresh();
   };
   TR_ACT.composeCard = function (a) { composeCard({ listId: a || 'todo' }); };
@@ -2080,6 +2212,7 @@
     opts = opts || {};
     var ed = opts.editing || null, cp = opts.copy || null;
     var m = me(); if (!m || !isManager()) return;
+    T.grpEdit = null; T.rolesDraft = null;
     if (ed && !canViewRoutine(ed)) { toast(tr('noAccess'), 'er'); return; }
     var src = ed || cp || {};
     T.compose = {
@@ -2164,17 +2297,14 @@
     }).join('') + '</div>' : '<div class="tr-meta">' + esc(tr('noPauses')) + '</div>';
     return h;
   }
-  function renderRoutines(host) {
+  function routineResHtml() {
     var arr = (S().routines || []).filter(function (r) { return !r.archived && canViewRoutine(r); });
-    var q = String(T.routineQ || '').toLowerCase();
-    if (q) arr = arr.filter(function (r) { return routineHay(r).indexOf(q) >= 0; });
+    var q = String(T.routineQ || '');
+    if (q) arr = arr.filter(function (r) { return hayHas(routineHay(r), q); });
     arr = arr.filter(function (r) { return matchTags(r.labels, T.routineTags, T.routineTagMode); });
     arr.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
     var filtersOn = q || (T.routineTags || []).length;
-    var h = '<div class="tr-h2">' + esc(tr('tabRoutines')) + '<span class="sp"></span><button class="tr-btn sm pri" data-tr="composeRoutine">' + esc(tr('newRoutine')) + '</button></div>' +
-      '<div class="tr-fbar"><input class="tr-in" data-q="routineQ" value="' + esc(T.routineQ || '') + '" placeholder="' + esc(tr('searchRoutines')) + '">' +
-      '<button class="tr-btn' + ((T.routineTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="routine">#' + ((T.routineTags || []).length || '') + '</button></div>' +
-      (filtersOn ? '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="tagClear" data-c="routine">' + esc(tr('clearFilters')) + '</button></div>' : '');
+    var h = (filtersOn ? '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="tagClear" data-c="routine">' + esc(tr('clearFilters')) + '</button></div>' : '');
     if (!arr.length) h += '<div class="tr-empty">' + esc(tr('noRoutines')) + '</div>';
     arr.forEach(function (r) {
       var colCls = colorOk(r.color) ? ' tr-c-' + r.color : '';
@@ -2198,7 +2328,14 @@
         '<button class="tr-btn sm dng" data-tr="archRoutine" data-a="' + esc(r.id) + '">' + esc(tr('archive')) + '</button>' +
         '</div></div>';
     });
-    host.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+    return h;
+  }
+  function routineResRefresh() { var el = $('trRes'); if (el) el.innerHTML = routineResHtml(); }
+  function renderRoutines(host) {
+    var h = '<div class="tr-h2">' + esc(tr('tabRoutines')) + '<span class="sp"></span><button class="tr-btn sm pri" data-tr="composeRoutine">' + esc(tr('newRoutine')) + '</button></div>' +
+      '<div class="tr-fbar"><input class="tr-in" data-q="routineQ" value="' + esc(T.routineQ || '') + '" placeholder="' + esc(tr('searchRoutines')) + '">' +
+      '<button class="tr-btn' + ((T.routineTags || []).length ? ' pri' : '') + '" data-tr="tagsOpen" data-a="routine">#' + ((T.routineTags || []).length || '') + '</button></div>';
+    host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + routineResHtml() + '</div></div>';
   }
   TR_ACT.composeRoutine = function () { composeRoutine({}); };
   TR_ACT.editRoutine = function (a) { var r = routineById(a); if (r) composeRoutine({ editing: r }); };
@@ -2278,6 +2415,7 @@
 
   /* pause quick sheet (from routines list) */
   function openPauseSheet(id) {
+    T.compose = null;
     var r = routineById(id); if (!r) return;
     T.pauseId = id;
     var h = '<div class="tr-sub">' + esc(tr('pauseTitle')) + ' — ' + esc(r.title) + '</div>' +
@@ -2361,6 +2499,7 @@
   }
   function composeNote() {
     var m = me(); if (!m || !isManager()) return;
+    T.grpEdit = null; T.rolesDraft = null;
     T.compose = { isNote: true, editing: null, text: '', kind: 'note', pinned: false, expiresAt: '', targets: blankTargets(), q: {}, tagIn: '' };
     openSheet(noteBody(), {
       title: tr('newNote'),
@@ -2416,11 +2555,11 @@
     if (m.role !== 'admin') arr = arr.filter(function (s) { return s.id.toLowerCase() === m.id.toLowerCase() || inScope(m, s.id); });
     return arr;
   }
-  function renderTeam(host) {
-    var m = me(); if (!m) return;
+  function teamResHtml() {
+    var m = me(); if (!m) return '';
     var arr = teamStaff();
-    var q = String(T.teamQ || '').toLowerCase();
-    if (q) arr = arr.filter(function (s) { return String(s.name || '').toLowerCase().indexOf(q) >= 0 || cardHay({ targets: { users: [s.id] } }).indexOf(q) >= 0; });
+    var q = String(T.teamQ || '');
+    if (q) arr = arr.filter(function (s) { return hayHas(s.name, q) || hayHas(s.id, q) || hayHas(cardHay({ targets: { users: [s.id] } }), q); });
     if (T.teamStage !== 'all') arr = arr.filter(function (s) { return (s.stages || []).some(function (st) { return stageIn([T.teamStage], st); }) || staffCards(s.id).some(function (c) { var t = rawTargets(c.targets); return (t.stages || []).indexOf(T.teamStage) >= 0; }); });
     if (T.teamSubject !== 'all') arr = arr.filter(function (s) { return (s.subjects || []).some(function (x) { return String(x).toLowerCase() === String(T.teamSubject).toLowerCase(); }) || staffCards(s.id).some(function (c) { var t = rawTargets(c.targets); return (t.subjects || []).indexOf(T.teamSubject) >= 0; }); });
     var rows = arr.map(function (s) {
@@ -2437,7 +2576,26 @@
       if (T.teamSort === 'active') return b.pr.active - a.pr.active;
       return (b.pr.total ? b.pr.done / b.pr.total : 0) - (a.pr.total ? a.pr.done / a.pr.total : 0);
     });
-    /* stats over all visible cards */
+    var h = '';
+    if (!rows.length) h += '<div class="tr-empty">' + esc(tr('noTeam')) + '</div>';
+    rows.forEach(function (x) {
+      var s = x.s, pr = x.pr;
+      var pct2 = pr.total ? Math.round((pr.done / pr.total) * 100) : 0;
+      var grps = groupNames(s.id);
+      h += '<div class="tr-trow" data-tr="teamOpen" data-a="' + esc(s.id) + '" role="button">' +
+        '<div class="top"><span class="name">' + esc(s.name) + '</span>' + roleBadge(s) + '</div>' +
+        (grps.length ? '<div class="tr-chips" style="margin-top:5px">' + grps.map(function (g) { return '<span class="tr-chip">👥 ' + esc(g) + '</span>'; }).join('') + '</div>' : '') +
+        '<div class="tr-chips" style="margin-top:5px">' +
+        '<span class="tr-chip">' + esc(tr('openCards')) + ' ' + pr.active + '</span>' +
+        (pr.over ? '<span class="tr-chip late">' + esc(tr('overdueCards')) + ' ' + pr.over + '</span>' : '') +
+        '<span class="tr-chip dn">' + esc(tr('doneCards')) + ' ' + pr.done + '</span></div>' +
+        '<div class="tr-bar"><i style="width:' + pct2 + '%"></i></div></div>';
+    });
+    return h;
+  }
+  function teamResRefresh() { var el = $('trRes'); if (el) el.innerHTML = teamResHtml(); }
+  function renderTeam(host) {
+    var m = me(); if (!m) return;
     var cards = activeCards();
     var doneN = cards.filter(function (c) { return cardDone(c); }).length;
     var overN = cards.filter(function (c) { return dueState(c) < 0; }).length;
@@ -2464,27 +2622,14 @@
       '<select class="tr-in" data-sel="teamSort" style="max-width:150px">' + [['progress', 'sortProgress'], ['overdue', 'sortOverdue'], ['active', 'sortActive'], ['name', 'sortName']].map(function (o) {
         return '<option value="' + o[0] + '"' + (T.teamSort === o[0] ? ' selected' : '') + '>' + esc(tr(o[1])) + '</option>';
       }).join('') + '</select></div>';
-    if (!rows.length) h += '<div class="tr-empty">' + esc(tr('noTeam')) + '</div>';
-    rows.forEach(function (x) {
-      var s = x.s, pr = x.pr;
-      var pct2 = pr.total ? Math.round((pr.done / pr.total) * 100) : 0;
-      var grps = groupNames(s.id);
-      h += '<div class="tr-trow" data-tr="teamOpen" data-a="' + esc(s.id) + '" role="button">' +
-        '<div class="top"><span class="name">' + esc(s.name) + '</span>' + roleBadge(s) + '</div>' +
-        (grps.length ? '<div class="tr-chips" style="margin-top:5px">' + grps.map(function (g) { return '<span class="tr-chip">👥 ' + esc(g) + '</span>'; }).join('') + '</div>' : '') +
-        '<div class="tr-chips" style="margin-top:5px">' +
-        '<span class="tr-chip">' + esc(tr('openCards')) + ' ' + pr.active + '</span>' +
-        (pr.over ? '<span class="tr-chip late">' + esc(tr('overdueCards')) + ' ' + pr.over + '</span>' : '') +
-        '<span class="tr-chip dn">' + esc(tr('doneCards')) + ' ' + pr.done + '</span></div>' +
-        '<div class="tr-bar"><i style="width:' + pct2 + '%"></i></div></div>';
-    });
-    host.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+    host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + teamResHtml() + '</div></div>';
   }
   TR_SEL.teamStage = function (v) { T.teamStage = v; renderBody(); };
   TR_SEL.teamSubject = function (v) { T.teamSubject = v; renderBody(); };
   TR_SEL.teamStatus = function (v) { T.teamStatus = v; renderBody(); };
   TR_SEL.teamSort = function (v) { T.teamSort = v; renderBody(); };
   function openTeacherDetail(id) {
+    T.compose = null;
     var s = idx().staffByLower[String(id).toLowerCase()]; if (!s) return;
     var pr = staffProgress(id);
     var grps = groupNames(id);
@@ -2515,6 +2660,7 @@
   /* ----------------------------------------------------------- roles editor */
   function openRoles() {
     if (!isAdmin()) return;
+    T.compose = null; T.rolesQ = '';
     T.rolesDraft = {};
     (D().staff || []).forEach(function (s) {
       if (s.role !== 'teacher') T.rolesDraft[s.id] = { taskRole: s.role, stages: (s.stages || []).join(','), subjects: (s.subjects || []).filter(function (x) { return String(x).toUpperCase() !== 'ALL'; }).map(subjectName).join(',') };
@@ -2524,12 +2670,10 @@
       footer: '<button class="tr-btn pri" data-tr="rolesSave">' + esc(tr('saveRoles')) + '</button><button class="tr-btn" data-tr="sheetClose">' + esc(tr('cancel')) + '</button>'
     });
   }
-  function rolesBody() {
-    var q = String(T.rolesQ || '').toLowerCase();
-    var staff = (D().staff || []).filter(function (s) { return !q || String(s.name || '').toLowerCase().indexOf(q) >= 0; });
-    var h = '<div class="tr-sub">' + esc(tr('rolesHint')) + '</div>' +
-      '<div class="tr-fbar"><input class="tr-in" data-q="rolesQ" value="' + esc(T.rolesQ || '') + '" placeholder="' + esc(tr('teamSearch')) + '"></div>';
-    h += staff.slice(0, 120).map(function (s) {
+  function rolesRows() {
+    var q = String(T.rolesQ || '');
+    var staff = (D().staff || []).filter(function (s) { return hayHas(s.name, q) || hayHas(s.id, q); });
+    return staff.slice(0, 120).map(function (s) {
       var d = T.rolesDraft[s.id] || { taskRole: 'teacher', stages: '', subjects: '' };
       return '<div class="tr-trow"><div class="top"><span class="name">' + esc(s.name) + '</span><span class="tr-chip">' + esc(s.id) + '</span></div>' +
         '<div class="tr-grid2" style="margin-top:8px">' +
@@ -2540,13 +2684,19 @@
         '<label class="tr-field"><span>' + esc(tr('stages')) + '</span><input class="tr-in" data-cf="stagesOf_' + esc(s.id) + '" value="' + esc(d.stages) + '" placeholder="J1,J2"></label></div>' +
         (d.taskRole === 'ssup' ? '<label class="tr-field"><span>' + esc(tr('subjects')) + '</span><input class="tr-in" data-cf="subjectsOf_' + esc(s.id) + '" value="' + esc(d.subjects) + '" placeholder="' + esc(subjectList().slice(0, 4).map(function (x) { return x.label; }).join(', ')) + '"></label>' : '') +
         '</div>';
-    }).join('');
+    }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+  }
+  function rolesRowsRefresh() { var el = $('trRolesRows'); if (el) el.innerHTML = rolesRows(); }
+  function rolesBody() {
+    var h = '<div class="tr-sub">' + esc(tr('rolesHint')) + '</div>' +
+      '<div class="tr-fbar"><input class="tr-in" data-cf="rolesQ" value="' + esc(T.rolesQ || '') + '" placeholder="' + esc(tr('teamSearch')) + '"></div>';
+    h += '<div id="trRolesRows">' + rolesRows() + '</div>';
     return h;
   }
   TR_SEL.roleOf = function (v, el) {
     var id = el.getAttribute('data-rid');
     if (T.rolesDraft && T.rolesDraft[id]) { T.rolesDraft[id].taskRole = v; if (v === 'gsup') T.rolesDraft[id].subjects = ''; }
-    if (T.openSheet) sheetBody(rolesBody());
+    rolesRowsRefresh();
   };
   TR_ACT.rolesOpen = function () { openRoles(); };
   TR_ACT.rolesSave = function () {
@@ -2567,11 +2717,19 @@
 
   /* --------------------------------------------------------- groups manager */
   function openGroups() {
+    T.compose = null; T.grpEdit = null; T.rolesDraft = null; T.grpListQ = '';
     var h = '<div class="tr-sub">' + esc(tr('groupsHint')) + '</div>' +
-      '<div class="tr-rowbtns"><button class="tr-btn sm pri" data-tr="grpNew">' + esc(tr('groupNew')) + '</button></div>';
-    var arr = groupsAll();
-    if (!arr.length) h += '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
-    h += arr.map(function (g) {
+      '<div class="tr-rowbtns"><button class="tr-btn sm pri" data-tr="grpNew">' + esc(tr('groupNew')) + '</button></div>' +
+      '<div class="tr-fbar"><input class="tr-in" data-cf="grpListQ" value="" placeholder="' + esc(tr('searchGroups')) + '"></div>' +
+      '<div id="trGrpRows">' + grpRows() + '</div>';
+    openSheet(h, { title: tr('groupsTitle') });
+  }
+  function grpRows() {
+    var q = String(T.grpListQ || '');
+    var arr = groupsAll().filter(function (g) {
+      return hayHas(g.name, q) || hayHas(g.description, q) || (g.members || []).some(function (mm) { return hayHas(staffName(mm), q); });
+    });
+    return arr.length ? arr.map(function (g) {
       return '<div class="tr-trow" data-tr="grpEditOpen" data-a="' + esc(g.id) + '" role="button">' +
         '<div class="top"><span class="name">' + esc(g.name) + '</span>' +
         (g.requestable ? '<span class="tr-chip req">⭐ ' + esc(tr('groupRequestable')) + '</span>' : '') +
@@ -2579,11 +2737,12 @@
         (g.description ? '<div class="tr-meta" style="margin-top:5px">' + esc(g.description) + '</div>' : '') +
         '<div class="tr-chips" style="margin-top:5px">' + (g.members || []).slice(0, 6).map(function (mm) { return '<span class="tr-chip">' + esc(staffName(mm)) + '</span>'; }).join('') +
         ((g.members || []).length > 6 ? '<span class="tr-chip">+' + ((g.members || []).length - 6) + '</span>' : '') + '</div></div>';
-    }).join('');
-    openSheet(h, { title: tr('groupsTitle') });
+    }).join('') : '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
   }
+  function grpRowsRefresh() { var el = $('trGrpRows'); if (el) el.innerHTML = grpRows(); }
   function openGrpEdit(id) {
     var m = me(); if (!m || !isManager()) return;
+    T.compose = null;
     var g = id ? groupById(id) : null;
     T.grpEdit = { id: g ? g.id : '', name: g ? g.name : '', desc: g ? g.description : '', req: g ? !!g.requestable : false, members: g ? (g.members || []).slice() : [], q: '' };
     openSheet(grpEditBody(), {
@@ -2591,10 +2750,18 @@
       footer: '<button class="tr-btn pri" data-tr="grpSave">' + esc(tr('save')) + '</button><button class="tr-btn" data-tr="sheetClose">' + esc(tr('cancel')) + '</button>'
     });
   }
+  function grpChipsInner() {
+    var e = T.grpEdit; if (!e) return '';
+    var q = String(e.q || '');
+    var memLow = e.members.map(function (x) { return String(x).toLowerCase(); });
+    return (D().staff || []).filter(function (s) { return hayHas(s.name, q) || hayHas(s.id, q); }).map(function (s) {
+      var on = memLow.indexOf(String(s.id).toLowerCase()) >= 0;
+      return '<button type="button" class="tr-pchip' + (on ? ' on' : '') + '" data-tr="grpMember" data-a="' + esc(s.id) + '">' + esc(s.name) + '</button>';
+    }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+  }
+  function grpChipsRefresh() { var el = $('trGrpChips'); if (el) el.innerHTML = grpChipsInner(); }
   function grpEditBody() {
     var e = T.grpEdit; if (!e) return '';
-    var q = String(e.q || '').toLowerCase();
-    var staff = (D().staff || []).filter(function (s) { return !q || String(s.name || '').toLowerCase().indexOf(q) >= 0; });
     var canReq = isAdmin() || isGeneral();
     var h = '<label class="tr-field"><span>' + esc(tr('title')) + '</span><input class="tr-in" data-cf="grpName" value="' + esc(e.name) + '"></label>' +
       '<label class="tr-field"><span>' + esc(tr('groupDesc')) + '</span><input class="tr-in" data-cf="grpDesc" value="' + esc(e.desc) + '"></label>' +
@@ -2604,10 +2771,7 @@
         return '<span class="tr-selchip">' + esc(staffName(mm)) + '<button type="button" data-tr="grpMember" data-a="' + esc(mm) + '">✕</button></span>';
       }).join('') + '</div>' +
       '<input class="tr-in" data-cf="grpQ" value="' + esc(e.q) + '" placeholder="' + esc(tr('searchMembers')) + '">' +
-      '<div class="tr-pchips">' + staff.map(function (s) {
-        var on = e.members.map(function (x) { return String(x).toLowerCase(); }).indexOf(String(s.id).toLowerCase()) >= 0;
-        return '<button type="button" class="tr-pchip' + (on ? ' on' : '') + '" data-tr="grpMember" data-a="' + esc(s.id) + '">' + esc(s.name) + '</button>';
-      }).join('') + '</div></label>';
+      '<div class="tr-pchips" id="trGrpChips">' + grpChipsInner() + '</div></label>';
     if (e.id) h += '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="grpArch" data-a="' + esc(e.id) + '">' + esc(tr('archive')) + '</button></div>';
     return h;
   }
@@ -2628,7 +2792,7 @@
     closeSheet();
   };
   TR_ACT.grpArch = function (a) {
-    if (!confirmBox(tr('groupArchived'))) return;
+    if (!confirmBox(tr('groupArchAsk'))) return;
     pushOp('group.archive', { id: a });
     toast(tr('groupArchived'), 'ok');
     closeSheet();
@@ -2668,6 +2832,33 @@
       '<button class="tr-btn sm pri" data-tr="libCopy" data-a="' + (isRoutine ? 'r:' : 'c:') + esc(it.id) + '">' + esc(tr('copyForMyTeachers')) + '</button>' +
       '<span class="tr-chip">' + esc(tr('readOnly')) + '</span></div></div>';
   }
+  function libResHtml() {
+    var lib = T.library;
+    var q = String(T.libQ || '');
+    var routines = (lib.routines || []).filter(function (r) {
+      if (T.libType === 'card') return false;
+      if (T.libOwner && String(r.createdBy).toLowerCase() !== T.libOwner) return false;
+      if (q && !hayHas(routineHay(r), q)) return false;
+      return matchTags(r.labels, T.libTags, T.libTagMode);
+    });
+    var cards = (lib.cards || []).filter(function (c) {
+      if (T.libType === 'routine') return false;
+      if (T.libOwner && String(c.createdBy).toLowerCase() !== T.libOwner) return false;
+      if (q && !hayHas(cardHay(c), q)) return false;
+      return matchTags(c.labels, T.libTags, T.libTagMode);
+    });
+    var h = (((T.libTags || []).length || T.libQ) ? '<div class="tr-rowbtns"><button class="tr-btn sm dng" data-tr="tagClear" data-c="lib">' + esc(tr('clearFilters')) + '</button></div>' : '');
+    if (T.libType !== 'card') {
+      h += '<div class="tr-sec">' + esc(tr('typeRoutine')) + '<span class="cnt">' + routines.length + '</span></div>' +
+        (routines.length ? routines.map(function (r) { return libItemHtml(r, true); }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>');
+    }
+    if (T.libType !== 'routine') {
+      h += '<div class="tr-sec">' + esc(tr('typeCard')) + '<span class="cnt">' + cards.length + '</span></div>' +
+        (cards.length ? cards.map(function (c) { return libItemHtml(c, false); }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>');
+    }
+    return h;
+  }
+  function libResRefresh() { var el = $('trRes'); if (el) el.innerHTML = libResHtml(); }
   function renderLibrary(host) {
     var lib = T.library;
     var h = '<div class="tr-h2">' + esc(tr('library')) + '<span class="sp"></span>' +
@@ -2679,19 +2870,6 @@
     if (T.libLoading) { host.innerHTML = '<div class="tr-wrap">' + h + '<div class="tr-load"><div class="tr-spin"></div>' + esc(tr('loading')) + '</div></div>'; return; }
     if (T.libErr) { host.innerHTML = '<div class="tr-wrap">' + h + '<div class="tr-empty">' + esc(T.libErr) + '</div></div>'; return; }
     if (!lib || !lib.loaded) { loadLibrary(T.libLower); return; }
-    var q = String(T.libQ || '').toLowerCase();
-    var routines = (lib.routines || []).filter(function (r) {
-      if (T.libType === 'card') return false;
-      if (T.libOwner && String(r.createdBy).toLowerCase() !== T.libOwner) return false;
-      if (q && routineHay(r).indexOf(q) < 0) return false;
-      return matchTags(r.labels, T.libTags, T.libTagMode);
-    });
-    var cards = (lib.cards || []).filter(function (c) {
-      if (T.libType === 'routine') return false;
-      if (T.libOwner && String(c.createdBy).toLowerCase() !== T.libOwner) return false;
-      if (q && cardHay(c).indexOf(q) < 0) return false;
-      return matchTags(c.labels, T.libTags, T.libTagMode);
-    });
     var owners = {};
     (lib.routines || []).concat(lib.cards || []).forEach(function (x) { if (x.createdBy) owners[String(x.createdBy).toLowerCase()] = x.createdByName || staffName(x.createdBy); });
     h += '<div class="tr-fbar"><input class="tr-in" data-q="libQ" value="' + esc(T.libQ || '') + '" placeholder="' + esc(tr('searchLibrary')) + '">' +
@@ -2703,17 +2881,8 @@
       '<select class="tr-in" data-sel="libOwner" style="max-width:200px">' +
       '<option value="">' + esc(tr('allStaff')) + '</option>' +
       Object.keys(owners).map(function (k) { return '<option value="' + esc(k) + '"' + (T.libOwner === k ? ' selected' : '') + '>' + esc(owners[k]) + '</option>'; }).join('') +
-      '</select>' +
-      (((T.libTags || []).length || T.libQ) ? '<button class="tr-btn sm dng" data-tr="tagClear" data-c="lib">' + esc(tr('clearFilters')) + '</button>' : '') + '</div>';
-    if (T.libType !== 'card') {
-      h += '<div class="tr-sec">' + esc(tr('typeRoutine')) + '<span class="cnt">' + routines.length + '</span></div>' +
-        (routines.length ? routines.map(function (r) { return libItemHtml(r, true); }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>');
-    }
-    if (T.libType !== 'routine') {
-      h += '<div class="tr-sec">' + esc(tr('typeCard')) + '<span class="cnt">' + cards.length + '</span></div>' +
-        (cards.length ? cards.map(function (c) { return libItemHtml(c, false); }).join('') : '<div class="tr-empty">' + esc(tr('libraryEmpty')) + '</div>');
-    }
-    host.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+      '</select></div>';
+    host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + libResHtml() + '</div></div>';
   }
   TR_ACT.libType = function (a) { T.libType = a; renderBody(); };
   TR_ACT.libRefresh = function () { loadLibrary(T.libLower); };
@@ -2734,6 +2903,7 @@
 
   /* --------------------------------------------------------------- archive */
   function openArchive() {
+    T.compose = null; T.grpEdit = null; T.rolesDraft = null;
     T.archive = null;
     var m = me();
     var staffOpts = isManager() ? (D().staff || []).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('') : '';
@@ -2749,6 +2919,7 @@
     fetchArchive();
   }
   function fetchArchive() {
+    if (!$('trArchList')) return;
     postAction('trelloarchive', {
       q: T.archiveQ || '', tag: (T.archiveTags || [])[0] || '', assignee: T.archiveAssignee || '',
       dateFrom: T.archiveFrom || '', dateTo: T.archiveTo || '', lower: T.archiveLower === true
@@ -2794,6 +2965,7 @@
 
   /* -------------------------------------------------------------- settings */
   function openSettings() {
+    T.compose = null;
     var m = me(); if (!m) return;
     var p = prefs();
     function tg(key, lbl, hint) {
@@ -2850,6 +3022,7 @@
 
   /* ---------------------------------------------------------------- guide */
   function openGuide() {
+    T.compose = null;
     var steps = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10'];
     var wrap = '<div class="tk-sh" style="background:var(--b3,#f3f4f6);border-radius:12px;padding:9px 12px;font-weight:900;font-size:.86rem;margin-bottom:8px">🖼 ' + esc(tr('guideIntro')) + '</div>';
     steps.forEach(function (k, i) {

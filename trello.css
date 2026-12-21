@@ -200,31 +200,44 @@ body.tr-lock{overflow:hidden}
 .tr-card[class*=" tr-c-"] .tr-chip.ur{background:#fee2e2;color:#991b1b;border-color:#fecaca}
 .tr-card[class*=" tr-c-"] .tr-av{background:rgba(255,255,255,.8);color:#374151;border-color:rgba(17,24,39,.12)}
 .tr-card.done[class*=" tr-c-"]{opacity:.62}
-/* colored rows (My Work / routines) keep a strong side stripe + light wash */
-.tr-mrow.tr-c-red,tr-rcard.tr-c-red{border-inline-start-color:#ef4444}
-.tr-mrow.tr-c-orange,.tr-rcard.tr-c-orange{border-inline-start-color:#f97316}
-.tr-mrow.tr-c-amber,.tr-rcard.tr-c-amber{border-inline-start-color:#f59e0b}
-.tr-mrow.tr-c-lime,.tr-rcard.tr-c-lime{border-inline-start-color:#84cc16}
-.tr-mrow.tr-c-green,.tr-rcard.tr-c-green{border-inline-start-color:#22c55e}
-.tr-mrow.tr-c-teal,.tr-rcard.tr-c-teal{border-inline-start-color:#14b8a6}
-.tr-mrow.tr-c-sky,.tr-rcard.tr-c-sky{border-inline-start-color:#0ea5e9}
-.tr-mrow.tr-c-blue,.tr-rcard.tr-c-blue{border-inline-start-color:#316bff}
-.tr-mrow.tr-c-violet,.tr-rcard.tr-c-violet{border-inline-start-color:#8b5cf6}
-.tr-mrow.tr-c-pink,.tr-rcard.tr-c-pink{border-inline-start-color:#ec4899}
-.tr-mrow.tr-c-rose,.tr-rcard.tr-c-rose{border-inline-start-color:#f43f5e}
-.tr-mrow.tr-c-slate,.tr-rcard.tr-c-slate{border-inline-start-color:#64748b}
-.tr-rcard.tr-c-red{border-inline-start-color:#ef4444}
-.tr-rcard.tr-c-blue{border-inline-start-color:#316bff}
-.tr-rcard.tr-c-green{border-inline-start-color:#22c55e}
-.tr-rcard.tr-c-violet{border-inline-start-color:#8b5cf6}
-.tr-rcard.tr-c-amber{border-inline-start-color:#f59e0b}
-.tr-rcard.tr-c-sky{border-inline-start-color:#0ea5e9}
-.tr-rcard.tr-c-pink{border-inline-start-color:#ec4899}
-.tr-rcard.tr-c-teal{border-inline-start-color:#14b8a6}
-.tr-rcard.tr-c-lime{border-inline-start-color:#84cc16}
-.tr-rcard.tr-c-rose{border-inline-start-color:#f43f5e}
-.tr-rcard.tr-c-orange{border-inline-start-color:#f97316}
-.tr-rcard.tr-c-slate{border-inline-start-color:#64748b}
+/* colored rows (My Work / routines): full pastel background like board cards,
+   strong side stripe, dark text — always readable (v5.1.2) */
+.tr-mrow.tr-c-red,.tr-rcard.tr-c-red{background:#fde8e8;border-color:#fecaca;border-inline-start-color:#ef4444}
+.tr-mrow.tr-c-orange,.tr-rcard.tr-c-orange{background:#ffedd5;border-color:#fed7aa;border-inline-start-color:#f97316}
+.tr-mrow.tr-c-amber,.tr-rcard.tr-c-amber{background:#fef3c7;border-color:#fde68a;border-inline-start-color:#f59e0b}
+.tr-mrow.tr-c-lime,.tr-rcard.tr-c-lime{background:#ecfccb;border-color:#d9f99d;border-inline-start-color:#84cc16}
+.tr-mrow.tr-c-green,.tr-rcard.tr-c-green{background:#dcfce7;border-color:#bbf7d0;border-inline-start-color:#22c55e}
+.tr-mrow.tr-c-teal,.tr-rcard.tr-c-teal{background:#ccfbf1;border-color:#99f6e4;border-inline-start-color:#14b8a6}
+.tr-mrow.tr-c-sky,.tr-rcard.tr-c-sky{background:#e0f2fe;border-color:#bae6fd;border-inline-start-color:#0ea5e9}
+.tr-mrow.tr-c-blue,.tr-rcard.tr-c-blue{background:#dbeafe;border-color:#bfdbfe;border-inline-start-color:#316bff}
+.tr-mrow.tr-c-violet,.tr-rcard.tr-c-violet{background:#ede9fe;border-color:#ddd6fe;border-inline-start-color:#8b5cf6}
+.tr-mrow.tr-c-pink,.tr-rcard.tr-c-pink{background:#fce7f3;border-color:#fbcfe8;border-inline-start-color:#ec4899}
+.tr-mrow.tr-c-rose,.tr-rcard.tr-c-rose{background:#ffe4e6;border-color:#fecdd3;border-inline-start-color:#f43f5e}
+.tr-mrow.tr-c-slate,.tr-rcard.tr-c-slate{background:#e2e8f0;border-color:#cbd5e1;border-inline-start-color:#64748b}
+/* keep every chip / title high-contrast on the pastel wash */
+.tr-mrow[class*=" tr-c-"] .tr-mtitle,.tr-rcard[class*=" tr-c-"] h4{color:#111827}
+.tr-mrow[class*=" tr-c-"] .tr-mdesc,.tr-rcard[class*=" tr-c-"] .desc{color:#374151}
+.tr-mrow[class*=" tr-c-"] .tr-chip,.tr-rcard[class*=" tr-c-"] .tr-chip{background:rgba(255,255,255,.75);border-color:rgba(17,24,39,.14);color:#1f2937}
+.tr-mrow[class*=" tr-c-"] .tr-chip.dn,.tr-rcard[class*=" tr-c-"] .tr-chip.dn{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.tr-mrow[class*=" tr-c-"] .tr-chip.late,.tr-rcard[class*=" tr-c-"] .tr-chip.late{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.tr-mrow[class*=" tr-c-"] .tr-chip.hi,.tr-rcard[class*=" tr-c-"] .tr-chip.hi{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.tr-mrow[class*=" tr-c-"] .tr-chip.ur,.tr-rcard[class*=" tr-c-"] .tr-chip.ur{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.tr-mrow[class*=" tr-c-"] .tr-chip.tr-tag,.tr-rcard[class*=" tr-c-"] .tr-chip.tr-tag{background:rgba(255,255,255,.8)}
+.tr-mrow[class*=" tr-c-"] .tr-pend,.tr-rcard[class*=" tr-c-"] .tr-pend{background:rgba(255,255,255,.85);color:#111827}
+.tr-mrow[class*=" tr-c-"] .tr-check{border-color:rgba(17,24,39,.35)}
+.tr-mrow.tr-c-red:active,.tr-rcard.tr-c-red:active{background:#fbd5d5}
+.tr-mrow.tr-c-orange:active,.tr-rcard.tr-c-orange:active{background:#fed7aa}
+.tr-mrow.tr-c-amber:active,.tr-rcard.tr-c-amber:active{background:#fde68a}
+.tr-mrow.tr-c-lime:active,.tr-rcard.tr-c-lime:active{background:#d9f99d}
+.tr-mrow.tr-c-green:active,.tr-rcard.tr-c-green:active{background:#bbf7d0}
+.tr-mrow.tr-c-teal:active,.tr-rcard.tr-c-teal:active{background:#99f6e4}
+.tr-mrow.tr-c-sky:active,.tr-rcard.tr-c-sky:active{background:#bae6fd}
+.tr-mrow.tr-c-blue:active,.tr-rcard.tr-c-blue:active{background:#bfdbfe}
+.tr-mrow.tr-c-violet:active,.tr-rcard.tr-c-violet:active{background:#ddd6fe}
+.tr-mrow.tr-c-pink:active,.tr-rcard.tr-c-pink:active{background:#fbcfe8}
+.tr-mrow.tr-c-rose:active,.tr-rcard.tr-c-rose:active{background:#fecdd3}
+.tr-mrow.tr-c-slate:active,.tr-rcard.tr-c-slate:active{background:#cbd5e1}
+.tr-rcard[class*=" tr-c-"].paused,.tr-mrow[class*=" tr-c-"].done{opacity:.72}
 /* origin / by / role chips */
 .tr-chip.tr-ori{background:#e0f2fe;color:#075985;border-color:#bae6fd}
 .tr-chip.tr-by{background:var(--b3,#eef0f4);color:var(--t1,#4b5563)}
