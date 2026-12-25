@@ -7,7 +7,7 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v96';   /* v5.1.2: search everywhere (Arabic-normalized) + group-name fix + picker sections + draft-safe modals + colorful rows */
+const CACHE_NAME    = 'rls-pwa-shell-v97';   /* v5.2.0: note-composer dispatch fix (rule stays a note) + role preview + team by-card view + reach breakdown + chip teacher counts + missing strings */
 
 /* v1.1: OneSignal web-push handler lives INSIDE our service worker (one worker
  * for the whole origin scope). IMPORTANT: this must be OneSignalSDK.sw.js

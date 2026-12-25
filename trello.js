@@ -119,7 +119,26 @@
       sortName: 'الاسم', sortActive: 'الأكثر بطاقات', assignToTeacher: 'إسناد مهمة له', teamBack: 'رجوع للفريق',
       teacherDetails: 'تفاصيل المعلم', noMembersAssigned: 'لا توجد بطاقات مسندة لهذا المعلم.', lowerEmpty: 'لا يوجد نشاط أدنى مستوى ظاهر.',
       lowerLoading: 'جارٍ تحميل نشاط المستويات الأدنى…', openArchive: 'الأرشيف', archiveApply: 'تطبيق', noResults: 'لا توجد نتائج.',
-      cardArchivedNotice: 'هذه البطاقة مؤرشفة (للقراءة فقط).', allSubjects: 'كل المواد', subjectOrigin: 'المادة', publishedAt: 'نُشر في'
+      cardArchivedNotice: 'هذه البطاقة مؤرشفة (للقراءة فقط).', allSubjects: 'كل المواد', subjectOrigin: 'المادة', publishedAt: 'نُشر في',
+      /* v5.2 — keys that were referenced but never defined (showed as raw keys in the UI) */
+      subjectSup: 'مشرف مادة', newUnread: 'جديد',
+      selfTaskTitle: 'مهمة لنفسي', selfTaskHint: 'بطاقة خاصة بك فقط — يستطيع مشرفوك رؤية تقدمك فيها.',
+      dateFmt: 'شكل التاريخ', dateFmtHint: 'يُطبَّق على كل التواريخ داخل مساحة العمل.',
+      guideLbl: 'دليل الاستخدام المصوّر', guideIntro: 'الخطوات بالصور — اضغط أي خطوة لفتح صورتها',
+      g1: 'الافتتاح — بلاطة مساحة العمل', g2: 'مهامي — أنجز بلمسة واحدة',
+      g3: 'اللوحة — أعمدة واضحة وبطاقات ملونة', g4: 'الوسوم — فلترة قوية بأي عدد',
+      g5: 'مهمة جديدة — توجيه مرن + ألوان', g6: 'بطاقة العمل — نقاط وتعليقات ونقل',
+      g7: 'المهام المتكررة — وأسبوع الامتحانات', g8: 'الفريق — تقدم الجميع بالفلاتر',
+      g9: 'المكتبة — انسخ ما يناسب فريقك', g10: 'الإشعارات والأرشيف — كل شيء مقروء',
+      kindHintTask: 'المهمة = تكليف معلمين بمتابعة نقاط وإنجاز. الطلب = رسالة إلى جهة أو شخص لشيء تحتاجه.',
+      kindHintNote: 'الملاحظة = تذكير عابر · القاعدة = تعليم ثابت يظهر دائماً · الإعلان = خبر مؤقت ينتهي بتاريخ.',
+      viewAs: 'تجربة الأدوار', viewAsHint: 'اعرض التطبيق بعيون أي معلم أو مشرف — للتجربة فقط ولا يمكن التعديل أثناء المعاينة.',
+      viewAsOn: 'معاينة باسم: {n}', viewAsExit: 'خروج من المعاينة', viewAsOnly: 'وضع المعاينة — التعديل معطّل. اضغط 🎭 للخروج.',
+      viewAsFilterAll: 'الكل', viewAsSearch: 'ابحث باسم المعلم…',
+      teamByCard: 'حسب البطاقة', teamByTeacher: 'حسب المعلم', teamViewLbl: 'عرض الملخص',
+      expandAsk: 'اضغط البطاقة لرؤية حالة كل معلم', tDoneOf: '{d} من {t} أنجزوا',
+      pickCountsHint: 'الأرقام على كل اختيار = عدد المعلمين الذين سيصلهم التكليف عبره.',
+      reachBreak: 'تفصيل الوصول', reachNames: 'منهم:', reachMore: '+{n} آخرون'
     },
     en: {
       appTitle: 'School Workspace', syncSaved: 'Saved and synced', syncWait: 'changes waiting to sync',
@@ -214,7 +233,26 @@
       sortName: 'Name', sortActive: 'Most cards', assignToTeacher: 'Assign a task', teamBack: 'Back to team',
       teacherDetails: 'Teacher details', noMembersAssigned: 'No cards assigned to this teacher.', lowerEmpty: 'No lower-level activity visible.',
       lowerLoading: 'Loading lower-level activity…', openArchive: 'Archive', archiveApply: 'Apply', noResults: 'No results.',
-      cardArchivedNotice: 'This card is archived (read only).', allSubjects: 'All subjects', subjectOrigin: 'Subject', publishedAt: 'Published'
+      cardArchivedNotice: 'This card is archived (read only).', allSubjects: 'All subjects', subjectOrigin: 'Subject', publishedAt: 'Published',
+      /* v5.2 — keys that were referenced but never defined (showed as raw keys in the UI) */
+      subjectSup: 'Subject supervisor', newUnread: 'New',
+      selfTaskTitle: 'Task for myself', selfTaskHint: 'A private card for you only — your supervisors can see your progress on it.',
+      dateFmt: 'Date format', dateFmtHint: 'Applies to every date inside the workspace.',
+      guideLbl: 'Photo user guide', guideIntro: 'Steps with screenshots — tap a step to open its image',
+      g1: 'Getting in — the workspace tile', g2: 'My Work — finish in one tap',
+      g3: 'Board — clear columns, colorful cards', g4: 'Tags — powerful filtering',
+      g5: 'New task — flexible targeting + colors', g6: 'Card sheet — checkpoints, comments, moving',
+      g7: 'Routines — and exam-week pauses', g8: 'Team — everyone\'s progress with filters',
+      g9: 'Library — copy what fits your team', g10: 'Notifications & archive — nothing unread',
+      kindHintTask: 'Task = assign teachers checkpoints to complete. Request = a message to a person or desk asking for something.',
+      kindHintNote: 'Note = a one-off reminder · Rule = a standing instruction that always shows · Announcement = temporary news that expires.',
+      viewAs: 'Role preview', viewAsHint: 'See the app exactly as any teacher or supervisor sees it — preview only, editing is disabled.',
+      viewAsOn: 'Previewing as: {n}', viewAsExit: 'Exit preview', viewAsOnly: 'Preview mode — editing is disabled. Tap 🎭 to exit.',
+      viewAsFilterAll: 'All', viewAsSearch: 'Search teacher name…',
+      teamByCard: 'By card', teamByTeacher: 'By teacher', teamViewLbl: 'Summary view',
+      expandAsk: 'Tap a card to see each teacher\'s status', tDoneOf: '{d} of {t} done',
+      pickCountsHint: 'The number on every choice = how many teachers it reaches.',
+      reachBreak: 'Reach breakdown', reachNames: 'Including:', reachMore: '+{n} more'
     }
   };
   function tr(k, vars) {
@@ -400,7 +438,19 @@
     return d;
   }
   function idx() { return D()._idx; }
-  function me() { return S().me; }
+  /* v5.2 — role preview: an admin can instantly render the whole workspace AS any
+     staff member. Purely local + read-only: pushOp() is blocked while previewing
+     and the server connection still uses the real account, so nothing leaks. */
+  function me() {
+    var s = S(); if (!s) return null;
+    if (T.viewAs && s.me && s.me.role === 'admin') {
+      var st = idx().staffByLower[String(T.viewAs).toLowerCase()];
+      if (st) return st;
+      T.viewAs = null; /* previewed person vanished — drop preview */
+    }
+    return s.me;
+  }
+  function realMe() { var s = T.state; return s ? s.me : null; }
   function isAdmin() { var m = me(); return !!m && m.role === 'admin'; }
   function isGeneral() { var m = me(); return !!m && (m.role === 'admin' || !!m.general || (m.role === 'gsup' && (m.subjects || []).some(function (x) { return String(x).toUpperCase() === 'ALL'; }))); }
   function isManager() { var m = me(); return !!m && (m.role === 'admin' || m.role === 'gsup' || m.role === 'ssup'); }
@@ -955,13 +1005,30 @@
       '<div class="tr-hd">' +
         '<button class="tr-ib" id="trClose" data-tr="appClose" aria-label="' + esc(tr('close')) + '">✕</button>' +
         '<div class="tr-hd-t"><b id="trTitle">' + esc(tr('appTitle')) + '</b><span class="tr-sync" id="trSync"><span class="dot"></span><span></span></span></div>' +
-        '<button class="tr-ib tr-ibbtn" id="trBell" data-tr="bell" aria-label="' + esc(tr('notifications')) + '">🔔<span class="tr-nbadge off" id="trNotifN">0</span></button>' +
+        '<button class="tr-ib" id="trBell" data-tr="bell" aria-label="' + esc(tr('notifications')) + '">🔔<span class="tr-nbadge off" id="trNotifN">0</span></button>' +
+        '<button class="tr-ib" id="trVA" data-tr="viewAsOpen" aria-label="' + esc(tr('viewAs')) + '" style="display:none">🎭</button>' +
         '<button class="tr-ib" id="trCfg" data-tr="cfg" aria-label="' + esc(tr('settings')) + '">⚙</button>' +
         '<button class="tr-ib" id="trRef" data-tr="ref" aria-label="' + esc(tr('refresh')) + '">⟳</button>' +
       '</div>' +
       '<div class="tr-tabs" id="trTabs"></div>' +
+      '<div class="tr-vab" id="trVab" style="display:none"></div>' +
       '<div class="tr-body" id="trBody"><div class="tr-wrap" id="trWrap"></div></div>';
     document.body.appendChild(app);
+  }
+  /* v5.2 — keep the 🎭 button and the preview banner in sync with the real role */
+  function renderViewAs() {
+    var va = $('trVA');
+    var real = realMe();
+    if (va) va.style.display = (real && real.role === 'admin') ? '' : 'none';
+    var bar = $('trVab');
+    if (!bar) return;
+    if (T.viewAs && real && real.role === 'admin') {
+      var st = idx().staffByLower[String(T.viewAs).toLowerCase()];
+      if (!st) { T.viewAs = null; bar.style.display = 'none'; return; }
+      bar.style.display = '';
+      bar.innerHTML = '<span class="tx">🎭 ' + esc(tr('viewAsOn', { n: st.name })) + '</span>' +
+        '<button class="tr-btn sm" data-tr="viewAsExit">' + esc(tr('viewAsExit')) + '</button>';
+    } else bar.style.display = 'none';
   }
   function tabDefs() {
     var a = [{ id: 'my', k: 'tabMy' }, { id: 'board', k: 'tabBoard' }];
@@ -979,7 +1046,7 @@
       return '<button class="tr-tab' + (T.tab === d.id ? ' on' : '') + '" data-tr="tab" data-a="' + d.id + '">' + esc(tr(d.k)) + badge + '</button>';
     }).join('');
   }
-  function renderAll() { renderTabs(); renderBody(); renderSync(); }
+  function renderAll() { renderTabs(); renderBody(); renderSync(); renderViewAs(); }
   function renderBody() {
     var host = $('trWrap'); if (!host) return;
     if (!S().loaded) {
@@ -1089,7 +1156,7 @@
   function closeWorkspace() {
     T.appOpen = false; T.openSeq = (T.openSeq || 0) + 1;
     closeSheet(true);
-    T.compose = null; T.pauseId = null; T.grpEdit = null;
+    T.compose = null; T.pauseId = null; T.grpEdit = null; T.viewAs = null; T._vaQ = ''; T._vaRole = 'all';
     var app = $('trApp'); if (app) app.remove();
     var tst = $('trToast'); if (tst) tst.remove();
     document.body.classList.remove('tr-lock');
@@ -1192,6 +1259,8 @@
 
   /* ------------------------------------------------------------- ops out */
   function pushOp(t, d) {
+    /* v5.2 — read-only guarantee in role-preview mode */
+    if (T.viewAs) { toast(tr('viewAsOnly'), 'er'); return null; }
     var op = { opId: uid('op'), t: t, d: d || {} };
     T.outbox.push(op);
     try { applyOpLocal(op); } catch (e) {}
@@ -1854,7 +1923,37 @@
       h = ids.length ? tr('reach', { t: ids.length, c: n }) : tr('nonePicked');
       bad = !ids.length && isManager();
     }
-    return '<div class="tr-prev' + (bad ? ' bad' : '') + '">' + esc(h) + '</div>';
+    var out = '<div class="tr-prev' + (bad ? ' bad' : '') + '">' + esc(h) + '</div>';
+    /* v5.2 — WHERE the task goes, in plain sight: one chip per chosen source
+       with its own teacher count, plus the first names. Answers "where am I
+       assigning to?" without opening anything. */
+    if (!bad && c.kind !== 'request' && !c.self && ids.length) {
+      var t = rawTargets(c.targets), bits = [];
+      (t.users || []).forEach(function (id) { bits.push('👤 ' + staffName(id)); });
+      (t.groups || []).forEach(function (gid) { bits.push('👥 ' + groupName(gid) + ' (' + reachCount({ groups: [gid] }) + ')'); });
+      (t.classes || []).forEach(function (cid) { bits.push(esc(cid) + ' (' + reachCount({ classes: [cid] }) + ')'); });
+      (t.stages || []).forEach(function (sid) { bits.push(esc(sid) + ' (' + reachCount({ stages: [sid] }) + ')'); });
+      (t.types || []).forEach(function (tid) { bits.push(esc(String(tid).replace('_', ' · ')) + ' (' + reachCount({ types: [tid] }) + ')'); });
+      (t.subjects || []).forEach(function (sid) { bits.push(esc(subjectName(sid)) + ' (' + reachCount({ subjects: [sid] }) + ')'); });
+      if (bits.length) {
+        var names = ids.slice(0, 3).map(staffName).join(isAr() ? '، ' : ', ');
+        var more = ids.length > 3 ? ' · ' + tr('reachMore', { n: ids.length - 3 }) : '';
+        out += '<div class="tr-rbrk"><div class="lbl">' + esc(tr('reachBreak')) + '</div>' +
+          '<div class="tr-chips">' + bits.map(function (b) { return '<span class="tr-chip">' + b + '</span>'; }).join('') + '</div>' +
+          '<div class="tr-meta">' + esc(tr('reachNames')) + ' ' + esc(names) + more + '</div></div>';
+      }
+    }
+    return out;
+  }
+  /* v5.2 — how many DISTINCT teachers a structural choice resolves to.
+     Powers the number on every class/grade/type/subject chip so the manager
+     always sees HOW BIG the audience behind a tap is, before tapping it. */
+  function reachCount(filter) {
+    try { return resolveTargets(filter, null).length; } catch (e) { return 0; }
+  }
+  function cntBadge(n) {
+    var lbl = isAr() ? (n === 1 ? 'معلم واحد' : n === 2 ? 'معلمان' : n + ' معلمين') : (n === 1 ? '1 teacher' : n + ' teachers');
+    return '<span class="tr-cnt">' + esc(lbl) + '</span>';
   }
   function pickerChipsInner(key) {
     var c = T.compose; if (!c) return '';
@@ -1876,12 +1975,15 @@
         return pickChip('groups', g.id, g.name, esc(tr('members')) + ': ' + (g.members || []).length + (g.requestable ? ' · ⭐' : ''), (t.groups || []).indexOf(g.id) >= 0);
       }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
     }
+    /* v5.2 — structural chips carry a live teacher count (v5.2 clarity) */
     if (key === 'classes') {
-      return (D().classes || []).filter(function (x) { return hayHas(x.id, q.classes); }).map(function (x) { return pickChip('classes', x.id, x.id, '', (t.classes || []).indexOf(x.id) >= 0); }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
+      return (D().classes || []).filter(function (x) { return hayHas(x.id, q.classes); }).map(function (x) {
+        return pickChip('classes', x.id, x.id, cntBadge(reachCount({ classes: [x.id] })), (t.classes || []).indexOf(x.id) >= 0);
+      }).join('') || '<div class="tr-empty">' + esc(tr('noMembers')) + '</div>';
     }
-    if (key === 'stages') return (D().stages || []).map(function (s) { return pickChip('stages', s, s, '', (t.stages || []).indexOf(s) >= 0); }).join('');
-    if (key === 'types') return (D().types || []).map(function (s) { return pickChip('types', s, String(s).replace('_', ' · '), '', (t.types || []).indexOf(s) >= 0); }).join('');
-    if (key === 'subjects') return subjectList().map(function (s) { return pickChip('subjects', s.id, s.label, '', (t.subjects || []).indexOf(s.id) >= 0); }).join('');
+    if (key === 'stages') return (D().stages || []).map(function (s) { return pickChip('stages', s, s, cntBadge(reachCount({ stages: [s] })), (t.stages || []).indexOf(s) >= 0); }).join('');
+    if (key === 'types') return (D().types || []).map(function (s) { return pickChip('types', s, String(s).replace('_', ' · '), cntBadge(reachCount({ types: [s] })), (t.types || []).indexOf(s) >= 0); }).join('');
+    if (key === 'subjects') return subjectList().map(function (s) { return pickChip('subjects', s.id, s.label, cntBadge(reachCount({ subjects: [s.id] })), (t.subjects || []).indexOf(s.id) >= 0); }).join('');
     return '';
   }
   function pickerChipsRefresh(key) { var el = $('trPk-' + key); if (el) el.innerHTML = pickerChipsInner(key); }
@@ -1904,7 +2006,8 @@
     else defs = [['users', 'teachers', tr('searchTeachers')], ['groups', 'groups', tr('searchGroups')],
       ['classes', 'classes', tr('searchClasses')], ['stages', 'grades', ''], ['types', 'gradeTypes', ''], ['subjects', 'subjects', '']];
     var sec = defs.map(function (d) { return pickerBlock(d[0], d[1], d[2]); });
-    return selectedChips() + (sec.length ? '<div class="tr-pick">' + sec.join('') + '</div>' : '') + reachHtml();
+    return selectedChips() + (sec.length ? '<div class="tr-pick">' + sec.join('') + '</div>' : '') + reachHtml() +
+      (sec.length ? '<div class="tr-meta">' + esc(tr('pickCountsHint')) + '</div>' : '');
   }
   function tagChipsEdit() {
     var c = T.compose; if (!c) return '';
@@ -1938,7 +2041,9 @@
     if (!c.editing && !c.self && isManager() && !c.copyKindLocked) {
       h += '<label class="tr-field"><span>' + esc(tr('kindTask')) + ' / ' + esc(tr('kindRequest')) + '</span><div class="tr-rowbtns">' +
         '<button type="button" class="tr-btn sm' + (c.kind === 'task' ? ' pri' : '') + '" data-tr="ckind" data-a="task">' + esc(tr('kindTask')) + '</button>' +
-        '<button type="button" class="tr-btn sm' + (c.kind === 'request' ? ' pri' : '') + '" data-tr="ckind" data-a="request">' + esc(tr('kindRequest')) + '</button></div></label>';
+        '<button type="button" class="tr-btn sm' + (c.kind === 'request' ? ' pri' : '') + '" data-tr="ckind" data-a="request">' + esc(tr('kindRequest')) + '</button></div>' +
+        /* v5.2 — the one-line answer to "what is the difference?" */
+        '<div class="tr-meta">' + esc(tr('kindHintTask')) + '</div></label>';
     }
     h += '<label class="tr-field"><span>' + esc(tr('title')) + '</span><input class="tr-in" data-cf="cfTitle" value="' + esc(c.title) + '" placeholder="' + esc(tr('titlePh')) + '"></label>';
     h += '<label class="tr-field"><span>' + esc(tr('detailsLbl')) + '</span><textarea class="tr-in" data-cf="cfDetails" placeholder="">' + esc(c.details) + '</textarea></label>';
@@ -1955,7 +2060,15 @@
     h += '<div class="tr-sec">' + esc(tr('pickWho')) + '</div><div class="tr-sub">' + esc(tr('pickHint')) + '</div>' + pickerHtml();
     return h;
   }
-  function composeRefresh() { if (T.compose && T.openSheet) sheetBody(composeBody()); }
+  function composeRefresh() {
+    if (!T.compose || !T.openSheet) return;
+    /* v5.2 dispatch by composer type: the NOTE composer (note/rule/announcement)
+       must NEVER re-render as the card composer. v5.1.x bug: every nkind tap
+       ("قاعدة"/Rule) and even an audience-chip tap inside a note rebuilt
+       composeBody() here — the note sheet visibly turned into the task/request
+       composer. isNote keeps each refresh on its own body. */
+    sheetBody(T.compose.isNote ? noteBody() : composeBody());
+  }
   function composeField(name, val, el) {
     /* ── sheets WITHOUT T.compose must never be eaten by the guard below.
        v5.1.1 bug: the early `if (!T.compose) return;` made the group editor
@@ -1979,6 +2092,8 @@
     if (name === 'afAssignee') { T.archiveAssignee = val; return; }
     if (name === 'afFrom') { T.archiveFrom = val; return; }
     if (name === 'afTo') { T.archiveTo = val; return; }
+    /* v5.2 — role-preview picker search */
+    if (name === 'vaQ') { T._vaQ = val; vaRowsRefresh(); return; }
     /* tag filter sheet search */
     if (name === 'tagQ') { T._tagQ = val; tagListRefresh(); return; }
     /* groups manager list search */
@@ -2051,11 +2166,11 @@
     if (i >= 0) arr.splice(i, 1); else arr.push(b);
     composeRefresh();
   };
-  TR_ACT.ccolor = function (a) { if (T.compose) { T.compose.color = a; composeRefresh(); } };
-  TR_ACT.cprio = function (a) { if (T.compose) { T.compose.priority = a; composeRefresh(); } };
-  TR_ACT.cmode = function (a) { if (T.compose) { T.compose.assignMode = a; composeRefresh(); } };
+  TR_ACT.ccolor = function (a) { if (T.compose && !T.compose.isNote) { T.compose.color = a; composeRefresh(); } };
+  TR_ACT.cprio = function (a) { if (T.compose && !T.compose.isNote) { T.compose.priority = a; composeRefresh(); } };
+  TR_ACT.cmode = function (a) { if (T.compose && !T.compose.isNote) { T.compose.assignMode = a; composeRefresh(); } };
   TR_ACT.ckind = function (a) {
-    if (!T.compose) return;
+    if (!T.compose || T.compose.isNote) return; /* note kind lives in nkind — never switch a note into a card */
     var t = rawTargets(T.compose.targets);
     T.compose.kind = a;
     if (a === 'request') {
@@ -2072,17 +2187,17 @@
     composeRefresh();
   };
   TR_ACT.ctagx = function (a) {
-    var c = T.compose; if (!c) return;
+    var c = T.compose; if (!c || c.isNote) return;
     c.labels = (c.labels || []).filter(function (x) { return x !== a; });
     composeRefresh();
   };
   TR_ACT.cpdel = function (a) {
-    var c = T.compose; if (!c) return;
+    var c = T.compose; if (!c || c.isNote) return;
     c.checklist = (c.checklist || []).filter(function (p) { return p.id !== a; });
     composeRefresh();
   };
   TR_ACT.cpadd = function () {
-    var c = T.compose; if (!c) return;
+    var c = T.compose; if (!c || c.isNote) return;
     var inp = $('trCpNew'); var v = inp ? inp.value.trim() : '';
     if (!v) return;
     c.checklist = c.checklist || [];
@@ -2512,7 +2627,9 @@
       '<label class="tr-field"><span>' + esc(tr('noteKind')) + '</span><div class="tr-rowbtns">' +
       [['note', 'note'], ['rule', 'rule'], ['announcement', 'announcement']].map(function (o) {
         return '<button type="button" class="tr-btn sm' + (c.kind === o[0] ? ' pri' : '') + '" data-tr="nkind" data-a="' + o[0] + '">' + esc(tr(o[1])) + '</button>';
-      }).join('') + '</div></label>' +
+      }).join('') + '</div>' +
+      /* v5.2 — plain-language difference: note vs rule vs announcement */
+      '<div class="tr-meta">' + esc(tr('kindHintNote')) + '</div></label>' +
       '<label class="tr-chk"><input type="checkbox" data-cf="cfPinned"' + (c.pinned ? ' checked' : '') + '>' + esc(tr('pinned')) + '</label>' +
       '<label class="tr-field"><span>' + esc(tr('expires')) + '</span><input type="date" class="tr-in" data-cf="cfExpires" value="' + esc(c.expiresAt) + '"></label>' +
       '<div class="tr-sec">' + esc(tr('audience')) + '</div>' + pickerHtml();
@@ -2556,6 +2673,12 @@
     return arr;
   }
   function teamResHtml() {
+    /* v5.2 — two compact modes: by card (default, one row per card with
+       expandable per-teacher status) or the classic by-teacher rows */
+    if ((T.teamView || 'card') === 'card') return teamCardsHtml();
+    return teamTeachersHtml();
+  }
+  function teamTeachersHtml() {
     var m = me(); if (!m) return '';
     var arr = teamStaff();
     var q = String(T.teamQ || '');
@@ -2594,6 +2717,109 @@
     return h;
   }
   function teamResRefresh() { var el = $('trRes'); if (el) el.innerHTML = teamResHtml(); }
+  /* ── v5.2 COMPACT BY-CARD VIEW ────────────────────────────────────────────
+     Managers with 100+ targeted teachers get ONE row per card — title, color,
+     ✓ done/total progress bar, due/overdue — tap to expand that card's
+     per-teacher checklist inline. No endless scrolling, details on demand. */
+  function teamCardsHtml() {
+    var m = me(); if (!m) return '';
+    var q = String(T.teamQ || '');
+    var arr = activeCards().filter(function (c) {
+      if (c.kind === 'request' && String(c.createdBy).toLowerCase() === m.id.toLowerCase() && !isManager()) return true;
+      var ids = cardAssigneeIds(c);
+      if (!ids.length && !cardDone(c)) return false;
+      var inTeam = teamStaffIds();
+      if (!ids.some(function (x) { return inTeam[String(x).toLowerCase()]; })) return false;
+      if (q && !(hayHas(cardHay(c), q) || ids.some(function (x) { return hayHas(staffName(x), q); }))) return false;
+      if (T.teamStage !== 'all') {
+        var tg = rawTargets(c.targets);
+        var ok = (tg.stages || []).indexOf(T.teamStage) >= 0;
+        if (!ok) ok = (tg.classes || []).some(function (cid) { var cl = idx().classById[cid]; return cl && stageIn([T.teamStage], cl.level); });
+        if (!ok) ok = ids.some(function (x) { return staffStageHit(x, T.teamStage); });
+        if (!ok) return false;
+      }
+      if (T.teamSubject !== 'all') {
+        var tg2 = rawTargets(c.targets);
+        var ok2 = (tg2.subjects || []).some(function (s) { return subjIn([T.teamSubject], s); });
+        if (!ok2) ok2 = ids.some(function (x) { return staffSubjectHit(x, T.teamSubject); });
+        if (!ok2) return false;
+      }
+      if (T.teamStatus === 'active' && cardDone(c)) return false;
+      if (T.teamStatus === 'overdue' && dueState(c) >= 0) return false;
+      if (T.teamStatus === 'done' && !cardDone(c)) return false;
+      if ((T.teamTags || []).length && !matchTags(c.labels, T.teamTags, T.teamTagMode)) return false;
+      return true;
+    });
+    function stat(c) {
+      var ids = cardAssigneeIds(c), done = 0;
+      ids.forEach(function (id) { var p = personOf(c.id, id); if (p && p.done) done++; });
+      return { ids: ids, done: done };
+    }
+    if (T.teamSort === 'overdue') arr.sort(function (a, b) { return dueState(a) - dueState(b); });
+    else if (T.teamSort === 'active') arr.sort(function (a, b) { return stat(b).ids.length - stat(a).ids.length; });
+    else if (T.teamSort === 'name') arr.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    else arr.sort(function (a, b) {
+      var sa = stat(a), sb = stat(b);
+      return ((sa.ids.length ? sa.done / sa.ids.length : 0) - (sb.ids.length ? sb.done / sb.ids.length : 0)) || dueState(a) - dueState(b);
+    });
+    if (!arr.length) return '<div class="tr-empty">' + esc(tr('noTeam')) + '</div>';
+    var h = '<div class="tr-meta" style="margin:0 0 6px">' + esc(tr('expandAsk')) + '</div>';
+    arr.forEach(function (c) {
+      var st = stat(c), tot = st.ids.length;
+      var pct = tot ? Math.round((st.done / tot) * 100) : 0;
+      var ds = dueState(c);
+      var colCls = colorOk(c.color) ? ' tr-c-' + c.color : '';
+      var open = T._teamOpen === c.id;
+      h += '<div class="tr-tcard' + (open ? ' open' : '') + colCls + '">' +
+        '<div class="tr-tcrow" data-tr="teamCard" data-a="' + esc(c.id) + '" role="button">' +
+        '<div class="top"><span class="name">' + esc(c.title) + '</span>' +
+        (c.kind === 'request' ? '<span class="tr-chip req">' + esc(tr('requestCard')) + '</span>' : '') +
+        (c.routineId ? '<span class="tr-chip rou">' + esc(tr('recurringCard')) + '</span>' : '') +
+        (c.priority === 'urgent' ? '<span class="tr-chip ur">' + esc(tr('prioUrgent')) + '</span>' : '') +
+        (ds < 0 ? '<span class="tr-chip late">⚠ ' + esc(tr('overdue')) + '</span>' : '') +
+        '</div>' +
+        '<div class="tr-chips" style="margin-top:4px">' +
+        (c.due ? '<span class="tr-chip ' + (ds < 0 ? 'late' : 'due') + '">🗓 ' + esc(whenDate(c.due, c.dueTime)) + '</span>' : '') +
+        (tot ? '<span class="tr-chip dn">✓ ' + st.done + '/' + tot + '</span>' : '<span class="tr-chip">' + esc(tr('noTarget')) + '</span>') +
+        ((c.labels || []).length ? tagChips(c.labels, 2) : '') +
+        '</div>' +
+        '<div class="tr-bar"><i style="width:' + pct + '%"></i></div></div>';
+      if (open) {
+        h += '<div class="tr-tcdet">';
+        if (!tot) h += '<div class="tr-empty">' + esc(tr('noMembersAssigned')) + '</div>';
+        st.ids.forEach(function (id) {
+          var p = personOf(c.id, id);
+          var s = idx().staffByLower[String(id).toLowerCase()] || {};
+          var ticks = p && p.ticks && c.checklist ? Object.keys(p.ticks).filter(function (k) { return p.ticks[k]; }).length : 0;
+          h += '<div class="tr-tper' + (p && p.done ? ' on' : '') + '">' +
+            '<span class="tr-av">' + esc(String(staffName(id)).trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('')) + '</span>' +
+            '<div class="nm"><b>' + esc(staffName(id)) + '</b>' + roleBadge(s) + '</div>' +
+            (c.checklist && c.checklist.length ? '<span class="tr-chip">' + ticks + '/' + c.checklist.length + '</span>' : '') +
+            '<span class="tr-chip ' + (p && p.done ? 'dn' : '') + '">' + (p && p.done ? '✓ ' + esc(tr('doneBy')) : esc(tr('pendingBy'))) + '</span>' +
+            '<button class="tr-btn sm" data-tr="cardOpen" data-a="' + esc(c.id) + '">' + esc(tr('viewAll')) + '</button>' +
+            '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    return h;
+  }
+  function teamStaffIds() {
+    var o = {}; teamStaff().forEach(function (s) { o[String(s.id).toLowerCase()] = 1; }); return o;
+  }
+  function staffStageHit(id, stage) {
+    var rows = idx().teachByTeacher[String(id).toLowerCase()] || [];
+    for (var i = 0; i < rows.length; i++) { var cl = idx().classById[rows[i][0]]; if (cl && stageIn([stage], cl.level)) return true; }
+    return false;
+  }
+  function staffSubjectHit(id, sub) {
+    var s = idx().staffByLower[String(id).toLowerCase()];
+    if (s && (s.subjects || []).some(function (x) { return subjIn([sub], x); })) return true;
+    var rows = idx().teachByTeacher[String(id).toLowerCase()] || [];
+    for (var i = 0; i < rows.length; i++) if (subjIn([sub], rows[i][1])) return true;
+    return false;
+  }
   function renderTeam(host) {
     var m = me(); if (!m) return;
     var cards = activeCards();
@@ -2621,13 +2847,18 @@
       }).join('') + '</select>' +
       '<select class="tr-in" data-sel="teamSort" style="max-width:150px">' + [['progress', 'sortProgress'], ['overdue', 'sortOverdue'], ['active', 'sortActive'], ['name', 'sortName']].map(function (o) {
         return '<option value="' + o[0] + '"' + (T.teamSort === o[0] ? ' selected' : '') + '>' + esc(tr(o[1])) + '</option>';
-      }).join('') + '</select></div>';
+      }).join('') + '</select></div>' +
+      (isManager() ? '<div class="tr-rowbtns"><button class="tr-btn sm' + ((T.teamView || 'card') === 'card' ? ' pri' : '') + '" data-tr="teamView" data-a="card">🗂 ' + esc(tr('teamByCard')) + '</button>' +
+        '<button class="tr-btn sm' + (T.teamView === 'teacher' ? ' pri' : '') + '" data-tr="teamView" data-a="teacher">👤 ' + esc(tr('teamByTeacher')) + '</button></div>' : '');
     host.innerHTML = '<div class="tr-wrap">' + h + '<div id="trRes">' + teamResHtml() + '</div></div>';
   }
   TR_SEL.teamStage = function (v) { T.teamStage = v; renderBody(); };
   TR_SEL.teamSubject = function (v) { T.teamSubject = v; renderBody(); };
   TR_SEL.teamStatus = function (v) { T.teamStatus = v; renderBody(); };
   TR_SEL.teamSort = function (v) { T.teamSort = v; renderBody(); };
+  /* v5.2 — team summary mode + per-card expand/collapse (results-only swap) */
+  TR_ACT.teamView = function (a) { T.teamView = (a === 'teacher') ? 'teacher' : 'card'; T._teamOpen = null; renderBody(); };
+  TR_ACT.teamCard = function (a) { T._teamOpen = (T._teamOpen === a) ? null : a; teamResRefresh(); };
   function openTeacherDetail(id) {
     T.compose = null;
     var s = idx().staffByLower[String(id).toLowerCase()]; if (!s) return;
@@ -3041,6 +3272,60 @@
   }
   TR_ACT.guide = function () { openGuide(); };
   TR_ACT.guideFromSettings = function () { openGuide(); };
+
+  /* ────────────────────────────────────────────── v5.2 role preview (admin) */
+  function vaRows() {
+    var q = String(T._vaQ || ''), role = T._vaRole || 'all';
+    return (D().staff || []).filter(function (s) {
+      if (role !== 'all' && s.role !== role) return false;
+      return !q || hayHas(s.name, q) || hayHas(s.id, q);
+    }).slice(0, 200);
+  }
+  function vaRowsHtml() {
+    var rows = vaRows();
+    var meId = realMe() ? String(realMe().id).toLowerCase() : '';
+    if (!rows.length) return '<div class="tr-empty">' + esc(tr('noResults')) + '</div>';
+    return rows.map(function (s) {
+      return '<div class="tr-mrow' + (String(s.id).toLowerCase() === meId ? ' done' : '') + '" data-tr="viewAsPick" data-a="' + esc(s.id) + '">' +
+        '<div class="tr-mmain"><div class="tr-mtitle">' + esc(s.name) + '</div>' +
+        '<div class="tr-chips">' + roleBadge(s) + '<span class="tr-chip">' + esc(s.id) + '</span></div></div>' +
+        (String(s.id).toLowerCase() === meId ? '<span class="tr-chip dn">✓</span>' : '<span class="tr-chip">👁</span>') + '</div>';
+    }).join('');
+  }
+  function vaRowsRefresh() { var el = $('trVaRows'); if (el) el.innerHTML = vaRowsHtml(); }
+  function openViewAs() {
+    var real = realMe(); if (!real || real.role !== 'admin') return;
+    T.compose = null; T.grpEdit = null; T.rolesDraft = null;
+    T._vaQ = ''; T._vaRole = 'all';
+    var h = '<div class="tr-sub">' + esc(tr('viewAsHint')) + '</div>' +
+      '<div class="tr-rowbtns">' + [['all', 'viewAsFilterAll'], ['teacher', 'teacher'], ['ssup', 'ssup'], ['gsup', 'gsup']].map(function (o) {
+        return '<button class="tr-btn sm' + ((T._vaRole || 'all') === o[0] ? ' pri' : '') + '" data-tr="vaRole" data-a="' + o[0] + '">' + esc(tr(o[1])) + '</button>';
+      }).join('') + '</div>' +
+      '<input class="tr-in" data-cf="vaQ" value="" placeholder="' + esc(tr('viewAsSearch')) + '">' +
+      '<div class="tr-pchips" id="trVaRows">' + vaRowsHtml() + '</div>';
+    openSheet(h, { title: '🎭 ' + tr('viewAs') });
+  }
+  TR_ACT.viewAsOpen = function () { openViewAs(); };
+  TR_ACT.vaRole = function (a, b, el) {
+    T._vaRole = a;
+    var btns = document.querySelectorAll('.tr-sh-bd [data-tr="vaRole"]');
+    Array.prototype.forEach.call(btns, function (x) { x.classList.toggle('pri', x.getAttribute('data-a') === a); });
+    vaRowsRefresh();
+  };
+  TR_ACT.viewAsPick = function (a) {
+    var real = realMe(); if (!real || real.role !== 'admin') return;
+    var st = idx().staffByLower[String(a).toLowerCase()];
+    if (!st) return;
+    T.viewAs = st.id; T._teamOpen = null; T.tab = 'my';
+    closeSheet();
+    renderAll(); scrollTop();
+    toast(tr('viewAsOn', { n: st.name }), 'ok');
+  };
+  TR_ACT.viewAsExit = function () {
+    T.viewAs = null; T._teamOpen = null;
+    renderAll();
+    toast(tr('viewAsExit'), 'ok');
+  };
 
 })();
 

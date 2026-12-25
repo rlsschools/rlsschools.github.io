@@ -301,3 +301,42 @@ body.tr-lock{overflow:hidden}
 .tr-gstep summary::-webkit-details-marker{display:none}
 .tr-gnum{background:var(--bl,#316bff);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;flex:0 0 auto}
 .tr-gstep img{width:100%;border-radius:12px;border:1px solid var(--bd,#e5e7eb);margin-top:8px;display:block}
+
+/* ═════════════════ v5.2 additions ═════════════════ */
+/* role-preview banner (under the tabs) */
+.tr-vab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff7ed;border-bottom:1px solid #fed7aa;color:#9a3412;font-weight:800;font-size:.78rem;flex:0 0 auto}
+.tr-vab .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-vab .tr-btn{flex:0 0 auto;background:#ffedd5;border-color:#fdba74;color:#9a3412}
+/* team by-card compact rows — same pastel system as board cards, dark readable text */
+.tr-tcard{background:var(--b2,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:13px;padding:10px 11px;margin-bottom:8px}
+.tr-tcard .tr-tcrow{cursor:pointer}
+.tr-tcard .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tr-tcard .name{font-weight:900;font-size:.86rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-tcard.open{box-shadow:0 2px 10px rgba(17,24,39,.09)}
+.tr-tcdet{border-top:1px dashed var(--bd,#e5e7eb);margin-top:8px;padding-top:6px}
+.tr-tper{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--bd,#e5e7eb);flex-wrap:wrap}
+.tr-tper:last-child{border-bottom:none}
+.tr-tper .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem}
+.tr-tper.on .nm b{color:#059669}
+.tr-tper .tr-btn{flex:0 0 auto}
+.tr-tcard.tr-c-red{background:#fde8e8;border-color:#fecaca;border-inline-start:4px solid #ef4444}
+.tr-tcard.tr-c-orange{background:#ffedd5;border-color:#fed7aa;border-inline-start:4px solid #f97316}
+.tr-tcard.tr-c-amber{background:#fef3c7;border-color:#fde68a;border-inline-start:4px solid #f59e0b}
+.tr-tcard.tr-c-lime{background:#ecfccb;border-color:#d9f99d;border-inline-start:4px solid #84cc16}
+.tr-tcard.tr-c-green{background:#dcfce7;border-color:#bbf7d0;border-inline-start:4px solid #22c55e}
+.tr-tcard.tr-c-teal{background:#ccfbf1;border-color:#99f6e4;border-inline-start:4px solid #14b8a6}
+.tr-tcard.tr-c-sky{background:#e0f2fe;border-color:#bae6fd;border-inline-start:4px solid #0ea5e9}
+.tr-tcard.tr-c-blue{background:#dbeafe;border-color:#bfdbfe;border-inline-start:4px solid #3b82f6}
+.tr-tcard.tr-c-violet{background:#ede9fe;border-color:#ddd6fe;border-inline-start:4px solid #8b5cf6}
+.tr-tcard.tr-c-pink{background:#fce7f3;border-color:#fbcfe8;border-inline-start:4px solid #ec4899}
+.tr-tcard.tr-c-rose{background:#ffe4e6;border-color:#fecdd3;border-inline-start:4px solid #f43f5e}
+.tr-tcard.tr-c-slate{background:#e2e8f0;border-color:#cbd5e1;border-inline-start:4px solid #64748b}
+.tr-tcard[class*=" tr-c-"] .ttl,.tr-tcard[class*=" tr-c-"] .name{color:#111827}
+.tr-tcard[class*=" tr-c-"] .tr-av{background:rgba(255,255,255,.8);color:#374151;border-color:rgba(17,24,39,.12)}
+/* live teacher-count pill inside audience picker chips */
+.tr-cnt{display:inline-block;background:var(--acc-soft,rgba(49,107,255,.12));color:var(--bl,#316bff);border-radius:999px;padding:1px 8px;font-size:.62rem;font-weight:900;margin-top:3px}
+/* reach breakdown block in composers */
+.tr-rbrk{background:var(--b2,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:12px;padding:8px 10px;margin-top:8px}
+.tr-rbrk .lbl{font-size:.68rem;font-weight:900;color:var(--t1,#6b7280);margin-bottom:5px}
+.tr-rbrk .tr-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tr-rbrk .tr-meta{margin-top:6px}
